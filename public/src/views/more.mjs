@@ -42,14 +42,14 @@ export function insightsView(data, pet, today) {
       <p class="lede">How ${escape(pet.name)}’s care has gone, counted from the tasks you marked done. Nothing here is estimated.</p></header>
     <div class="insights-grid">
       <section class="panel tone-mint"><h2>This week</h2>
-        <p class="statement">${thisWeek.due ? `<strong>${thisWeek.done} of ${thisWeek.due}</strong> tasks done so far (${Math.round(thisWeek.rate * 100)}%).` : 'No tasks were due yet this week.'}</p>
+        <p class="statement">${thisWeek.due ? `<strong>${thisWeek.done} of ${thisWeek.due}</strong> task${thisWeek.due === 1 ? "" : "s"} done so far (${Math.round(thisWeek.rate * 100)}%).` : 'No tasks were due yet this week.'}</p>
         <p class="muted">${streak ? `${streak} day${streak === 1 ? '' : 's'} in a row with every task done.` : 'Finish every task in a day to start a run of complete days.'}</p></section>
       <section class="panel"><h2>Completion by week</h2>
         <div class="columns" role="img" aria-label="Completion rate for the last 8 weeks: ${weeks.map((week) => `${formatDate(week.start, 'short')} ${week.rate === null ? 'no tasks' : `${Math.round(week.rate * 100)}%`}`).join(', ')}">
           ${weeks.map((week) => `<div class="column"><span class="column-bar" style="--h:${week.rate === null ? 0 : Math.max(week.rate, 0.02) * 100}%"></span><span class="column-label">${formatDate(week.start, 'short')}</span></div>`).join('')}
         </div></section>
       <section class="panel"><h2>${formatDate(today, 'month')}</h2>
-        <ul class="glance"><li><strong>${month.done}</strong> tasks done</li><li><strong>${month.activeDays}</strong> active days</li><li><strong>${month.perfectDays}</strong> days with everything done</li></ul>
+        <ul class="glance"><li><strong>${month.done}</strong> ${month.done === 1 ? 'task' : 'tasks'} done</li><li><strong>${month.activeDays}</strong> active ${month.activeDays === 1 ? 'day' : 'days'}</li><li><strong>${month.perfectDays}</strong> ${month.perfectDays === 1 ? 'day' : 'days'} with everything done</li></ul>
         ${categoryBars.length ? `<h3>Done by category</h3>${barRows(categoryBars)}` : '<p class="muted">No tasks done this month yet.</p>'}</section>
       <section class="panel"><h2>Next 7 days</h2>
         <p class="statement"><strong>${upcoming.due}</strong> task${upcoming.due === 1 ? '' : 's'} planned.</p>
@@ -80,7 +80,7 @@ export function expensesView(data, pet, month) {
     </section>`
 }
 
-const groups = { today: 'Today', upcoming: 'Upcoming', milestones: 'Milestones' }
+const groups = { overdue: 'Overdue', today: 'Today', upcoming: 'Upcoming', milestones: 'Milestones' }
 
 export function inboxView(data, items, today) {
   const unread = items.filter((item) => !item.read).length
@@ -104,7 +104,7 @@ export function settingsView(data, { storage, mode, version }) {
   const radios = (name, items, value) => `<div class="radio-row">${Object.entries(items).map(([key, label]) =>
     `<label class="radio"><input type="radio" name="${name}" value="${key}" data-setting="${name}" ${String(value) === key ? 'checked' : ''}><span>${label}</span></label>`).join('')}</div>`
   const check = (key, label) => `<label class="switch"><input type="checkbox" data-setting="notify.${key}" ${s.notify[key] ? 'checked' : ''}><span>${label}</span></label>`
-  const mb = (bytes) => bytes === null ? 'unknown' : `${(bytes / 1_048_576).toFixed(1)} MB`
+  const mb = (bytes) => bytes === null ? 'unknown' : bytes >= 1_073_741_824 ? `${(bytes / 1_073_741_824).toFixed(1)} GB` : `${(bytes / 1_048_576).toFixed(1)} MB`
   return `<header class="page-head"><h1>Settings</h1><p class="lede">Changes save as you make them.</p></header>
     <div class="settings">
       <section class="panel"><h2>You</h2>
@@ -125,7 +125,7 @@ export function settingsView(data, { storage, mode, version }) {
         ${check('overdue', 'Overdue tasks')}${check('upcoming', 'Today’s tasks and upcoming appointments')}${check('vaccines', 'Vaccinations due')}${check('milestones', 'Birthdays and adoption anniversaries')}</section>
       <section class="panel"><h2>Your data</h2>
         <p>Everything you enter stays in this browser on this device. PawPal has no account and sends nothing to a server. Clearing this site’s data in the browser deletes it, so keep a backup.</p>
-        <ul class="glance"><li><strong>${data.pets.length}</strong> pets</li><li><strong>${data.reminders.length}</strong> reminders</li><li><strong>${data.entries.length}</strong> journal entries</li><li><strong>${data.memories.length}</strong> memories</li><li><strong>${data.expenses.length}</strong> expenses</li></ul>
+        <ul class="glance">${[[data.pets.length, "pet", "pets"], [data.reminders.length, "reminder", "reminders"], [data.entries.length, "journal entry", "journal entries"], [data.memories.length, "memory", "memories"], [data.expenses.length, "expense", "expenses"]].map(([n, one, many]) => `<li><strong>${n}</strong> ${n === 1 ? one : many}</li>`).join("")}</ul>
         <p class="small">Storage used by this site: ${mb(storage.usage)} of ${mb(storage.quota)} available. ${storage.persisted ? 'The browser will keep this data when space runs low.' : 'The browser may clear this data when the device runs low on space.'}</p>
         <div class="button-row">
           ${button('Export backup', 'backup-export', { variant: 'primary', iconName: 'download' })}

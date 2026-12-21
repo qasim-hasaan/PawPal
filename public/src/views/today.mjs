@@ -81,7 +81,7 @@ function week(data, pet, today) {
   const due = past.reduce((sum, item) => sum + item.total, 0)
   return `<section class="panel week-panel" aria-labelledby="week-title">
     ${sectionHead('This week', `<a class="text-link" href="#calendar">Calendar</a>`, 'week-title')}
-    <p class="muted">${due ? `${completed} of ${due} tasks done so far.` : 'No care planned so far this week.'}</p>
+    <p class="muted">${due ? `${completed} of ${due} task${due === 1 ? "" : "s"} done so far.` : 'No care planned so far this week.'}</p>
     <div class="week-strip">
       ${pawPathLine(7, days.indexOf(today) + 1, { width: 320, height: 26 })}
       <ol>${states.map((item) => `<li class="${item.day === today ? 'today' : ''}" data-state="${item.state}">
@@ -135,8 +135,8 @@ export function todayView(data, pet, today, now) {
           <p class="hero-date">${formatDate(today, 'long')}</p>
           <h2 class="hero-name">${escape(pet.name)}</h2>
           ${facts.length ? `<p class="hero-facts">${facts.join(', ')}</p>` : ''}
-          <div class="hero-progress">${ring(due.length ? doneCount / due.length : 0, `${doneCount} of ${due.length} tasks done`)}
-            <p><strong>${doneCount} of ${due.length}</strong> <span>${due.length === 1 ? 'task' : 'tasks'} done today</span></p></div>
+          <div class="hero-progress">${ring(due.length ? doneCount / due.length : 0, `${doneCount} of ${due.length} task${due.length === 1 ? "" : "s"} done`)}
+            ${due.length ? `<p><strong>${doneCount} of ${due.length}</strong> <span>${due.length === 1 ? "task" : "tasks"} done today</span></p>` : "<p><span>Nothing planned today</span></p>"}</div>
           ${others.length ? `<div class="pet-switch" role="group" aria-label="Switch pet">${others.slice(0, 4).map((other) =>
             `<button type="button" class="pet-switch-button" data-action="pet-activate" data-id="${escape(other.id)}" aria-label="Switch to ${escape(other.name)}">${avatar(other)}</button>`).join('')}
             ${iconButton('plus', 'pet-add', 'Add a pet', {}, 'pet-switch-add')}</div>` : ''}

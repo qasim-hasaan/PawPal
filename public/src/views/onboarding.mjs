@@ -49,8 +49,8 @@ export function onboardingView(step, draft) {
         <fieldset class="species-pick"><legend>Species</legend>${['Dog', 'Cat', 'Rabbit', 'Bird', 'Other'].map((name) => `<label class="species-option">
           <input type="radio" name="species" value="${name}" ${draft.species === name ? 'checked' : ''}>${companion({ species: name }, 'idle')}<span>${name}</span></label>`).join('')}</fieldset>
         <div class="form-row">
-          <label class="field">Breed <span class="optional">optional</span><input name="breed" maxlength="48" value="${escape(draft.breed)}"></label>
-          <label class="field">Birthday <span class="optional">optional</span><input name="birthday" type="date" value="${escape(draft.birthday)}"></label>
+          <label class="field"><span>Breed <span class="optional">optional</span></span><input name="breed" maxlength="48" value="${escape(draft.breed)}"></label>
+          <label class="field"><span>Birthday <span class="optional">optional</span></span><input name="birthday" type="date" value="${escape(draft.birthday)}"></label>
         </div>
         ${photoField('Add a photo', false)}
         <p class="form-error" role="alert" hidden></p>

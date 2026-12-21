@@ -32,7 +32,7 @@ export function petForm(pet = {}) {
     <label class="field">Name<input name="name" maxlength="36" required value="${val(pet.name)}" autocomplete="off"></label>
     <div class="form-row">
       <label class="field">Species<select name="species">${options(species, pet.species ?? 'Dog')}</select></label>
-      <label class="field">Breed <span class="optional">optional</span><input name="breed" maxlength="48" value="${val(pet.breed)}"></label>
+      <label class="field"><span>Breed <span class="optional">optional</span></span><input name="breed" maxlength="48" value="${val(pet.breed)}"></label>
     </div>
     ${photoField('Add photo', Boolean(pet.photoId))}
     <details class="more-fields" ${more ? 'open' : ''}><summary>More details <span class="optional">all optional</span></summary>
@@ -79,8 +79,8 @@ export function reminderForm(reminder, { day, pets, petId, occurrence }) {
       ${[1, 2, 3, 4, 5, 6, 0].map((d) => `<label class="day-toggle"><input type="checkbox" name="days" value="${d}" ${days.includes(d) ? 'checked' : ''}><span aria-hidden="true">${weekdayName(d, true).slice(0, 2)}</span><span class="sr-only">${weekdayName(d)}</span></label>`).join('')}
     </fieldset>
     <label class="field" data-show-repeat="interval">Every how many days<input name="every" type="number" min="2" max="365" value="${Math.max(2, r.every || 2)}"></label>
-    <label class="field" data-show-repeat="daily weekly interval monthly">Ends <span class="optional">optional</span><input name="until" type="date" value="${val(r.until)}"></label>
-    <label class="field">Notes <span class="optional">optional</span><textarea name="notes" rows="2" maxlength="600">${val(r.notes)}</textarea></label>
+    <label class="field" data-show-repeat="daily weekly interval monthly"><span>Ends <span class="optional">optional</span></span><input name="until" type="date" value="${val(r.until)}"></label>
+    <label class="field"><span>Notes <span class="optional">optional</span></span><textarea name="notes" rows="2" maxlength="600">${val(r.notes)}</textarea></label>
     <p class="schedule-preview" aria-live="polite">${icon('calendar')}<span>${escape(describeSchedule({ ...r, days }))}</span></p>
     <input type="hidden" name="confirmDuplicate" value="">
   </div>`
@@ -96,25 +96,25 @@ export function entryForm(entry, { kind = 'weight', today, unit }) {
       <label class="field">Date<input name="date" type="date" max="${today}" required value="${val(e.date)}"></label>
     </div>
     <label class="field" ${show('weight')}>Weight (${unit})<input name="weight" type="number" min="0.01" max="2000" step="0.01" inputmode="decimal" value="${e.weight ? Number(toUnit(e.weight, unit).toFixed(2)) : ''}"></label>
-    <label class="field" ${show('meal water grooming')}>What and how much <span class="optional">optional</span><input name="detail" maxlength="80" value="${val(e.detail)}" placeholder="1 cup of kibble"></label>
-    <label class="field" ${show('exercise')}>Minutes <span class="optional">optional</span><input name="minutes" type="number" min="1" max="1440" value="${val(e.minutes)}"></label>
+    <label class="field" ${show('meal water grooming')}><span>What and how much <span class="optional">optional</span></span><input name="detail" maxlength="80" value="${val(e.detail)}" placeholder="1 cup of kibble"></label>
+    <label class="field" ${show('exercise')}><span>Minutes <span class="optional">optional</span></span><input name="minutes" type="number" min="1" max="1440" value="${val(e.minutes)}"></label>
     <label class="field" ${show('mood')}>Mood<select name="moodLevel">${options(moods, e.kind === 'mood' ? e.level : 'good')}</select></label>
     <label class="field" ${show('appetite')}>Appetite<select name="appetiteLevel">${options(appetites, e.kind === 'appetite' ? e.level : 'normal')}</select></label>
     <label class="field" ${show('vet')}>Reason for visit<input name="reason" maxlength="80" value="${val(e.reason)}"></label>
     <label class="field" ${show('vaccine')}>Vaccine<input name="vaccine" maxlength="80" value="${val(e.vaccine)}" placeholder="Rabies"></label>
     <label class="field" ${show('medication')}>Medication<input name="medication" maxlength="80" value="${val(e.medication)}"></label>
-    <label class="field" ${show('medication')}>Dose, as prescribed <span class="optional">optional</span><input name="dose" maxlength="80" value="${val(e.dose)}"></label>
+    <label class="field" ${show('medication')}><span>Dose, as prescribed <span class="optional">optional</span></span><input name="dose" maxlength="80" value="${val(e.dose)}"></label>
     <div class="form-row" ${show('vet vaccine')}>
-      <label class="field">Clinic <span class="optional">optional</span><input name="clinic" maxlength="80" value="${val(e.clinic)}"></label>
-      <label class="field" ${show('vet')}>Veterinarian <span class="optional">optional</span><input name="vet" maxlength="80" value="${val(e.vet)}"></label>
+      <label class="field"><span>Clinic <span class="optional">optional</span></span><input name="clinic" maxlength="80" value="${val(e.clinic)}"></label>
+      <label class="field" ${show('vet')}><span>Veterinarian <span class="optional">optional</span></span><input name="vet" maxlength="80" value="${val(e.vet)}"></label>
     </div>
     <div class="form-row" ${show('vet')}>
-      <label class="field">Follow-up date <span class="optional">optional</span><input name="followUp" type="date" value="${val(e.followUp)}"></label>
-      <label class="field">Cost <span class="optional">optional</span><input name="cost" type="number" min="0" step="0.01" inputmode="decimal" value="${val(e.cost)}"></label>
+      <label class="field"><span>Follow-up date <span class="optional">optional</span></span><input name="followUp" type="date" value="${val(e.followUp)}"></label>
+      <label class="field"><span>Cost <span class="optional">optional</span></span><input name="cost" type="number" min="0" step="0.01" inputmode="decimal" value="${val(e.cost)}"></label>
     </div>
-    <label class="field" ${show('vaccine')}>Next due <span class="optional">optional</span><input name="nextDue" type="date" value="${val(e.nextDue)}"></label>
+    <label class="field" ${show('vaccine')}><span>Next due <span class="optional">optional</span></span><input name="nextDue" type="date" value="${val(e.nextDue)}"></label>
     <label class="check-inline" ${show('vet vaccine')}><input type="checkbox" name="linkReminder" ${entry && !e.followUpReminderId ? '' : 'checked'}> Add the follow-up or due date to the calendar</label>
-    <label class="field">Notes <span class="optional" data-notes-optional>optional</span><textarea name="notes" rows="3" maxlength="1000">${val(e.notes)}</textarea></label>
+    <label class="field"><span>Notes <span class="optional" data-notes-optional>optional</span></span><textarea name="notes" rows="3" maxlength="1000">${val(e.notes)}</textarea></label>
   </div>`
 }
 
@@ -126,7 +126,7 @@ export function expenseForm(expense, { today, currency }) {
       <label class="field">Date<input name="date" type="date" required value="${val(x.date)}"></label>
     </div>
     <label class="field">Category<select name="category">${options(expenseCategories, x.category)}</select></label>
-    <label class="field">What was it for <span class="optional">optional</span><input name="notes" maxlength="80" value="${val(x.notes)}"></label>
+    <label class="field"><span>What was it for <span class="optional">optional</span></span><input name="notes" maxlength="80" value="${val(x.notes)}"></label>
     ${x.entryId ? '<p class="muted small">Linked to a vet visit. Changing the cost here also changes it on the visit.</p>' : ''}
   </div>`
 }
@@ -137,6 +137,6 @@ export function memoryForm(memory, { today }) {
     <label class="field">Title<input name="title" maxlength="80" required value="${val(m.title)}" placeholder="First swim at the lake"></label>
     <label class="field">Date<input name="date" type="date" max="${today}" required value="${val(m.date)}"></label>
     ${photoField('Add photo', Boolean(m.photoId))}
-    <label class="field">The story <span class="optional">optional</span><textarea name="notes" rows="3" maxlength="1000">${val(m.notes)}</textarea></label>
+    <label class="field"><span>The story <span class="optional">optional</span></span><textarea name="notes" rows="3" maxlength="1000">${val(m.notes)}</textarea></label>
   </div>`
 }

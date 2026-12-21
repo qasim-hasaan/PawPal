@@ -15,7 +15,7 @@ export function petsView(data, today) {
       <a href="#pet/${escape(pet.id)}" class="pet-card-link">
         ${petPortrait(pet, 'pet-card-portrait')}
         <span class="pet-card-text"><strong>${escape(pet.name)}</strong><span class="muted">${facts}</span>
-        <span class="small">${rows.length ? `${done} of ${rows.length} tasks done today` : 'Nothing planned today'}</span>
+        <span class="small">${rows.length ? `${done} of ${rows.length} task${rows.length === 1 ? "" : "s"} done today` : 'Nothing planned today'}</span>
         ${pet.sample ? '<span class="sample-note">Sample pet</span>' : ''}</span>
       </a>
       ${pet.id === data.activePetId ? '<span class="active-note">Active</span>' : button('Make active', 'pet-activate', { data: { id: pet.id }, variant: 'outline small', aria: `Make ${pet.name} the active pet` })}

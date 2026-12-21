@@ -14,8 +14,29 @@
   <link rel="preload" href="./assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./src/styles.css">
   <script type="module" src="./src/app.mjs"></script>
+  <!-- Fetch every module at once instead of one import level at a time. -->
+  <link rel="modulepreload" href="./src/care.mjs">
+  <link rel="modulepreload" href="./src/art.mjs">
+  <link rel="modulepreload" href="./src/backup.mjs">
+  <link rel="modulepreload" href="./src/format.mjs">
+  <link rel="modulepreload" href="./src/insights.mjs">
+  <link rel="modulepreload" href="./src/media.mjs">
+  <link rel="modulepreload" href="./src/storage.mjs">
+  <link rel="modulepreload" href="./src/ui.mjs">
+  <link rel="modulepreload" href="./src/charts.mjs">
+  <link rel="modulepreload" href="./src/views/calendar.mjs">
+  <link rel="modulepreload" href="./src/views/forms.mjs">
+  <link rel="modulepreload" href="./src/views/more.mjs">
+  <link rel="modulepreload" href="./src/views/onboarding.mjs">
+  <link rel="modulepreload" href="./src/views/pets.mjs">
+  <link rel="modulepreload" href="./src/views/today.mjs">
+  <link rel="modulepreload" href="./src/views/wellness.mjs">
 </head>
 <body>
+  <script>
+    // First visit: mark the welcome page before the first paint, so the sidebar never flashes in and shifts the layout.
+    try { if (!localStorage.getItem('pawpal:care:v2') && !localStorage.getItem('pawpal:care:v1') && localStorage.getItem('pawpal:mode') !== 'demo') document.body.dataset.page = 'welcome' } catch {}
+  </script>
   <a class="skip" href="#main-content">Skip to content</a>
   <div class="shell">
     <aside class="sidebar">
@@ -24,7 +45,7 @@
     </aside>
     <div class="workspace">
       <header class="topbar">
-        <a class="brand mobile-brand" href="#today"><img src="./assets/pawpal-192.png" alt="" width="32" height="32">PawPal</a>
+        <a class="brand mobile-brand" href="#today"><img src="./assets/pawpal-192.png" alt="" width="32" height="32"><span>PawPal</span></a>
         <div id="topbar-tools" class="topbar-tools"></div>
       </header>
       <div id="banner" class="demo-banner" hidden></div>

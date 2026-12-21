@@ -60,7 +60,7 @@ function summary(data, filter, selected, today) {
     if (day <= today) { due += rows.length; done += rows.filter((row) => row.done).length } else planned += rows.length
   }
   const parts = []
-  if (due) parts.push(`${done} of ${due} tasks done`)
+  if (due) parts.push(`${done} of ${due} task${due === 1 ? "" : "s"} done`)
   if (planned) parts.push(`${planned} still planned`)
   return parts.length ? `${parts.join(', ')} ${filter.view === 'day' ? 'on this day' : `this ${filter.view}`}.` : `Nothing planned this ${filter.view}.`
 }

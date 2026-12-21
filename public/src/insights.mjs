@@ -163,7 +163,7 @@ export function notifications(data, today, now = new Date()) {
       for (const row of careForDay(data, null, day)) {
         const status = rowStatus(row, day, now)
         if (status === 'overdue' && settings.overdue) {
-          items.push({ id: `overdue:${row.reminder.id}:${row.originalDay}`, group: 'today', icon: 'clock', tone: 'peach', petId: row.reminder.petId, date: day,
+          items.push({ id: `overdue:${row.reminder.id}:${row.originalDay}`, group: 'overdue', icon: 'clock', tone: 'peach', petId: row.reminder.petId, date: day,
             title: `${row.reminder.title} for ${petName[row.reminder.petId]}`, body: `Was due ${day === today ? '' : 'yesterday '}at ${formatTime(row.time)}.`, href: `#calendar/${day}` })
         } else if (status === 'upcoming' && day === today && settings.upcoming) {
           items.push({ id: `today:${row.reminder.id}:${row.originalDay}`, group: 'today', icon: categories[row.reminder.category].icon, tone: 'mint', petId: row.reminder.petId, date: day,

@@ -2,6 +2,7 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
 
 const root = fileURLToPath(new URL('../public', import.meta.url))
 const types = {
@@ -31,11 +32,15 @@ createServer(async (request, response) => {
     return
   }
   try {
-    const content = await readFile(path)
-    response.writeHead(200, {
-      'Content-Type': contentType, 'Content-Length': content.length,
-      'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff',
-    }).end(request.method === 'HEAD' ? undefined : content)
+    let content = await readFile(path)
+    const headers = { 'Content-Type': contentType, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', Vary: 'Accept-Encoding' }
+    // Text compresses well; images and fonts are already compressed.
+    if (/^text|json|svg/.test(contentType) && /\bgzip\b/.test(request.headers['accept-encoding'] ?? '')) {
+      content = gzipSync(content)
+      headers['Content-Encoding'] = 'gzip'
+    }
+    headers['Content-Length'] = content.length
+    response.writeHead(200, headers).end(request.method === 'HEAD' ? undefined : content)
   } catch (error) {
     response.writeHead(error.code === 'ENOENT' ? 404 : 500).end()
   }

@@ -8,7 +8,7 @@ import { buildBackup, photoIds, readBackup } from './backup.mjs'
 import { describeSchedule, formatDate, formatTime, fromUnit, setPrefs } from './format.mjs'
 import { notifications, search } from './insights.mjs'
 import { blobToDataURL, cropToBlob, dataURLToBlob, deletePhoto, drawCrop, getPhoto, hydratePhotos, loadImage, putPhoto, storageInfo } from './media.mjs'
-import { keys, loadCare, saveCare, setAsideUnreadable } from './storage.mjs'
+import { expenseCategories, keys, loadCare, saveCare, setAsideUnreadable, validateData } from './storage.mjs'
 import { avatar, button, escape, options } from './ui.mjs'
 import { calendarView } from './views/calendar.mjs'
 import { entryForm, expenseForm, memoryForm, petForm, reminderForm } from './views/forms.mjs'
@@ -91,6 +91,11 @@ function commit(change, { message, undo = false, justDone = null } = {}) {
   const before = data
   const draft = structuredClone(data)
   change(draft)
+  const problem = validateData(draft) // never write data that the next load would refuse
+  if (problem) {
+    showStorageError(`PawPal did not save this change: ${problem}`)
+    return false
+  }
   try {
     saveCare(draft, localStorage, storeKey())
   } catch (error) {
@@ -143,7 +148,7 @@ function applyAppearance() {
 }
 const transition = (update) => {
   if (!document.startViewTransition || root.dataset.motion === 'reduced') return update()
-  document.startViewTransition(update)
+  document.startViewTransition(update).ready.catch(() => {}) // a newer transition skips this one; that is expected
 }
 
 // ---------- rendering ----------
@@ -559,6 +564,7 @@ function editExpense(expense) {
     submit: (fields) => {
       const amount = Number(fields.get('amount'))
       if (!fields.get('amount') || !(amount >= 0)) return 'Enter an amount of 0 or more.'
+      if (!expenseCategories[fields.get('category')]) return 'Choose a category.'
       const date = fields.get('date')
       if (!isDateKey(date)) return 'Choose a date.'
       const next = { ...expense, id: expense?.id ?? newId(), petId: expense?.petId ?? pet.id, date, category: fields.get('category'), amount: Math.round(amount * 100) / 100, notes: fields.get('notes').trim() }
@@ -668,8 +674,7 @@ async function importBackup(file) {
   openDialog({
     title: 'Restore this backup?', submitLabel: 'Replace my data',
     body: `<p>Backup from ${s.exportedAt ? escape(new Date(s.exportedAt).toLocaleString()) : 'an unknown date'}:</p>
-      <ul class="glance"><li><strong>${s.pets}</strong> pets${s.petNames.length ? ` (${escape(s.petNames.join(', '))})` : ''}</li><li><strong>${s.reminders}</strong> reminders</li><li><strong>${s.entries}</strong> journal entries</li>
-      <li><strong>${s.memories}</strong> memories</li><li><strong>${s.expenses}</strong> expenses</li><li><strong>${s.photos}</strong> photos</li></ul>
+      <ul class="glance"><li><strong>${s.pets}</strong> ${s.pets === 1 ? 'pet' : 'pets'}${s.petNames.length ? ` (${escape(s.petNames.join(', '))})` : ''}</li>${[[s.reminders, 'reminder', 'reminders'], [s.entries, 'journal entry', 'journal entries'], [s.memories, 'memory', 'memories'], [s.expenses, 'expense', 'expenses'], [s.photos, 'photo', 'photos']].map(([n, one, many]) => `<li><strong>${n}</strong> ${n === 1 ? one : many}</li>`).join('')}</ul>
       ${s.missingPhotos ? `<p class="small">${s.missingPhotos} photo${s.missingPhotos === 1 ? ' is' : 's are'} missing from the file; those pets show an illustration instead.</p>` : ''}
       <p><strong>This replaces everything currently in PawPal${mode === 'demo' ? ' (you will leave the sample)' : ''}.</strong> Export a backup of the current data first if you might need it.</p>
       <label class="check-inline"><input type="checkbox" name="sure"> I want to replace my current data</label>`,
@@ -1027,6 +1032,7 @@ async function submitOnboarding(form) {
       days: choice.repeat === 'weekly' ? [new Date().getDay()] : [], every: 1, until: '', category: choice.category, notes: '',
     }))
     draft.count = reminders.length
+    ui.onboarding.ready = true // set before commit: commit renders, and the router leaves #welcome once onboarded
     const saved = commit((next) => {
       next.settings.name = draft.name ?? ''
       next.settings.onboarded = true
@@ -1034,8 +1040,7 @@ async function submitOnboarding(form) {
       next.activePetId = petId
       next.reminders.push(...reminders)
     })
-    if (!saved) return
-    ui.onboarding.ready = true
+    if (!saved) { ui.onboarding.ready = false; return }
   } else ui.onboarding.step = step + 1
   transition(render)
 }
