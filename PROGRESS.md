@@ -46,3 +46,27 @@ Branch `redesign`. The checkpoint before any change is commit `4b915fb` on `main
 - [ ] Community and Services screens from the original design
 - [ ] Testing on real iOS and Android devices, Firefox, and screen readers
 - [ ] Confirming the licence of `milo.webp` and `welcome.webp`
+
+## Flutter web port (`pawpal_flutter/`)
+
+- [x] Flutter 3.50.4 installed in `C:\src\flutter`; web only; the JavaScript app is kept unchanged
+- [x] Logic ported with the same data and backup format: recurrence, storage validation and v1 migration, backup, insights, search
+- [x] Every screen: onboarding (5 steps), recovery, Today, Calendar, Wellness, print summary, Pets, pet profile, Memories, Insights, Expenses, Inbox, Settings
+- [x] Every dialog: pet (photo crop), reminder (scope, duplicate warning), task (snooze, move, skip), journal (linked follow-up and expense), expense, memory, restore, search palette (Ctrl/Cmd+K), More sheet
+- [x] Shell: sidebar above 899 px, bottom tabs and More sheet below; top bar with pet picker, search, inbox badge; demo and storage-error banners; toast with Undo; page transitions off when motion is reduced
+- [x] Animated companion (blink, tail, hop, tilt, sleep) and the PawPath leash timeline
+- [x] Offline: own service worker (`web/sw.js`); Flutter's worker is deprecated
+- [x] Tests: 34 passing (26 logic, 8 widget: onboarding, sample pet, undo, screen-reader tap, multi-tab sync, recovery, backup restore, narrow layout)
+- [x] Browser checks on the release build in headless Chrome: 11 screens at 1440 px, 3 at 390 px, light and dark; only `localhost` requests, no console errors; a task ticked in the browser was still saved after a reload; offline reload after stopping the server made 0 requests and the app started
+- [x] Lighthouse (release build): Accessibility 100, SEO 100, Best Practices 82 mobile / 81 desktop. Performance has no score: Lighthouse finds no LCP element on a canvas (NO_LCP). First Contentful Paint 6.6 s on simulated mobile, 0.3 s desktop; 3.6 MB transferred
+
+Fixed during the Flutter review:
+
+- Screen readers could not activate task checkboxes, icon buttons, nav links, day cells, date and time fields or choice chips: the wrapping `Semantics` hid the button's tap action. Each wrapper now carries the tap (and Clear for optional dates). A widget test covers it
+- The welcome photo column got 1/106 of the width (flex typo)
+- Onboarding text fields had no Material ancestor; pet screens crashed for one frame when the last pet went away; the narrow top bar overflowed at 390 px
+
+Not done in the Flutter port:
+
+- [ ] Best Practices: the deprecated `Intl.v8BreakIterator` comes from Flutter's engine; source maps are not shipped
+- [ ] Testing with real screen readers, Firefox, Safari and phones

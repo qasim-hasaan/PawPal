@@ -240,3 +240,25 @@ not built.
   - Tested in desktop Chrome with mobile emulation; not yet on real
     phones, Firefox or with screen readers.
   - The licences of milo.webp and welcome.webp are not recorded.
+
+
+FLUTTER VERSION (pawpal_flutter/)
+---------------------------------
+A Flutter web port of the same app, with every screen and feature. It reads
+and writes the same storage keys and backup files as the JavaScript app.
+
+pawpal_flutter/lib/main.dart       app start, theme, toast
+pawpal_flutter/lib/shell.dart      routes, sidebar, bottom tabs, top bar, search shortcut
+pawpal_flutter/lib/state.dart      all saving, undo, multi-tab sync and actions
+pawpal_flutter/lib/theme.dart      colour, type and motion tokens
+pawpal_flutter/lib/art.dart        icons, animated companion, PawPath, photos
+pawpal_flutter/lib/widgets.dart    shared widgets, timeline, charts, form fields
+pawpal_flutter/lib/editors.dart    every dialog and the search palette
+pawpal_flutter/lib/screens/        the screens, onboarding and recovery
+pawpal_flutter/lib/logic/          ports of care, format, storage, backup, insights
+pawpal_flutter/lib/browser/        localStorage, IndexedDB, files, crop, print
+pawpal_flutter/web/                index.html, manifest, sw.js, bootstrap
+pawpal_flutter/test/               34 tests (logic and widget)
+
+Build: flutter build web --no-web-resources-cdn  (output in build/web,
+which git ignores). Details: pawpal_flutter/README.md.

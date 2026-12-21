@@ -30,6 +30,10 @@ To deploy, host the `public/` folder as static files over HTTPS. There is no bui
 - **Settings**: name, theme (match device, light, dark), motion (match device, reduced, full), date and time formats, weight unit, currency, first day of the week, which items appear in the inbox, backup and restore, the sample pet, and deleting all data.
 - **Print**: Wellness → Print summary gives a one-page record to take to a vet.
 
+## Flutter version
+
+`pawpal_flutter/` is a Flutter web port of the same app, with every screen and feature. It uses the same storage keys and backup format, so data and backups move between the two apps. See [pawpal_flutter/README.md](pawpal_flutter/README.md) for how to run, test and build it, and for how it differs from this version.
+
 ## Your data
 
 Everything stays in this browser. PawPal has no server, no analytics and no third-party requests. See [docs/DATA.md](docs/DATA.md) for the storage format, the migration from the first release, the backup file format and what happens when saved data cannot be read.
@@ -53,6 +57,7 @@ public/            the deployable app
   src/views/       one module per screen, plus forms and onboarding
   assets/          fonts with licences, icons, two photos
 scripts/serve.mjs  local static server (localhost only)
+pawpal_flutter/    the Flutter web port (see its README)
 tests/             unit tests
 docs/              design, data and test notes
 design/stitch/     the original Stitch design export (reference only)

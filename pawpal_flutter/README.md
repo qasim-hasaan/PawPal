@@ -1,0 +1,49 @@
+# PawPal (Flutter web)
+
+A Flutter port of the PawPal web app in `../public`. It has the same screens and features and stores data in the same format, so the two apps can read each other's data and backups. The JavaScript app is still the reference version.
+
+## Run
+
+You need the Flutter SDK (3.50 or later; this project was built with 3.50.4 and Dart 3.14.4).
+
+```sh
+flutter pub get
+flutter run -d chrome                     # development
+flutter test                              # 34 tests: 26 logic, 8 widget
+flutter build web --no-web-resources-cdn  # release build in build/web
+```
+
+`--no-web-resources-cdn` matters. Without it, Flutter downloads CanvasKit from Google's CDN at runtime. With it, the build makes no requests to other sites. To deploy, host `build/web` as static files over HTTPS.
+
+## Layout
+
+```text
+lib/main.dart              app start, theme, toast layer
+lib/shell.dart             routes (go_router), sidebar, bottom tabs, top bar, banners, Ctrl/Cmd+K
+lib/state.dart             AppState: loading, saving with validation, undo, multi-tab sync, every action
+lib/theme.dart             colours, type and motion tokens from styles.css; light and dark
+lib/art.dart               icons, the animated pet companion, PawPath line, photos
+lib/widgets.dart           shared widgets: buttons, leash timeline, charts, form fields
+lib/editors.dart           dialogs: pet, reminder, task, journal, expense, memory, restore, search
+lib/copy.dart              labels and lists shared by screens
+lib/screens/               one file per screen group, plus onboarding and recovery
+lib/logic/                 ports of care, format, storage, backup and insights; no Flutter imports
+lib/browser/               localStorage, IndexedDB, file picker, crop, download, print
+                           (browser_web.dart in the browser, browser_stub.dart in tests)
+web/sw.js                  offline cache (network first, cache as fallback)
+web/flutter_bootstrap.js   starts the app and registers sw.js
+assets/                    Fraunces and DM Sans (OFL), the two photos, the app icon
+test/                      logic_test.dart and app_test.dart
+```
+
+## Data
+
+The app uses the same storage keys as the web app: `pawpal:care:v2`, `pawpal:demo:v2` and `pawpal:mode`, with the v1 key migrated as before. Photos are stored in IndexedDB `pawpal-media`. Backups use the same file format, so a backup from one app restores in the other. On the same origin, both apps share their data. See `../docs/DATA.md`.
+
+## Differences from the JavaScript app
+
+- **Rendering:** Flutter draws onto a canvas. Text cannot be selected, and screen readers use Flutter's accessibility tree, which turns on when a screen reader is detected or when "Enable accessibility" is activated.
+- **Size:** the first load is about 3.6 MB compressed (CanvasKit plus the compiled app). The web app is much smaller.
+- **Offline:** `web/sw.js` caches what the browser loaded on the first visit. Flutter's own service worker is deprecated, so it is not used.
+- **Print:** the printable summary is plain HTML in a hidden frame, so the printout is real text.
+- **Lighthouse:** Performance has no score, because Lighthouse finds no Largest Contentful Paint element on a canvas (NO_LCP).
