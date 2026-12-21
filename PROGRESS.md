@@ -1,6 +1,6 @@
 # PawPal 2.0 redesign checklist
 
-Branch `redesign`. The checkpoint before any change is commit `4b915fb` on `main`. To go back: `git switch main`.
+Merged into `main`. The checkpoint before any change is commit `4b915fb`. To look at it: `git switch --detach 4b915fb` (and `git switch main` to come back).
 
 ## Done
 

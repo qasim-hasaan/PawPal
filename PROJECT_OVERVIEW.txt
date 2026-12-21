@@ -4,7 +4,7 @@ PAWPAL - PROJECT OVERVIEW
 Folder:   e:\Project\PawPal App
 Written:  22 December 2026
 Version:  2.0.0 (package.json and VERSION in public/src/app.mjs)
-Branch:   redesign  (checkpoint before the redesign: commit 4b915fb on main)
+Branch:   main  (checkpoint before the redesign: commit 4b915fb)
 
 
 1. WHAT THIS IS
