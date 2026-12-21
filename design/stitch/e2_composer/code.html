@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E2 / Composer — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+      *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input, select, textarea, [role="button"] { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 px-page-margin pt-lg pb-2xl flex flex-col gap-xl">
+      <!-- Focused Creation Header (no root tabs) -->
+      <header class="flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <a href="../e1-community-feed/E1CommunityFeed.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Community" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-card text-on-surface border border-outline-variant">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">New post</h1>
+        </div>
+        <button type="button" onclick="togglePreview()" class="px-md py-xs rounded-full bg-surface-container-low text-deep-pine">
+          <span id="preview-toggle-label" data-design-text-token="label-md" class="font-label text-label-md">Preview</span>
+        </button>
+      </header>
+
+      <!-- State Preview Bar -->
+      <section aria-label="Upload and draft states" class="flex flex-wrap items-center gap-xs">
+        <button type="button" onclick="setComposerState(&#39;edit&#39;)" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Edit</span>
+        </button>
+        <button type="button" onclick="setComposerState(&#39;uploading&#39;)" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Uploading</span>
+        </button>
+        <button type="button" onclick="setComposerState(&#39;retry&#39;)" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Retry</span>
+        </button>
+        <button type="button" onclick="setComposerState(&#39;draft&#39;)" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Draft recovered</span>
+        </button>
+        <button type="button" onclick="setComposerState(&#39;published&#39;)" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Published</span>
+        </button>
+      </section>
+
+      <!-- Upload / Draft / Published Status Banners -->
+      <div id="state-uploading" hidden class="rounded-lg bg-surface-card border border-outline-variant p-md flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Uploading photo…</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-deep-pine tabular-nums">65%</span>
+        </div>
+        <div class="h-1.5 w-full rounded-full bg-surface-container-low overflow-hidden">
+          <div class="h-full w-2/3 rounded-full bg-deep-pine"></div>
+        </div>
+      </div>
+
+      <div id="state-retry" hidden class="rounded-lg bg-error-container text-on-error-container p-md flex items-center justify-between gap-sm" role="alert">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-error shrink-0" aria-hidden="true">error</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Upload paused. Draft saved.</span>
+        </div>
+        <button type="button" onclick="setComposerState(&#39;published&#39;)" class="px-md py-xs rounded-full bg-error text-on-error shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Retry</span>
+        </button>
+      </div>
+
+      <div id="state-draft" hidden class="rounded-lg bg-apricot/40 text-on-apricot p-md flex items-center justify-between gap-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md">Recovered your unsaved draft from 8:02 AM.</span>
+        <button type="button" onclick="setComposerState(&#39;edit&#39;)" class="underline">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Dismiss</span>
+        </button>
+      </div>
+
+      <div id="state-published" hidden class="rounded-lg bg-pale-mint text-on-pale-mint p-lg flex items-center justify-between gap-md" role="status">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-deep-pine shrink-0" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Post published to Community.</span>
+        </div>
+        <a href="../e1-community-feed/E1CommunityFeed.html" data-design-text-token="label-lg" class="font-label text-label-lg text-deep-pine underline shrink-0">View feed</a>
+      </div>
+
+      <!-- Composer Form -->
+      <div id="composer-editor" class="flex flex-col gap-lg">
+        <!-- Select Pet -->
+        <div class="flex items-center gap-sm">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Pet</span>
+          <button type="button" id="comp-milo" onclick="pickPet(&#39;milo&#39;)" class="inline-flex items-center gap-xs pl-xs pr-md py-xs rounded-full bg-pale-mint text-on-pale-mint">
+            <img src="images/image_1.png" alt="Milo" class="w-6 h-6 rounded-full object-cover">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Milo</span>
+          </button>
+          <button type="button" id="comp-luna" onclick="pickPet(&#39;luna&#39;)" class="inline-flex items-center gap-xs pl-xs pr-md py-xs rounded-full bg-surface-card border border-outline-variant text-on-surface">
+            <img src="images/image_2.png" alt="Luna" class="w-6 h-6 rounded-full object-cover">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Luna</span>
+          </button>
+        </div>
+
+        <!-- Media Upload & Crop -->
+        <div class="relative rounded-lg overflow-hidden bg-surface-container-low">
+          <img id="composer-img" src="images/image_3.png" alt="Selected post photo" class="w-full aspect-[4/3] object-cover">
+          <div class="absolute bottom-md right-md flex items-center gap-xs">
+            <button type="button" onclick="toggleCrop()" class="px-md py-xs rounded-full bg-surface-card text-on-surface border border-outline-variant">
+              <span id="crop-label" data-design-text-token="label-sm" class="font-label text-label-sm">Crop 4:3</span>
+            </button>
+            <button type="button" class="px-md py-xs rounded-full bg-surface-card text-on-surface border border-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Replace</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Caption & Alt Text -->
+        <div class="flex flex-col gap-xs">
+          <label for="post-caption" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Caption</label>
+          <textarea id="post-caption" rows="2" class="rounded-sm border border-outline-variant bg-surface-card px-md py-md text-body-lg text-on-surface focus:border-deep-pine focus:ring-deep-pine">He brought the ball home. Finally.</textarea>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="post-alt" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Alt text <span class="text-on-surface-variant font-normal">(accessibility)</span></label>
+          <input id="post-alt" type="text" value="Milo carrying a green tennis ball home along a sunlit sidewalk" class="rounded-sm border border-outline-variant bg-surface-card px-md py-sm text-body-md text-on-surface focus:border-deep-pine focus:ring-deep-pine">
+        </div>
+
+        <!-- Audience & Optional Tags -->
+        <div class="grid grid-cols-2 gap-md">
+          <div class="flex flex-col gap-xs">
+            <label for="post-audience" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Audience</label>
+            <select id="post-audience" class="rounded-sm border border-outline-variant bg-surface-card px-md py-sm text-body-md text-on-surface">
+              <option>Everyone</option>
+              <option>Followers</option>
+              <option>Local neighborhood</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <label for="post-tags" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Tags <span class="text-on-surface-variant font-normal">(opt)</span></label>
+            <input id="post-tags" type="text" value="#MyPawPal" class="rounded-sm border border-outline-variant bg-surface-card px-md py-sm text-body-md text-on-surface">
+          </div>
+        </div>
+
+        <!-- Location Off by Default -->
+        <div class="rounded-lg bg-surface-card border border-outline-variant p-md flex items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Share neighborhood</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Off by default for privacy</span>
+          </div>
+          <button type="button" id="loc-toggle" role="switch" aria-checked="false" onclick="toggleLocation(this)" class="w-12 h-7 rounded-full bg-surface-container-low border border-outline-variant p-xs flex items-center transition-colors">
+            <span class="w-5 h-5 rounded-full bg-on-surface-variant transition-transform"></span>
+          </button>
+        </div>
+
+        <button type="button" onclick="setComposerState(&#39;published&#39;)" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-deep-pine text-on-deep-pine font-label">
+          <span data-design-text-token="label-lg" class="text-label-lg">Publish post</span>
+        </button>
+      </div>
+
+      <!-- Post Preview Card -->
+      <section id="composer-preview" hidden aria-label="Post preview" class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Preview</span>
+        <div class="flex items-center gap-sm">
+          <img src="images/image_4.png" alt="Maya" class="w-9 h-9 rounded-full object-cover">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Maya &amp; Milo</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Just now · Everyone</span>
+          </div>
+        </div>
+        <img src="images/image_3.png" alt="Preview" class="w-full aspect-[4/3] object-cover rounded-lg">
+        <p id="preview-caption" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">He brought the ball home. Finally.</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function pickPet(pet) {
+      var m = document.getElementById('comp-milo');
+      var l = document.getElementById('comp-luna');
+      if (pet === 'luna') {
+        l.className = 'inline-flex items-center gap-xs pl-xs pr-md py-xs rounded-full bg-pale-mint text-on-pale-mint';
+        m.className = 'inline-flex items-center gap-xs pl-xs pr-md py-xs rounded-full bg-surface-card border border-outline-variant text-on-surface';
+      } else {
+        m.className = 'inline-flex items-center gap-xs pl-xs pr-md py-xs rounded-full bg-pale-mint text-on-pale-mint';
+        l.className = 'inline-flex items-center gap-xs pl-xs pr-md py-xs rounded-full bg-surface-card border border-outline-variant text-on-surface';
+      }
+    }
+
+    function toggleCrop() {
+      var img = document.getElementById('composer-img');
+      var lbl = document.getElementById('crop-label');
+      if (lbl.textContent === 'Crop 4:3') {
+        img.className = 'w-full aspect-square object-cover';
+        lbl.textContent = 'Crop 1:1';
+      } else {
+        img.className = 'w-full aspect-[4/3] object-cover';
+        lbl.textContent = 'Crop 4:3';
+      }
+    }
+
+    function toggleLocation(btn) {
+      var on = btn.getAttribute('aria-checked') === 'true';
+      btn.setAttribute('aria-checked', on ? 'false' : 'true');
+      var knob = btn.querySelector('span');
+      if (on) {
+        btn.className = 'w-12 h-7 rounded-full bg-surface-container-low border border-outline-variant p-xs flex items-center justify-start transition-colors';
+        knob.className = 'w-5 h-5 rounded-full bg-on-surface-variant';
+      } else {
+        btn.className = 'w-12 h-7 rounded-full bg-deep-pine p-xs flex items-center justify-end transition-colors';
+        knob.className = 'w-5 h-5 rounded-full bg-on-deep-pine';
+      }
+    }
+
+    function togglePreview() {
+      var ed = document.getElementById('composer-editor');
+      var pr = document.getElementById('composer-preview');
+      var lbl = document.getElementById('preview-toggle-label');
+      document.getElementById('preview-caption').textContent = document.getElementById('post-caption').value;
+      if (pr.hidden) {
+        ed.hidden = true;
+        pr.hidden = false;
+        lbl.textContent = 'Back to edit';
+      } else {
+        ed.hidden = false;
+        pr.hidden = true;
+        lbl.textContent = 'Preview';
+      }
+    }
+
+    function setComposerState(state) {
+      ['uploading', 'retry', 'draft', 'published'].forEach(function(s) {
+        document.getElementById('state-' + s).hidden = s !== state;
+      });
+    }
+  </script>
+
+
+</body></html>

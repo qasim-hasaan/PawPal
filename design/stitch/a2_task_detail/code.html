@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A2 / Task detail — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+      *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input, select, textarea, [role="button"] { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between relative overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Dimmed Underlying A1 Today Context -->
+    <main aria-hidden="true" class="flex-1 px-page-margin pt-lg pb-2xl flex flex-col gap-xl opacity-45 pointer-events-none select-none">
+      <header class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-lg text-deep-pine">Paw Pal</span>
+          <div class="inline-flex items-center gap-xs pl-xs pr-sm py-xs rounded-full bg-surface-card border border-outline-variant">
+            <img src="images/image_1.png" alt class="w-7 h-7 rounded-full object-cover">
+            <span class="font-label text-label-md text-on-surface">Milo</span>
+          </div>
+        </div>
+        <h1 class="font-headline text-display-lg-mobile text-on-surface">Good morning, Maya</h1>
+      </header>
+      <article class="w-full rounded-lg bg-pale-mint text-on-pale-mint p-lg flex items-center justify-between gap-md">
+        <div class="flex-1 flex flex-col gap-md">
+          <h2 class="font-headline text-headline-md text-on-pale-mint">Milo’s day</h2>
+          <p class="font-label text-label-md text-on-pale-mint tabular-nums">1 of 4 done</p>
+        </div>
+        <div class="w-20 h-20 rounded-lg bg-surface-card overflow-hidden shrink-0">
+          <img src="images/image_1.png" alt class="w-full h-full object-cover">
+        </div>
+      </article>
+    </main>
+
+    <!-- Scrim (No backdrop blur per art direction) -->
+    <div class="absolute inset-0 bg-on-surface/40 z-20" aria-hidden="true"></div>
+
+    <!-- Bottom Sheet: A2 Task Detail -->
+    <section data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" role="dialog" aria-modal="true" aria-labelledby="task-detail-title" class="relative z-30 mt-auto w-full rounded-t-xl bg-surface-card border-t border-outline-variant px-page-margin pt-md pb-2xl flex flex-col gap-lg">
+      <!-- Drag Handle -->
+      <div class="w-10 h-1 rounded-full bg-outline-variant mx-auto" aria-hidden="true"></div>
+
+      <!-- Sheet Header -->
+      <header class="flex items-start justify-between gap-md">
+        <div class="flex flex-col gap-sm">
+          <div class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-pale-mint text-on-pale-mint self-start">
+            <img src="images/image_1.png" alt="Milo" class="w-5 h-5 rounded-full object-cover">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Milo · Golden retriever</span>
+          </div>
+          <h2 id="task-detail-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Morning walk</h2>
+        </div>
+
+        <a href="../a1-today/A1Today.html" aria-label="Close task detail" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-low text-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </a>
+      </header>
+
+      <!-- Task Metadata Rows -->
+      <div class="flex flex-col gap-md rounded-lg bg-surface p-lg border border-outline-variant">
+        <div class="flex items-center gap-md">
+          <span class="material-symbols-outlined text-[20px] text-deep-pine" aria-hidden="true">schedule</span>
+          <div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Scheduled time</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">Mon 14 Jun · 8:30 AM</p>
+          </div>
+        </div>
+
+        <div class="h-px bg-outline-variant" aria-hidden="true"></div>
+
+        <div class="flex items-center gap-md">
+          <span class="material-symbols-outlined text-[20px] text-deep-pine" aria-hidden="true">repeat</span>
+          <div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Repeat</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Daily at 8:30 AM</p>
+          </div>
+        </div>
+
+        <div class="h-px bg-outline-variant" aria-hidden="true"></div>
+
+        <div class="flex items-start gap-md">
+          <span class="material-symbols-outlined text-[20px] text-deep-pine pt-xs" aria-hidden="true">notes</span>
+          <div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Notes</p>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface text-pretty">20 minute loop through Cedar Park. Bring water bottle and waste bags.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sheet Actions -->
+      <footer class="flex flex-col gap-sm">
+        <a href="../a3-completed/A3Completed.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-deep-pine text-on-deep-pine font-label">
+          <span data-design-text-token="label-lg" class="text-label-lg">Mark done</span>
+        </a>
+        <div class="grid grid-cols-2 gap-sm">
+          <a href="../a4-snooze/A4Snooze.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[52px] px-lg rounded-full bg-surface-card text-deep-pine border border-outline-variant font-label">
+            <span data-design-text-token="label-lg" class="text-label-lg">Snooze</span>
+          </a>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center min-h-[52px] px-lg rounded-full bg-surface-card text-deep-pine border border-outline-variant font-label">
+            <span data-design-text-token="label-lg" class="text-label-lg">Edit</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+
+</body></html>

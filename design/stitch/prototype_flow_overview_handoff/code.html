@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prototype / Flow Overview &amp; Handoff — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body p-xl">
+  <div class="max-w-[1200px] mx-auto space-y-xl">
+
+    <header class="rounded-xl bg-surface-card border border-outline-variant p-xl flex flex-wrap items-center justify-between gap-lg">
+      <div class="space-y-xs">
+        <span class="inline-block px-md py-xs rounded-full bg-pale-mint text-on-pale-mint font-label text-label-sm">Paw Pal · Handoff &amp; Prototype Overview</span>
+        <h1 class="font-headline text-display-lg-mobile text-on-surface">Simplify Pet Care, Strengthen the Bond</h1>
+        <p class="font-body text-body-md text-on-surface-variant max-w-2xl">
+          38 mobile screens (390×844) + Design System &amp; Component Kit. All bookings, payments, push notifications, and sync actions are simulated for prototype evaluation.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-sm text-label-sm font-label">
+        <span class="px-md py-sm rounded-lg bg-surface-container-low text-on-surface">Touch targets ≥ 44×44 px</span>
+        <span class="px-md py-sm rounded-lg bg-surface-container-low text-on-surface">Transitions 180–240 ms</span>
+        <span class="px-md py-sm rounded-lg bg-surface-container-low text-on-surface">Reduced motion supported</span>
+        <span class="px-md py-sm rounded-lg bg-surface-container-low text-on-surface">WCAG AA verified</span>
+      </div>
+    </header>
+
+    <!-- 6 End-to-End Walkthrough Paths -->
+    <section class="space-y-md">
+      <h2 class="font-headline text-headline-lg text-on-surface">Verified End-to-End Prototype Paths</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">
+
+        <article class="rounded-xl bg-surface-card border border-outline-variant p-lg space-y-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-sm py-xs rounded-full bg-pale-mint text-on-pale-mint font-label text-label-sm">Path 1</span>
+            <span class="font-label text-label-sm text-on-surface-variant">Onboarding</span>
+          </div>
+          <h3 class="font-headline text-headline-md text-on-surface">Sign up → Decline notifications → Today</h3>
+          <p class="font-body text-label-md text-on-surface-variant">
+            B1 Welcome → B2 Account (Sign up) → B3 Meet your pet (Milo) → B4 Details → B5 Routine (Decline notifications) → B6 First day → A1 Today (In-app schedule active).
+          </p>
+        </article>
+
+        <article class="rounded-xl bg-surface-card border border-outline-variant p-lg space-y-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-sm py-xs rounded-full bg-pale-mint text-on-pale-mint font-label text-label-sm">Path 2</span>
+            <span class="font-label text-label-sm text-on-surface-variant">Today &amp; Snooze</span>
+          </div>
+          <h3 class="font-headline text-headline-md text-on-surface">Complete → Undo → Snooze 8:40 AM → Switch pet</h3>
+          <p class="font-body text-label-md text-on-surface-variant">
+            A1 Today (Morning walk 8:00 AM) → A3 Completed (Undo) → A4 Snooze (+40 min to 8:40 AM) → A5 Pet switcher (Luna) → Return to Milo and verify 8:40 AM.
+          </p>
+        </article>
+
+        <article class="rounded-xl bg-surface-card border border-outline-variant p-lg space-y-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-sm py-xs rounded-full bg-apricot/40 text-on-apricot font-label text-label-sm">Path 3</span>
+            <span class="font-label text-label-sm text-on-surface-variant">Wellness &amp; Planner</span>
+          </div>
+          <h3 class="font-headline text-headline-md text-on-surface">Log weight → Correct trend → Visit reminder</h3>
+          <p class="font-body text-label-md text-on-surface-variant">
+            D1 Wellness → D2 Log entry → D4 History (Edit entry, trend updates) → D3 Records (Add vet visit + Create reminder) → C1 Calendar / A1 Today.
+          </p>
+        </article>
+
+        <article class="rounded-xl bg-surface-card border border-outline-variant p-lg space-y-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-sm py-xs rounded-full bg-lilac text-on-lilac font-label text-label-sm">Path 4</span>
+            <span class="font-label text-label-sm text-on-surface-variant">Community &amp; Saved</span>
+          </div>
+          <h3 class="font-headline text-headline-md text-on-surface">#MyPawPal post → Retry upload → Saved</h3>
+          <p class="font-body text-label-md text-on-surface-variant">
+            E1 Feed → E2 Composer (Retry failed upload → Publish) → E3 Conversation (Reply + Save) → G1 Account → Saved (Posts, Guides, Providers).
+          </p>
+        </article>
+
+        <article class="rounded-xl bg-surface-card border border-outline-variant p-lg space-y-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-sm py-xs rounded-full bg-pale-mint text-on-pale-mint font-label text-label-sm">Path 5</span>
+            <span class="font-label text-label-sm text-on-surface-variant">Services</span>
+          </div>
+          <h3 class="font-headline text-headline-md text-on-surface">Deny location → Slot recovery → Cancel</h3>
+          <p class="font-body text-label-md text-on-surface-variant">
+            F1 Services (Manual search) → F2 Results → F3 Provider → F4 Appointment (Recover lost slot) → F5 Review → F6 Manage (Reschedule → Cancel) → A1 Today.
+          </p>
+        </article>
+
+        <article class="rounded-xl bg-surface-card border border-outline-variant p-lg space-y-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-sm py-xs rounded-full bg-apricot/40 text-on-apricot font-label text-label-sm">Path 6</span>
+            <span class="font-label text-label-sm text-on-surface-variant">Events &amp; Referral</span>
+          </div>
+          <h3 class="font-headline text-headline-md text-on-surface">Event RSVP → Cancel · Invite link → Reward</h3>
+          <p class="font-body text-label-md text-on-surface-variant">
+            E5 Learn &amp; meet (RSVP → Confirmation → Cancel) · G1 Account → G4 Optional referral (Copy invite link → Inspect pending reward).
+          </p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Canvas Organization Map -->
+    <section class="rounded-xl bg-surface-card border border-outline-variant p-lg space-y-md">
+      <h2 class="font-headline text-headline-md text-on-surface">Canvas Organization Map</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-md font-label text-label-md">
+        <div class="p-md rounded-lg bg-surface-container-low"><span class="text-deep-pine block">Foundations &amp; Components</span><span class="text-label-sm text-on-surface-variant">DESIGN.md, typography, button, card, modal, tabs</span></div>
+        <div class="p-md rounded-lg bg-surface-container-low"><span class="text-deep-pine block">Welcome (B1–B6)</span><span class="text-label-sm text-on-surface-variant">Welcome, Account, Pet, Details, Routine, First day</span></div>
+        <div class="p-md rounded-lg bg-surface-container-low"><span class="text-deep-pine block">Today &amp; Planner (A1–A5, C1–C5)</span><span class="text-label-sm text-on-surface-variant">Dashboard, Task, Undo, Snooze, Switcher, Calendar, Inbox</span></div>
+        <div class="p-md rounded-lg bg-surface-container-low"><span class="text-deep-pine block">Wellness (D1–D5)</span><span class="text-label-sm text-on-surface-variant">Overview, Log entry, Records, History, Insight</span></div>
+        <div class="p-md rounded-lg bg-surface-container-low"><span class="text-deep-pine block">Community (E1–E5)</span><span class="text-label-sm text-on-surface-variant">Feed, Composer, Conversation, Discover, Learn &amp; meet</span></div>
+        <div class="p-md rounded-lg bg-surface-container-low"><span class="text-deep-pine block">Services (F1–F6)</span><span class="text-label-sm text-on-surface-variant">Services, Results, Provider, Slot, Review, Manage</span></div>
+        <div class="p-md rounded-lg bg-surface-container-low"><span class="text-deep-pine block">Profile (G1–G5)</span><span class="text-label-sm text-on-surface-variant">Account, Pets, Preferences, Referral, Premium</span></div>
+        <div class="p-md rounded-lg bg-surface-container-low"><span class="text-deep-pine block">Prototype &amp; States (H1–H2)</span><span class="text-label-sm text-on-surface-variant">Offline, Skeletons, Empty, Permissions, Flow Overview</span></div>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

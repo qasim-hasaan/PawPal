@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C5 / Inbox — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+      *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input, select, textarea, [role="button"] { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 px-page-margin pt-lg pb-2xl flex flex-col gap-lg">
+      <!-- Top Contextual Header -->
+      <header class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <a href="../a1-today/A1Today.html" aria-label="Back to Today" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-card border border-outline-variant text-on-surface">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+            </a>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Inbox</h1>
+          </div>
+
+          <div class="flex items-center gap-xs">
+            <button id="mark-all-read-btn" type="button" class="px-md py-xs rounded-full bg-pale-mint text-on-pale-mint font-label text-label-sm shrink-0">Mark all read</button>
+            <button id="toggle-settings-btn" type="button" aria-label="Notification settings" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-card border border-outline-variant text-on-surface">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Missing Item Banner (Shown when tapping a removed reminder alert) -->
+      <div id="missing-item-alert" hidden role="alert" class="rounded-lg bg-error-container border border-error p-md flex items-start justify-between gap-sm">
+        <div class="flex items-start gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-error pt-xs shrink-0" aria-hidden="true">error</span>
+          <div>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-error">Item no longer available</p>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-error-container">“Flea treatment” was removed from Luna’s schedule.</p>
+          </div>
+        </div>
+        <button id="close-missing-btn" type="button" aria-label="Dismiss" class="text-on-error-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Notification Settings Panel (Hidden by default) -->
+      <section id="notif-settings-panel" hidden aria-label="Notification settings" class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Notification settings</h2>
+          <button id="close-settings-btn" type="button" class="font-label text-label-md text-deep-pine">Done</button>
+        </div>
+        <label class="flex items-center justify-between">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Care reminders</span>
+          <input type="checkbox" checked class="rounded text-deep-pine focus:ring-deep-pine">
+        </label>
+        <label class="flex items-center justify-between">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Booking updates</span>
+          <input type="checkbox" checked class="rounded text-deep-pine focus:ring-deep-pine">
+        </label>
+        <label class="flex items-center justify-between">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Community replies</span>
+          <input type="checkbox" checked class="rounded text-deep-pine focus:ring-deep-pine">
+        </label>
+      </section>
+
+      <!-- Inbox List Grouped by Today and Earlier -->
+      <div id="inbox-groups" class="flex flex-col gap-lg">
+        <!-- Today Group -->
+        <section aria-label="Today&#39;s alerts" class="flex flex-col gap-sm">
+          <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Today</h2>
+
+          <!-- Care Alert (Unread -> opens A2 Task detail for Milo) -->
+          <a href="../a2-task-detail/A2TaskDetail.html" class="rounded-lg bg-surface-card border border-outline-variant p-md flex items-start justify-between gap-sm">
+            <div class="flex items-start gap-md">
+              <span class="w-10 h-10 rounded-full bg-pale-mint text-on-pale-mint inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pets</span>
+              </span>
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Morning walk due at 8:30 AM</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Milo · 8:15 AM</p>
+              </div>
+            </div>
+            <span class="unread-dot w-2.5 h-2.5 rounded-full bg-deep-pine mt-xs shrink-0" aria-label="Unread"></span>
+          </a>
+
+          <!-- Booking Alert (Unread) -->
+          <a href="../a1-today/A1Today.html" class="rounded-lg bg-surface-card border border-outline-variant p-md flex items-start justify-between gap-sm">
+            <div class="flex items-start gap-md">
+              <span class="w-10 h-10 rounded-full bg-lilac text-on-lilac inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">medical_services</span>
+              </span>
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Cedar Vet confirmed Thu 17 Jun</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Milo · 7:45 AM</p>
+              </div>
+            </div>
+            <span class="unread-dot w-2.5 h-2.5 rounded-full bg-deep-pine mt-xs shrink-0" aria-label="Unread"></span>
+          </a>
+        </section>
+
+        <!-- Earlier Group -->
+        <section aria-label="Earlier alerts" class="flex flex-col gap-sm">
+          <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Earlier</h2>
+
+          <!-- Social Alert -->
+          <div class="rounded-lg bg-surface-card border border-outline-variant p-md flex items-start justify-between gap-sm">
+            <div class="flex items-start gap-md">
+              <span class="w-10 h-10 rounded-full bg-apricot text-on-apricot inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+              </span>
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Sam replied to your Cedar Park post</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Yesterday · 6:20 PM</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Removed Item Alert (Triggers Missing-Item Message) -->
+          <button id="removed-alert-btn" type="button" class="w-full rounded-lg bg-surface-card border border-outline-variant p-md flex items-start justify-between gap-sm text-left">
+            <div class="flex items-start gap-md">
+              <span class="w-10 h-10 rounded-full bg-pale-mint text-on-pale-mint inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pets</span>
+              </span>
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Flea treatment reminder</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Luna · Sat 12 Jun</p>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant shrink-0">Removed</span>
+          </button>
+        </section>
+      </div>
+
+      <!-- Empty State Toggle -->
+      <div class="pt-xs text-center">
+        <button id="toggle-empty-inbox" type="button" class="font-label text-label-md text-on-surface-variant underline underline-offset-4">Preview empty inbox</button>
+      </div>
+
+      <!-- Empty Inbox State -->
+      <section id="empty-inbox" hidden class="rounded-lg bg-surface-card border border-outline-variant p-xl flex flex-col items-center text-center gap-sm">
+        <span class="material-symbols-outlined text-[32px] text-deep-pine" aria-hidden="true">notifications_off</span>
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">You’re all caught up</h2>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Care alerts, booking updates, and community replies will appear here.</p>
+      </section>
+    </main>
+
+    <!-- Bottom 5-Tab Navigation -->
+    <nav aria-label="Primary navigation" class="sticky bottom-0 z-20 bg-surface-card border-t border-outline-variant">
+      <div role="tablist" aria-label="Primary navigation" class="grid grid-cols-5 items-center py-sm px-xs">
+        <a href="../a1-today/A1Today.html" role="tab" aria-selected="true" class="flex flex-col items-center justify-center gap-xs py-xs text-deep-pine">
+          <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">today</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+        </a>
+        <a href="../d1-wellness-overview/D1WellnessOverview.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">favorite</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Wellness</span>
+        </a>
+        <a href="../e1-community-feed/E1CommunityFeed.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">group</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Community</span>
+        </a>
+        <a href="../f1-services/F1Services.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">storefront</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Services</span>
+        </a>
+        <a href="../g1-account/G1Account.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const markAllBtn = document.getElementById('mark-all-read-btn');
+      const settingsPanel = document.getElementById('notif-settings-panel');
+      const missingAlert = document.getElementById('missing-item-alert');
+      const inboxGroups = document.getElementById('inbox-groups');
+      const emptyInbox = document.getElementById('empty-inbox');
+      const toggleEmptyBtn = document.getElementById('toggle-empty-inbox');
+
+      markAllBtn.addEventListener('click', () => {
+        document.querySelectorAll('.unread-dot').forEach((d) => { d.hidden = true; });
+        markAllBtn.textContent = 'All read';
+      });
+
+      document.getElementById('toggle-settings-btn').addEventListener('click', () => {
+        settingsPanel.hidden = !settingsPanel.hidden;
+      });
+      document.getElementById('close-settings-btn').addEventListener('click', () => {
+        settingsPanel.hidden = true;
+      });
+
+      document.getElementById('removed-alert-btn').addEventListener('click', () => {
+        missingAlert.hidden = false;
+      });
+      document.getElementById('close-missing-btn').addEventListener('click', () => {
+        missingAlert.hidden = true;
+      });
+
+      toggleEmptyBtn.addEventListener('click', () => {
+        const showingEmpty = !emptyInbox.hidden;
+        emptyInbox.hidden = showingEmpty;
+        inboxGroups.hidden = !showingEmpty;
+        toggleEmptyBtn.textContent = showingEmpty ? 'Preview empty inbox' : 'Show alerts';
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G3 / Preferences — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+      *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input, select, textarea, [role="button"] { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 px-page-margin pt-lg pb-2xl flex flex-col gap-xl">
+      <!-- Contextual Header -->
+      <header class="flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <a href="../g1-account/G1Account.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Profile" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-card text-on-surface border border-outline-variant">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Preferences</h1>
+        </div>
+        <button type="button" onclick="showPrefError()" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Test error</span>
+        </button>
+      </header>
+
+      <!-- Saved & Recoverable Error Banners -->
+      <div id="pref-saved" hidden class="rounded-lg bg-pale-mint text-on-pale-mint p-md flex items-center gap-sm" role="status">
+        <span class="material-symbols-outlined text-[20px] text-deep-pine" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Preferences saved.</span>
+      </div>
+
+      <div id="pref-error" hidden class="rounded-lg bg-error-container text-on-error-container p-md flex items-center justify-between gap-sm" role="alert">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-error shrink-0" aria-hidden="true">error</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Couldn’t save quiet hours.</span>
+        </div>
+        <button type="button" onclick="retryPrefSave()" class="px-md py-xs rounded-full bg-error text-on-error shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Retry</span>
+        </button>
+      </div>
+
+      <!-- Notifications & Quiet Hours -->
+      <section aria-label="Notifications" class="flex flex-col gap-sm">
+        <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Notifications</h2>
+        <div class="rounded-lg bg-surface-card border border-outline-variant divide-y divide-outline-variant">
+          <label class="p-lg flex items-center justify-between cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Care reminders</span>
+            <input type="checkbox" checked onchange="showPrefSaved()" class="rounded border-outline text-deep-pine focus:ring-deep-pine">
+          </label>
+          <label class="p-lg flex items-center justify-between cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Booking updates</span>
+            <input type="checkbox" checked onchange="showPrefSaved()" class="rounded border-outline text-deep-pine focus:ring-deep-pine">
+          </label>
+          <label class="p-lg flex items-center justify-between cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Community replies</span>
+            <input type="checkbox" onchange="showPrefSaved()" class="rounded border-outline text-deep-pine focus:ring-deep-pine">
+          </label>
+          <div class="p-lg flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Quiet hours</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">10:00 PM – 7:00 AM</span>
+            </div>
+            <input type="checkbox" checked onchange="showPrefSaved()" aria-label="Quiet hours" class="rounded border-outline text-deep-pine focus:ring-deep-pine">
+          </div>
+        </div>
+      </section>
+
+      <!-- Units & Accessibility -->
+      <section aria-label="Units and accessibility" class="flex flex-col gap-sm">
+        <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Units &amp; accessibility</h2>
+        <div class="rounded-lg bg-surface-card border border-outline-variant divide-y divide-outline-variant">
+          <div class="p-lg flex items-center justify-between">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Weight &amp; distance</span>
+            <select onchange="showPrefSaved()" aria-label="Unit preference" class="rounded-full border border-outline-variant bg-surface px-md py-xs text-label-md text-on-surface">
+              <option>kg / km</option>
+              <option>lb / mi</option>
+            </select>
+          </div>
+          <label class="p-lg flex items-center justify-between cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Larger text &amp; reduced motion</span>
+            <input type="checkbox" onchange="showPrefSaved()" class="rounded border-outline text-deep-pine focus:ring-deep-pine">
+          </label>
+        </div>
+      </section>
+
+      <!-- Privacy, Location & Blocked Users -->
+      <section aria-label="Privacy and safety" class="flex flex-col gap-sm">
+        <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Privacy &amp; safety</h2>
+        <div class="rounded-lg bg-surface-card border border-outline-variant divide-y divide-outline-variant">
+          <label class="p-lg flex items-center justify-between cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Public pet profile</span>
+            <input type="checkbox" checked onchange="showPrefSaved()" class="rounded border-outline text-deep-pine focus:ring-deep-pine">
+          </label>
+          <label class="p-lg flex items-center justify-between cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Share location in Community</span>
+            <input type="checkbox" onchange="showPrefSaved()" class="rounded border-outline text-deep-pine focus:ring-deep-pine">
+          </label>
+          <div class="p-lg flex items-center justify-between">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Blocked users</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">1 blocked</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Help & Account Actions (Sign Out + Separate Delete Confirmation) -->
+      <section id="help" aria-label="Help and account" class="flex flex-col gap-md">
+        <div class="rounded-lg bg-surface-card border border-outline-variant divide-y divide-outline-variant">
+          <div class="p-lg flex items-center justify-between">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Help &amp; support</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-deep-pine">help@pawpal.app</span>
+          </div>
+          <a href="../b1-welcome/B1Welcome.html" class="p-lg flex items-center justify-between text-on-surface">
+            <span data-design-text-token="body-md" class="font-body text-body-md">Sign out</span>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">logout</span>
+          </a>
+        </div>
+
+        <button type="button" onclick="openDeleteConfirm()" class="w-full min-h-[48px] px-lg rounded-full bg-error-container text-error">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Delete account</span>
+        </button>
+
+        <!-- Separate Delete Confirmation -->
+        <div id="delete-confirm" hidden class="rounded-lg bg-error-container text-on-error-container p-lg flex flex-col gap-md" role="alertdialog">
+          <div class="flex items-start gap-sm">
+            <span class="material-symbols-outlined text-[20px] text-error shrink-0 mt-0.5" aria-hidden="true">warning</span>
+            <div class="flex flex-col gap-xs">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-error">Permanently delete account?</h3>
+              <p data-design-text-token="label-md" class="font-label text-label-md">All pet profiles, reminders, and wellness records will be permanently removed.</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-sm">
+            <button type="button" onclick="closeDeleteConfirm()" class="px-lg py-sm rounded-full bg-surface-card text-on-surface border border-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Cancel</span>
+            </button>
+            <a href="../b1-welcome/B1Welcome.html" class="px-lg py-sm rounded-full bg-error text-on-error">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Confirm delete</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function showPrefSaved() {
+      document.getElementById('pref-error').hidden = true;
+      document.getElementById('pref-saved').hidden = false;
+    }
+
+    function showPrefError() {
+      document.getElementById('pref-saved').hidden = true;
+      document.getElementById('pref-error').hidden = false;
+    }
+
+    function retryPrefSave() {
+      showPrefSaved();
+    }
+
+    function openDeleteConfirm() {
+      document.getElementById('delete-confirm').hidden = false;
+    }
+
+    function closeDeleteConfirm() {
+      document.getElementById('delete-confirm').hidden = true;
+    }
+  </script>
+
+
+</body></html>

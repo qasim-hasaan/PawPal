@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F2 / Results — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+      *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input, select, textarea, [role="button"] { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 px-page-margin pt-lg pb-2xl flex flex-col gap-xl">
+      <!-- Contextual Header -->
+      <header class="flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <a href="../f1-services/F1Services.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Services" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-card text-on-surface border border-outline-variant">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <div class="flex flex-col">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Grooming</h1>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Near Greenleaf · 2 results</span>
+          </div>
+        </div>
+        <button type="button" onclick="toggleEmptyResults()" class="px-md py-xs rounded-full bg-surface-container-low text-on-surface-variant">
+          <span id="empty-demo-lbl" data-design-text-token="label-sm" class="font-label text-label-sm">Under $20</span>
+        </button>
+      </header>
+
+      <!-- Results List -->
+      <section id="results-list" aria-label="Grooming results" class="flex flex-col gap-lg">
+        <!-- Willow Pet Studio -->
+        <article class="rounded-lg bg-surface-card border border-outline-variant overflow-hidden flex flex-col">
+          <a href="../f3-provider/F3Provider.html" class="block">
+            <img src="images/image_1.png" alt="Willow Pet Studio" class="w-full aspect-[4/3] object-cover">
+          </a>
+          <div class="p-lg flex flex-col gap-md">
+            <div class="flex items-start justify-between gap-sm">
+              <a href="../f3-provider/F3Provider.html" class="flex flex-col gap-xs">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Willow Pet Studio</h2>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">1.2 km away · 4.8 (126 reviews)</p>
+              </a>
+              <button type="button" onclick="toggleSaveProvider(this)" aria-pressed="false" aria-label="Save Willow Pet Studio" class="w-11 h-11 rounded-full bg-surface-container-low text-on-surface-variant inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark_border</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between pt-sm border-t border-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-deep-pine tabular-nums">Next: Tue 15 Jun, 10 AM</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">From $35</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Second Grooming Option -->
+        <article class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+          <div class="flex items-start justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Oakwood Paws &amp; Suds</h2>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">1.9 km away · 4.6 (74 reviews)</p>
+            </div>
+            <button type="button" onclick="toggleSaveProvider(this)" aria-pressed="false" aria-label="Save Oakwood Paws" class="w-11 h-11 rounded-full bg-surface-container-low text-on-surface-variant inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark_border</span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between pt-sm border-t border-outline-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-deep-pine tabular-nums">Next: Wed 16 Jun, 2 PM</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">From $42</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- No Results State with Useful Filter Reset -->
+      <section id="no-results-panel" hidden aria-label="No matching providers" class="rounded-lg bg-surface-card border border-outline-variant p-xl flex flex-col items-center text-center gap-md">
+        <span class="w-12 h-12 rounded-full bg-surface-container text-deep-pine inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">filter_alt_off</span>
+        </span>
+        <div class="flex flex-col gap-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">No groomers under $20 nearby</h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+            Grooming in Greenleaf starts at $35. Reset your price filter to see 2 available studios.
+          </p>
+        </div>
+        <button type="button" onclick="toggleEmptyResults()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-deep-pine text-on-deep-pine font-label">
+          <span data-design-text-token="label-lg" class="text-label-lg">Reset price filter</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Bottom 5-Tab Navigation -->
+    <nav aria-label="Primary navigation" class="sticky bottom-0 z-20 bg-surface-card border-t border-outline-variant">
+      <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+        <div role="tablist" aria-label="Primary navigation" class="grid grid-cols-5 items-center py-sm px-xs">
+          <a href="../a1-today/A1Today.html" role="tab" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+          </a>
+          <a href="../d1-wellness-overview/D1WellnessOverview.html" role="tab" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">favorite</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Wellness</span>
+          </a>
+          <a href="../e1-community-feed/E1CommunityFeed.html" role="tab" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">group</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Community</span>
+          </a>
+          <a href="../f1-services/F1Services.html" role="tab" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-xs py-xs text-deep-pine">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">storefront</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Services</span>
+          </a>
+          <a href="../g1-account/G1Account.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    function toggleSaveProvider(btn) {
+      var saved = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', saved ? 'false' : 'true');
+      var icon = btn.querySelector('span');
+      icon.textContent = saved ? 'bookmark_border' : 'bookmark';
+      btn.className = saved
+        ? 'w-10 h-10 rounded-full bg-surface-container-low text-on-surface-variant inline-flex items-center justify-center shrink-0'
+        : 'w-10 h-10 rounded-full bg-pale-mint text-deep-pine inline-flex items-center justify-center shrink-0';
+    }
+
+    function toggleEmptyResults() {
+      var list = document.getElementById('results-list');
+      var empty = document.getElementById('no-results-panel');
+      var lbl = document.getElementById('empty-demo-lbl');
+      if (empty.hidden) {
+        list.hidden = true;
+        empty.hidden = false;
+        lbl.textContent = 'Show results';
+      } else {
+        list.hidden = false;
+        empty.hidden = true;
+        lbl.textContent = 'Under $20';
+      }
+    }
+  </script>
+
+
+</body></html>

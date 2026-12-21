@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D4 / History — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+      *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input, select, textarea, [role="button"] { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 px-page-margin pt-lg pb-2xl flex flex-col gap-xl">
+      <!-- Contextual Header -->
+      <header class="flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <a href="../d1-wellness-overview/D1WellnessOverview.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Wellness" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-card text-on-surface border border-outline-variant">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Weight history</h1>
+        </div>
+
+        <div class="inline-flex items-center p-xs rounded-full bg-surface-card border border-outline-variant gap-xs" role="group" aria-label="Select pet">
+          <button type="button" id="hist-milo" onclick="setHistoryPet(&#39;milo&#39;)" class="px-sm py-xs rounded-full bg-pale-mint text-on-pale-mint">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Milo</span>
+          </button>
+          <button type="button" id="hist-luna" onclick="setHistoryPet(&#39;luna&#39;)" class="px-sm py-xs rounded-full text-on-surface-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Luna</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Milo History & Interactive Trend Correction -->
+      <div id="milo-history" class="flex flex-col gap-xl">
+        <article class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Tap a point to inspect &amp; correct</span>
+            <span id="hist-delta" data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-full bg-pale-mint text-on-pale-mint tabular-nums">+0.4 kg (30D)</span>
+          </div>
+
+          <svg viewBox="0 0 310 132" class="w-full h-auto overflow-visible" role="img" aria-label="Milo weight trend points">
+            <line x1="46" y1="20" x2="296" y2="20" stroke="#DCE4E0" stroke-width="1" stroke-dasharray="3 3"></line>
+            <text x="0" y="24" fill="#414846" font-family="DM Sans, sans-serif" font-size="11" font-weight="500">25.0 kg</text>
+            <line x1="46" y1="68" x2="296" y2="68" stroke="#DCE4E0" stroke-width="1" stroke-dasharray="3 3"></line>
+            <text x="0" y="72" fill="#414846" font-family="DM Sans, sans-serif" font-size="11" font-weight="500">24.5 kg</text>
+            <line x1="46" y1="116" x2="296" y2="116" stroke="#DCE4E0" stroke-width="1"></line>
+            <text x="0" y="120" fill="#414846" font-family="DM Sans, sans-serif" font-size="11" font-weight="500">24.0 kg</text>
+
+            <polyline id="hist-polyline" points="64,97 176,78 288,58" fill="none" stroke="#153E35" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+
+            <circle id="hpt-0" cx="64" cy="97" r="6" fill="#FFFFFF" stroke="#153E35" stroke-width="2.5" class="cursor-pointer" onclick="inspectEntry(0)"></circle>
+            <circle id="hpt-1" cx="176" cy="78" r="6" fill="#153E35" stroke="#DDF3E6" stroke-width="3" class="cursor-pointer" onclick="inspectEntry(1)"></circle>
+            <circle id="hpt-2" cx="288" cy="58" r="6" fill="#FFFFFF" stroke="#153E35" stroke-width="2.5" class="cursor-pointer" onclick="inspectEntry(2)"></circle>
+          </svg>
+        </article>
+
+        <!-- Source Entry Inspector & Inline Correction -->
+        <section aria-label="Source entry inspector" class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Source entry</h2>
+            <span id="inspect-date" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">31 May 2026 · 8:20 AM</span>
+          </div>
+
+          <p id="inspect-note" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-balance">Logged by Maya · Morning weigh-in before walk.</p>
+
+          <div class="flex items-end gap-sm">
+            <div class="flex-1 flex flex-col gap-xs">
+              <label for="correct-val" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Correct weight (kg)</label>
+              <input id="correct-val" type="number" step="0.1" value="24.4" class="rounded-sm border border-outline-variant bg-surface px-md py-sm text-body-lg text-on-surface tabular-nums focus:border-deep-pine focus:ring-deep-pine">
+            </div>
+            <button type="button" onclick="applyCorrection()" class="min-h-[44px] px-lg rounded-full bg-deep-pine text-on-deep-pine">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Update</span>
+            </button>
+          </div>
+
+          <p id="refresh-msg" hidden class="flex items-center gap-xs text-deep-pine" role="status">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Entry updated and trend refreshed.</span>
+          </p>
+        </section>
+
+        <!-- Chronological Entries List -->
+        <section aria-label="Logged entries" class="flex flex-col gap-sm">
+          <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">All entries</h3>
+          <div class="rounded-lg bg-surface-card border border-outline-variant divide-y divide-outline-variant">
+            <button type="button" onclick="inspectEntry(2)" class="w-full p-lg flex items-center justify-between text-left">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">14 Jun 2026</span>
+              <span id="row-val-2" data-design-text-token="label-lg" class="font-label text-label-lg text-deep-pine tabular-nums">24.6 kg</span>
+            </button>
+            <button type="button" onclick="inspectEntry(1)" class="w-full p-lg flex items-center justify-between text-left">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">31 May 2026</span>
+              <span id="row-val-1" data-design-text-token="label-lg" class="font-label text-label-lg text-deep-pine tabular-nums">24.4 kg</span>
+            </button>
+            <button type="button" onclick="inspectEntry(0)" class="w-full p-lg flex items-center justify-between text-left">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">17 May 2026</span>
+              <span id="row-val-0" data-design-text-token="label-lg" class="font-label text-label-lg text-deep-pine tabular-nums">24.2 kg</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Luna Single-Entry State -->
+      <div id="luna-history" hidden class="flex flex-col gap-xl">
+        <article class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Luna’s weight trend</h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+            Add a second weight to see a trend. Missing days are never plotted as zero.
+          </p>
+          <a href="../d2-log-entry/D2LogEntry.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-deep-pine text-on-deep-pine font-label">
+            <span data-design-text-token="label-lg" class="text-label-lg">Log second weight</span>
+          </a>
+        </article>
+
+        <div class="rounded-lg bg-surface-card border border-outline-variant p-lg flex items-center justify-between">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">10 Jun 2026 · 9:00 AM</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Initial weigh-in at home</span>
+          </div>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-deep-pine tabular-nums">4.1 kg</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom 5-Tab Navigation -->
+    <nav aria-label="Primary navigation" class="sticky bottom-0 z-20 bg-surface-card border-t border-outline-variant">
+      <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+        <div role="tablist" aria-label="Primary navigation" class="grid grid-cols-5 items-center py-sm px-xs">
+          <a href="../a1-today/A1Today.html" role="tab" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+          </a>
+          <a href="../d1-wellness-overview/D1WellnessOverview.html" role="tab" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-xs py-xs text-deep-pine">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Wellness</span>
+          </a>
+          <a href="../e1-community-feed/E1CommunityFeed.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">group</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Community</span>
+          </a>
+          <a href="../f1-services/F1Services.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">storefront</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Services</span>
+          </a>
+          <a href="../g1-account/G1Account.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    var entries = [
+      { date: '17 May 2026 · 8:05 AM', note: 'Logged by Maya · Post-breakfast check.', val: 24.2, x: 64 },
+      { date: '31 May 2026 · 8:20 AM', note: 'Logged by Maya · Morning weigh-in before walk.', val: 24.4, x: 176 },
+      { date: '14 Jun 2026 · 8:15 AM', note: 'Logged by Maya · Weighed before breakfast on home scale.', val: 24.6, x: 288 }
+    ];
+    var selectedIdx = 1;
+
+    function setHistoryPet(pet) {
+      var mBtn = document.getElementById('hist-milo');
+      var lBtn = document.getElementById('hist-luna');
+      var mWrap = document.getElementById('milo-history');
+      var lWrap = document.getElementById('luna-history');
+      if (pet === 'luna') {
+        lBtn.className = 'px-sm py-xs rounded-full bg-pale-mint text-on-pale-mint';
+        mBtn.className = 'px-sm py-xs rounded-full text-on-surface-variant';
+        mWrap.hidden = true;
+        lWrap.hidden = false;
+      } else {
+        mBtn.className = 'px-sm py-xs rounded-full bg-pale-mint text-on-pale-mint';
+        lBtn.className = 'px-sm py-xs rounded-full text-on-surface-variant';
+        mWrap.hidden = false;
+        lWrap.hidden = true;
+      }
+    }
+
+    function inspectEntry(idx) {
+      selectedIdx = idx;
+      document.getElementById('inspect-date').textContent = entries[idx].date;
+      document.getElementById('inspect-note').textContent = entries[idx].note;
+      document.getElementById('correct-val').value = entries[idx].val.toFixed(1);
+      document.getElementById('refresh-msg').hidden = true;
+
+      [0, 1, 2].forEach(function(i) {
+        var c = document.getElementById('hpt-' + i);
+        if (i === idx) {
+          c.setAttribute('fill', '#153E35');
+          c.setAttribute('stroke', '#DDF3E6');
+          c.setAttribute('stroke-width', '3');
+        } else {
+          c.setAttribute('fill', '#FFFFFF');
+          c.setAttribute('stroke', '#153E35');
+          c.setAttribute('stroke-width', '2.5');
+        }
+      });
+    }
+
+    function applyCorrection() {
+      var v = parseFloat(document.getElementById('correct-val').value);
+      if (isNaN(v) || v < 0.2 || v > 120) return;
+      entries[selectedIdx].val = v;
+      document.getElementById('row-val-' + selectedIdx).textContent = v.toFixed(1) + ' kg';
+
+      // Recompute Y coordinates (24.0 -> 116, 25.0 -> 20)
+      var pts = entries.map(function(e, i) {
+        var y = Math.max(16, Math.min(118, 116 - (e.val - 24.0) * 96));
+        document.getElementById('hpt-' + i).setAttribute('cy', y.toFixed(0));
+        return e.x + ',' + y.toFixed(0);
+      }).join(' ');
+      document.getElementById('hist-polyline').setAttribute('points', pts);
+
+      var diff = (entries[2].val - entries[0].val).toFixed(1);
+      var sign = parseFloat(diff) >= 0 ? '+' : '';
+      document.getElementById('hist-delta').textContent = sign + diff + ' kg (30D)';
+      document.getElementById('refresh-msg').hidden = false;
+    }
+  </script>
+
+
+</body></html>

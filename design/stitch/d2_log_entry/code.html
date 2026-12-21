@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D2 / Log entry — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+      *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input, select, textarea, [role="button"] { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 px-page-margin pt-lg pb-2xl flex flex-col gap-xl">
+      <!-- Focused Creation Header (no root tabs) -->
+      <header class="flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <a href="../d1-wellness-overview/D1WellnessOverview.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Wellness" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-card text-on-surface border border-outline-variant transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Log entry</h1>
+        </div>
+
+        <span class="inline-flex items-center gap-xs pl-xs pr-sm py-xs rounded-full bg-surface-card border border-outline-variant">
+          <img src="images/image_1.png" alt="Milo" class="w-6 h-6 rounded-full object-cover">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Milo</span>
+        </span>
+      </header>
+
+      <!-- State Simulation Bar (for reviewing Invalid, Saving, Saved, Failed states) -->
+      <section aria-label="Preview form states" class="flex flex-wrap items-center gap-xs">
+        <button type="button" onclick="applyDemoState(&#39;default&#39;)" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Default</span>
+        </button>
+        <button type="button" onclick="applyDemoState(&#39;invalid&#39;)" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Invalid value</span>
+        </button>
+        <button type="button" onclick="applyDemoState(&#39;saving&#39;)" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Saving</span>
+        </button>
+        <button type="button" onclick="applyDemoState(&#39;saved&#39;)" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Saved</span>
+        </button>
+        <button type="button" onclick="applyDemoState(&#39;failed&#39;)" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Failed</span>
+        </button>
+      </section>
+
+      <!-- Status Banners (Success / Failed with Draft Retained) -->
+      <div id="banner-saved" hidden class="rounded-lg bg-pale-mint text-on-pale-mint p-lg flex items-center justify-between gap-md" role="status">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-deep-pine shrink-0" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Entry saved. Wellness trend refreshed.</span>
+        </div>
+        <a href="../d1-wellness-overview/D1WellnessOverview.html" data-design-text-token="label-lg" class="font-label text-label-lg text-deep-pine underline shrink-0">View</a>
+      </div>
+
+      <div id="banner-failed" hidden class="rounded-lg bg-error-container text-on-error-container p-lg flex items-center justify-between gap-md" role="alert">
+        <div class="flex items-start gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-error shrink-0 mt-0.5" aria-hidden="true">error</span>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-error">Couldn’t save right now</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-error-container">Your draft is kept below. Check your connection and retry.</span>
+          </div>
+        </div>
+        <button type="button" onclick="applyDemoState(&#39;saved&#39;)" class="px-md py-xs rounded-full bg-error text-on-error shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Retry</span>
+        </button>
+      </div>
+
+      <!-- Entry Type Picker -->
+      <section aria-label="Entry type" class="flex flex-col gap-sm">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">What are you logging?</span>
+        <div class="flex flex-wrap gap-sm" role="radiogroup" aria-label="Entry type">
+          <button type="button" id="type-weight" onclick="selectType(&#39;weight&#39;)" class="px-md py-sm rounded-full bg-deep-pine text-on-deep-pine">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Weight</span>
+          </button>
+          <button type="button" id="type-activity" onclick="selectType(&#39;activity&#39;)" class="px-md py-sm rounded-full bg-surface-card border border-outline-variant text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Activity</span>
+          </button>
+          <button type="button" id="type-appetite" onclick="selectType(&#39;appetite&#39;)" class="px-md py-sm rounded-full bg-surface-card border border-outline-variant text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Appetite</span>
+          </button>
+          <button type="button" id="type-mood" onclick="selectType(&#39;mood&#39;)" class="px-md py-sm rounded-full bg-surface-card border border-outline-variant text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Mood</span>
+          </button>
+          <button type="button" id="type-observation" onclick="selectType(&#39;observation&#39;)" class="px-md py-sm rounded-full bg-surface-card border border-outline-variant text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Observation</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Adaptive Form -->
+      <form id="log-form" onsubmit="handleSave(event)" class="flex flex-col gap-lg">
+        <!-- Weight Panel -->
+        <div id="panel-weight" class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+          <label for="weight-input" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Weight</label>
+          <div class="flex items-center gap-sm">
+            <input id="weight-input" type="text" inputmode="decimal" value="24.6" class="flex-1 rounded-sm border border-outline-variant bg-surface px-md py-md text-body-lg text-on-surface tabular-nums focus:border-deep-pine focus:ring-deep-pine">
+            <div class="inline-flex rounded-full bg-surface-container-low p-xs">
+              <button type="button" id="unit-kg" onclick="setUnit(&#39;kg&#39;)" class="px-md py-xs rounded-full bg-surface-card text-deep-pine">
+                <span data-design-text-token="label-md" class="font-label text-label-md">kg</span>
+              </button>
+              <button type="button" id="unit-lb" onclick="setUnit(&#39;lb&#39;)" class="px-md py-xs rounded-full text-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">lb</span>
+              </button>
+            </div>
+          </div>
+          <p id="weight-error" hidden class="flex items-center gap-xs text-error">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Enter a valid weight between 0.2 and 120 kg.</span>
+          </p>
+        </div>
+
+        <!-- Activity Panel (with Link to Completed Walk) -->
+        <div id="panel-activity" hidden class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+          <div class="flex flex-col gap-xs">
+            <label for="activity-mins" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Duration (minutes)</label>
+            <input id="activity-mins" type="number" value="35" class="rounded-sm border border-outline-variant bg-surface px-md py-md text-body-lg text-on-surface tabular-nums focus:border-deep-pine focus:ring-deep-pine">
+          </div>
+          <label class="flex items-start gap-sm p-md rounded-sm bg-pale-mint/60 cursor-pointer">
+            <input type="checkbox" checked class="mt-0.5 rounded border-outline text-deep-pine focus:ring-deep-pine">
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-pale-mint">Link to today’s Morning walk</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-pale-mint tabular-nums">Mon 14 Jun · 8:30 AM task</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Appetite Panel -->
+        <div id="panel-appetite" hidden class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Appetite level</span>
+          <div class="grid grid-cols-2 gap-sm">
+            <button type="button" class="p-md rounded-sm bg-pale-mint text-on-pale-mint border border-deep-pine text-left">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Enthusiastic</span>
+            </button>
+            <button type="button" class="p-md rounded-sm bg-surface border border-outline-variant text-on-surface text-left">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Normal</span>
+            </button>
+            <button type="button" class="p-md rounded-sm bg-surface border border-outline-variant text-on-surface text-left">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Picky</span>
+            </button>
+            <button type="button" class="p-md rounded-sm bg-surface border border-outline-variant text-on-surface text-left">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Skipped meal</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mood Panel -->
+        <div id="panel-mood" hidden class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Mood</span>
+          <div class="grid grid-cols-2 gap-sm">
+            <button type="button" class="p-md rounded-sm bg-pale-mint text-on-pale-mint border border-deep-pine text-left">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Playful</span>
+            </button>
+            <button type="button" class="p-md rounded-sm bg-surface border border-outline-variant text-on-surface text-left">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Calm</span>
+            </button>
+            <button type="button" class="p-md rounded-sm bg-surface border border-outline-variant text-on-surface text-left">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Restless</span>
+            </button>
+            <button type="button" class="p-md rounded-sm bg-surface border border-outline-variant text-on-surface text-left">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Tired</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Observation Panel -->
+        <div id="panel-observation" hidden class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-xs">
+          <label for="obs-title" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Observation</label>
+          <input id="obs-title" type="text" placeholder="e.g., Drinking more water after park" class="rounded-sm border border-outline-variant bg-surface px-md py-md text-body-lg text-on-surface focus:border-deep-pine focus:ring-deep-pine">
+        </div>
+
+        <!-- Date & Time -->
+        <div class="grid grid-cols-2 gap-md">
+          <div class="flex flex-col gap-xs">
+            <label for="entry-date" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Date</label>
+            <input id="entry-date" type="text" value="14 Jun 2026" class="rounded-sm border border-outline-variant bg-surface-card px-md py-md text-body-lg text-on-surface tabular-nums focus:border-deep-pine focus:ring-deep-pine">
+          </div>
+          <div class="flex flex-col gap-xs">
+            <label for="entry-time" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Time</label>
+            <input id="entry-time" type="text" value="8:15 AM" class="rounded-sm border border-outline-variant bg-surface-card px-md py-md text-body-lg text-on-surface tabular-nums focus:border-deep-pine focus:ring-deep-pine">
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="flex flex-col gap-xs">
+          <label for="entry-notes" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Notes <span class="text-on-surface-variant font-normal">(optional)</span></label>
+          <textarea id="entry-notes" rows="3" class="rounded-sm border border-outline-variant bg-surface-card px-md py-md text-body-lg text-on-surface focus:border-deep-pine focus:ring-deep-pine" placeholder="Add context like before breakfast or after walk">Weighed before breakfast on home scale.</textarea>
+        </div>
+
+        <!-- Optional Photo -->
+        <div class="rounded-lg bg-surface-card border border-outline-variant p-md flex items-center justify-between gap-md">
+          <div class="flex items-center gap-md">
+            <img src="images/image_1.png" alt="Attached photo preview" class="w-12 h-12 rounded-sm object-cover">
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Photo <span class="text-on-surface-variant font-normal">(optional)</span></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">milo_morning.jpg</span>
+            </div>
+          </div>
+          <button type="button" class="px-md py-xs rounded-full bg-surface-container-low text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Change</span>
+          </button>
+        </div>
+
+        <!-- Primary Save Action -->
+        <button id="save-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-deep-pine text-on-deep-pine font-label transition-colors duration-state-change">
+          <span id="save-btn-label" data-design-text-token="label-lg" class="text-label-lg">Save entry</span>
+        </button>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    var currentType = 'weight';
+    function selectType(type) {
+      currentType = type;
+      ['weight', 'activity', 'appetite', 'mood', 'observation'].forEach(function(t) {
+        var btn = document.getElementById('type-' + t);
+        var panel = document.getElementById('panel-' + t);
+        if (t === type) {
+          btn.className = 'px-md py-sm rounded-full bg-deep-pine text-on-deep-pine';
+          panel.hidden = false;
+        } else {
+          btn.className = 'px-md py-sm rounded-full bg-surface-card border border-outline-variant text-on-surface';
+          panel.hidden = true;
+        }
+      });
+    }
+
+    function setUnit(unit) {
+      var kg = document.getElementById('unit-kg');
+      var lb = document.getElementById('unit-lb');
+      if (unit === 'kg') {
+        kg.className = 'px-md py-xs rounded-full bg-surface-card text-deep-pine';
+        lb.className = 'px-md py-xs rounded-full text-on-surface-variant';
+      } else {
+        lb.className = 'px-md py-xs rounded-full bg-surface-card text-deep-pine';
+        kg.className = 'px-md py-xs rounded-full text-on-surface-variant';
+      }
+    }
+
+    function applyDemoState(state) {
+      var err = document.getElementById('weight-error');
+      var saved = document.getElementById('banner-saved');
+      var failed = document.getElementById('banner-failed');
+      var saveBtn = document.getElementById('save-btn');
+      var saveLabel = document.getElementById('save-btn-label');
+      var weightInput = document.getElementById('weight-input');
+
+      err.hidden = true;
+      saved.hidden = true;
+      failed.hidden = true;
+      saveBtn.disabled = false;
+      saveBtn.className = 'w-full inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-deep-pine text-on-deep-pine font-label transition-colors duration-state-change';
+      saveLabel.textContent = 'Save entry';
+
+      if (state === 'invalid') {
+        selectType('weight');
+        weightInput.value = '-4.2';
+        err.hidden = false;
+      } else if (state === 'saving') {
+        weightInput.value = '24.6';
+        saveBtn.disabled = true;
+        saveBtn.className = 'w-full inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-surface-container-low text-on-surface-variant font-label opacity-60 cursor-not-allowed';
+        saveLabel.textContent = 'Saving…';
+      } else if (state === 'saved') {
+        weightInput.value = '24.6';
+        saved.hidden = false;
+      } else if (state === 'failed') {
+        weightInput.value = '24.6';
+        failed.hidden = false;
+      } else {
+        weightInput.value = '24.6';
+      }
+    }
+
+    function handleSave(e) {
+      e.preventDefault();
+      if (currentType === 'weight') {
+        var val = parseFloat(document.getElementById('weight-input').value);
+        if (isNaN(val) || val < 0.2 || val > 120) {
+          applyDemoState('invalid');
+          return;
+        }
+      }
+      applyDemoState('saved');
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,498 @@
+PAWPAL - PROJECT OVERVIEW
+=========================
+
+Folder:   e:\Project\PawPal App
+Written:  22 December 2026
+Version:  0.1.0 (from package.json)
+
+
+1. WHAT THIS IS
+---------------
+
+PawPal is a pet-care planner and wellness journal that runs in a web
+browser. It is built mobile-first but also has a desktop layout.
+
+You can:
+  - Add pets, edit them, delete them and switch between them.
+  - Create reminders (feeding, walks, grooming, health, other) that happen
+    once, every day or every week.
+  - See the day's reminders on "Today" and any day on "Calendar".
+  - Mark each occurrence of a reminder as done or not done, and snooze it
+    by 10 or 30 minutes.
+  - Keep a journal for each pet: weights, care notes, vet visits and
+    vaccinations.
+
+How it works:
+  - There is no backend, no account and no sync between devices.
+  - All data stays in the browser's localStorage, on the device you use.
+  - A service worker (a background script the browser runs for the site)
+    keeps a copy of the app's files, so the app opens offline after the
+    first visit.
+  - It can be installed as an app (a "PWA") when it is served over HTTPS.
+
+There are no npm dependencies. The app is plain HTML, CSS and JavaScript
+modules, with no build step. Node.js 22 or later is needed only to run the
+local server and the tests.
+
+
+2. HOW TO RUN IT
+----------------
+
+  npm start      Starts the local server at http://localhost:4174
+                 (set the PORT environment variable to use another port).
+  npm test       Runs the 7 automated tests with Node's built-in test runner.
+
+To deploy, host the public/ folder on any static web host. Use HTTPS if you
+want installation and offline mode to work.
+
+The first time the app opens, it shows a sample pet, "Milo", with three
+reminders and two weight entries. You can delete Milo from his edit screen.
+
+
+3. FOLDER LAYOUT
+----------------
+
+PawPal App/
+|-- README.md                  Short project intro, run steps, feature list
+|-- package.json               Project name, scripts, Node version
+|-- .gitignore                 Files git should ignore
+|-- PROJECT_OVERVIEW.txt       This file
+|
+|-- public/                    THE APP. Everything here is what you deploy.
+|   |-- index.html             The single HTML page
+|   |-- manifest.webmanifest   Install info (name, icons, colours)
+|   |-- sw.js                  Service worker (offline support)
+|   |-- src/
+|   |   |-- app.mjs            Starts the app; handles clicks, forms, saving
+|   |   |-- care.mjs           Date and reminder rules; sample data
+|   |   |-- storage.mjs        Reads and writes the data in localStorage
+|   |   |-- views.mjs          Builds the HTML for each page and form
+|   |   `-- styles.css         All styling
+|   `-- assets/
+|       |-- milo.webp          Photo of the sample dog (960x960, 57 KB)
+|       |-- welcome.webp       Dog and cat photo, shown when there are no
+|       |                      pets (960x717, 79 KB)
+|       |-- pawpal-192.png     App icon, 192x192 (1.4 KB)
+|       |-- pawpal-512.png     App icon, 512x512 (6.3 KB)
+|       |-- fraunces.woff2     Heading font, Fraunces (18 KB)
+|       |-- fraunces-OFL.txt   Fraunces licence (SIL Open Font License)
+|       |-- dm-sans.woff2      Body font, DM Sans (36 KB)
+|       `-- dm-sans-OFL.txt    DM Sans licence (SIL Open Font License)
+|
+|-- scripts/
+|   `-- serve.mjs              Small local web server for public/
+|
+|-- tests/
+|   `-- care.test.mjs          Automated tests
+|
+`-- design/
+    `-- stitch/                Original design mockups (reference only,
+                               not part of the app; about 54 MB)
+
+Size of the app itself: about 250 KB including photos and fonts. There are
+about 720 lines of JavaScript in total.
+
+
+4. TOP-LEVEL FILES
+------------------
+
+README.md
+  Explains what the app does, how to run it and what each folder holds.
+  It says the app is "by Qasim Hasaan, based on the original PawPal design",
+  that it needs Node 22 or later, and what does not exist yet (push alerts,
+  accounts, device sync, community and provider bookings).
+
+package.json
+  name "pawpal", version 0.1.0, private, "type": "module" (files use
+  import/export). Scripts: "start" runs scripts/serve.mjs; "test" runs
+  node --test tests/. It requires Node >= 22 and has no dependencies.
+
+.gitignore
+  Ignores node_modules/, coverage/, .env, .DS_Store and Thumbs.db.
+  Note: this folder is not a git repository yet (there is no .git folder).
+
+
+5. THE APP: public/
+-------------------
+
+5.1 index.html
+  The only HTML page. It contains:
+  - Meta tags: mobile viewport (including the iPhone notch area), theme
+    colour #fffaf2, and a description.
+  - Links to the manifest, the icons, styles.css and app.mjs (loaded as a
+    module).
+  - A "Skip to content" link for keyboard users.
+  - The layout: a sidebar holding the brand and the <nav id="navigation">
+    menu, and a workspace holding a top bar (mobile brand and the pet
+    picker #pet-control), the error banner #storage-error and
+    <main id="main-content">.
+  - <dialog id="editor">: one dialog reused for every form and pop-up.
+  - <div id="status">: a small message that appears for 4 seconds
+    ("Reminder saved", "Deleted", and so on).
+  - A <noscript> message for browsers without JavaScript.
+  The page content is drawn by JavaScript.
+
+5.2 manifest.webmanifest
+  Install information: name and short name "PawPal", start_url and scope
+  "./", display "standalone" (opens without browser bars), background and
+  theme colour #fffaf2, and the 192 and 512 px icons (marked "any maskable").
+
+5.3 sw.js - service worker
+  - Keeps a cache named "pawpal-shell-v3" holding 14 files: the page,
+    manifest, CSS, the 4 JS modules, 2 photos, 2 icons and 2 fonts.
+  - On install it downloads all 14 files into the cache.
+  - On activate it deletes older "pawpal-shell-*" caches and takes control
+    of open pages.
+  - For those 14 files it tries the network first and updates the cache
+    when that works. If the network fails (offline), it serves the cached
+    copy. Query strings are ignored when matching. Other requests are not
+    touched.
+  - Because it tries the network first, a new deploy reaches users
+    without renaming the cache. If you add a new file the app needs
+    offline, add it to the "shell" list.
+  - app.mjs only registers it on a secure page (HTTPS or localhost).
+
+5.4 src/app.mjs - the controller (about 275 lines)
+  Runs in the browser and ties everything together.
+
+  Startup
+  - Loads the saved data with loadCare(). If the saved data cannot be read
+    (broken JSON or an unknown format), it shows a red banner: "PawPal could
+    not read its saved data in this browser. Your data has not been
+    changed." The app then shows only the menu and never overwrites the
+    saved data.
+  - Draws the current page, then registers the service worker.
+
+  Pages (picked by the part of the address after #)
+    #today     Today's tasks for the active pet (the default)
+    #calendar  A week view and a chosen day's tasks
+    #wellness  The weight summary and the journal
+    #pets      The pet list
+  If there are no pets, every page shows the Pets page.
+
+  Saving: commit(change, message)
+  - Copies the current data (structuredClone), applies the change to the
+    copy, then saves it.
+  - The change is kept in memory only if the save works. If saving fails
+    (storage full or blocked), the change is dropped and a red banner
+    appears.
+
+  Forms and dialogs (all use the single <dialog>)
+  - Add or edit a pet: name (required, max 36 characters), species, breed
+    (optional, max 48). An edited pet becomes the active pet. After adding
+    a pet, the app goes to Today.
+  - Add or edit a reminder: name (required, max 64), date, time, category,
+    repeat, notes (optional, max 600). The date defaults to the day being
+    viewed.
+  - Add or edit a journal entry: type, date (cannot be in the future),
+    weight in kg (only for weight entries; 0.01 to 999), notes. Notes are
+    required unless the entry is a weight.
+  - Task detail (click a task's name): shows the time, how often it
+    repeats, the notes, an "Edit reminder" button and, if the task is not
+    done and you are on today, "Snooze 10 minutes" and "Snooze 30 minutes".
+  - Delete confirmations for pets, reminders and entries. Deleting a pet
+    also deletes its reminders, their history and its journal.
+
+  Click actions (buttons carry data-action="...")
+    close, pet-add, pet-edit, pet-delete, reminder-add, reminder-edit,
+    reminder-delete, entry-add, entry-edit, entry-delete, task-open,
+    task-toggle, snooze, calendar-day, calendar-week
+
+  Other behaviour
+  - Switching pets with the picker saves the active pet.
+  - Changing the entry type in the journal form shows or hides the weight
+    field.
+  - Every 30 seconds it checks whether the date has changed (for example
+    at midnight) and redraws if it has.
+  - Several tabs: when another tab or window saves, this tab reloads the
+    data and redraws, so it does not overwrite that change later.
+  - Accessibility: after an action, focus returns to a sensible place (the
+    same button, the page heading, or the control that opened a dialog).
+    There are ARIA labels and states (aria-pressed on check buttons,
+    aria-current on the active page and today's date).
+  - New IDs come from crypto.randomUUID(), or from random numbers when that
+    is not available (plain http on a local network address).
+
+5.5 src/care.mjs - the rules (no browser APIs, so it can be tested)
+  - categories: walk (Exercise, mint), meal (Feeding, peach), health
+    (Health, lilac), grooming (Grooming, mint), other (Other, peach). Each
+    has a small symbol and a colour.
+  - dateKey(date): turns a date into "YYYY-MM-DD" in local time.
+  - localDate(key, time): turns "YYYY-MM-DD" and "HH:MM" into a local
+    Date. The time defaults to noon so daylight-saving changes cannot move
+    the day.
+  - addDays(key, n), weekStart(key): date maths. Weeks start on Monday.
+  - formatDay, formatTime: US English display ("Tuesday, December 22",
+    "8:30 AM").
+  - occursOn(reminder, day): true if a reminder happens on that day.
+    "once" means only on its date. "daily" means every day from its date
+    on. "weekly" means the same weekday from its date on.
+  - careForDay(data, petId, day): the list of tasks to show for one pet
+    on one day, sorted by time. Each task is one occurrence and has its own
+    done or snoozed state. A task snoozed past midnight appears on the
+    next day at its new time. It still counts only if the reminder still
+    happens on its original day.
+  - snoozeUntil(outcome, day, time, minutes, now): the new time is the
+    later of "now" and the currently shown time, plus the minutes.
+  - setOutcome: records done or snoozed for one occurrence.
+  - removeReminder, removePet: delete things along with their linked data.
+    If you delete the active pet, the first remaining pet becomes active.
+  - demoData(today): the sample data. Milo, a golden retriever, with
+    Breakfast at 07:00 daily (already done today), Morning walk at 08:30
+    daily, Brush coat at 17:00 weekly, and weights of 28 kg (14 days ago)
+    and 28.4 kg (2 days ago).
+
+5.6 src/storage.mjs
+  - Saves everything as one JSON value under the localStorage key
+    "pawpal:care:v1".
+  - loadCare(): returns the sample data if nothing is saved yet (it is not
+    written to storage until your first change). It throws an error if the
+    saved data is not version 1 or is missing pets, reminders, entries or
+    outcomes.
+  - saveCare(data): writes the whole object.
+
+5.7 src/views.mjs - HTML builders
+  - escape(): makes user text safe before it goes into HTML (& < > " ').
+  - pages: Today (⌂), Calendar (▦), Wellness (♡), Pets (♧).
+  - repeats: "Does not repeat", "Every day", "Every week".
+  - Journal entry types: Weight, Care note, Vet visit, Vaccination.
+  - Species choices: Dog, Cat, Bird, Rabbit, Other.
+  - todayView: date heading, "Today with <name>", a hero card with progress
+    ("2 of 4 tasks complete" and a progress bar), the care timeline, a
+    "This week" strip and an "Up next" card. The sample pet shows Milo's
+    photo; other pets show their first letter in a circle.
+  - calendarView: previous and next week buttons, 7 day buttons (a dot
+    marks days with tasks), a "Jump to date" picker and the chosen day's
+    tasks. You can only tick tasks for today and past days.
+  - wellnessView: latest weight, its date and the change since the
+    previous weight, then the journal, newest first. When two weights have
+    the same date, the one added last counts as the newest.
+  - petsView: the pet list with Edit buttons. With no pets, it shows the
+    welcome photo and "Add your first pet". It also notes that data is
+    saved on this device.
+  - petForm, reminderForm, entryForm: the dialog forms.
+
+5.8 src/styles.css (about 230 lines)
+  - Fonts: Fraunces 600 for headings, DM Sans 400-700 for text.
+  - Colours (CSS variables): ivory #fffaf2 (background), pine #153e35
+    (main ink and buttons), text #161d1b, muted #56635c, line #e1e7e1,
+    mint #ddf3e6, peach #ffd8bd, lilac #eae3ff, paper #f6f1e9,
+    error #a12d31.
+  - Numbers use tabular figures, so digits line up.
+  - Layout:
+      wider than 1020 px   220 px sidebar plus the content area
+      650 to 1020 px       160 px sidebar; the dashboard becomes one column
+      650 px or less       no sidebar; menu fixed at the bottom with 4
+                           tabs; dialogs slide up from the bottom; safe
+                           areas respected for phones with notches
+  - Touch targets are at least 44 px. Focus outlines are visible.
+    Everything with a "hidden" attribute is always hidden.
+
+
+6. LOCAL SERVER: scripts/serve.mjs
+----------------------------------
+
+  - Built on Node's own http module, with no packages.
+  - Listens only on localhost, port 4174 or the PORT environment variable.
+  - Serves files from public/ only. Paths that try to leave the folder
+    (../) get 404.
+  - Only GET and HEAD requests are allowed; others get 405. Bad URL
+    encoding gets 400.
+  - Only these file types are served: .html .css .mjs .js .webmanifest
+    .webp .png .woff2. Others get 404 (so the .txt licence files are not
+    served locally).
+  - Sends "Cache-Control: no-cache" and "X-Content-Type-Options: nosniff".
+  - "/" serves index.html.
+
+
+7. TESTS: tests/care.test.mjs
+-----------------------------
+
+Run with: npm test. There are 7 tests, all passing on 22 December 2026.
+
+  1. Dates and repeats work across month and year ends; weeks start on
+     Monday; "once" and "daily" stop and start correctly.
+  2. Done, undo and snooze affect only the chosen day's occurrence. A
+     snooze past midnight moves the task to the next day.
+  3. A snoozed task disappears from its old place when the reminder is
+     edited so it no longer happens on the original day.
+  4. Snooze adds time to the later of "now" and the shown time.
+  5. When two weights share a date, the one logged last is the latest
+     weight, and the change shown is correct.
+  6. Deleting a pet removes only that pet's reminders, history and
+     journal, and picks another active pet.
+  7. Saving and loading works, and unreadable or unknown data raises an
+     error without being overwritten.
+
+Not covered by automated tests: the browser-only code in app.mjs (clicks,
+dialogs, syncing between tabs, the service worker). These were checked by
+hand on 22 December 2026 by driving headless Chrome with two tabs:
+syncing between tabs, weight order, snooze and offline caching all worked
+with no console errors.
+
+
+8. HOW THE DATA LOOKS
+---------------------
+
+Everything is one JSON object in localStorage under "pawpal:care:v1":
+
+  {
+    "version": 1,
+    "activePetId": "milo",
+    "pets": [
+      { "id": "milo", "name": "Milo", "species": "Dog",
+        "breed": "Golden retriever", "sample": true }
+    ],
+    "reminders": [
+      { "id": "walk", "petId": "milo", "title": "Morning walk",
+        "date": "2026-12-22",           first day it happens
+        "time": "08:30",
+        "repeat": "daily",              once | daily | weekly
+        "category": "walk",             walk | meal | health | grooming | other
+        "notes": "Bring a water bottle for Milo." }
+    ],
+    "outcomes": {                       per reminder, then per original day
+      "walk": {
+        "2026-12-22": { "done": true },
+        "2026-12-23": { "done": false,
+                        "snoozedUntil": "2026-12-23T07:40:00.000Z" }
+      }
+    },
+    "entries": [
+      { "id": "...", "petId": "milo", "kind": "weight",   weight | note | vet | vaccine
+        "date": "2026-12-20", "weight": 28.4, "notes": "" }
+    ]
+  }
+
+Notes:
+  - A reminder is stored once. Its occurrences are worked out from date
+    and repeat each time a page is drawn.
+  - Only occurrences you have ticked or snoozed get an "outcomes" record.
+  - "snoozedUntil" is an exact moment in UTC. It is shown in local time.
+  - "sample": true marks Milo, so the app shows his photo.
+  - Editing a reminder changes all of its occurrences, past and future.
+    Saved done and snooze records stay.
+
+
+9. DESIGN REFERENCE: design/stitch/
+-----------------------------------
+
+Mockups exported from Google Stitch (a design tool). They are kept for
+reference and are NOT loaded by the app. Each screen folder has a code.html
+(a self-contained mockup built with Tailwind from a CDN and Google Fonts,
+so it needs internet to look right). Most folders also have an images/
+folder with the photos used in the mockup (37 PNG files in total, which
+make up most of the 54 MB).
+
+Screens (folder: title):
+
+  A - Daily care
+    a1_today                Today
+    a2_task_detail          Task detail
+    a3_completed            Completed
+    a4_snooze               Snooze
+    a5_pet_switcher         Pet switcher
+  B - Onboarding
+    b1_welcome              Welcome
+    b2_account              Account
+    b3_meet_your_pet        Meet your pet
+    b4_details              Details
+    b5_routine              Routine
+    b6_first_day            First day
+  C - Calendar and reminders
+    c1_calendar             Calendar
+    c2_new_reminder         New reminder
+    c3_recurrence           Recurrence
+    c4_manage               Manage
+    c5_inbox                Inbox
+  D - Wellness
+    d1_wellness_overview    Wellness overview
+    d2_log_entry            Log entry
+    d3_records              Records
+    d4_history              History
+    d5_optional_insight     Optional insight
+  E - Community
+    e1_community_feed       Community feed
+    e2_composer             Composer
+    e3_conversation         Conversation
+    e4_discover             Discover
+    e5_learn_and_meet       Learn and meet
+  F - Services
+    f1_services             Services
+    f2_results              Results
+    f3_provider             Provider
+    f4_appointment          Appointment
+    f5_review               Review
+    f6_manage               Manage
+  G - Account and settings
+    g1_account              Account
+    g2_pet_management       Pet management
+    g3_preferences          Preferences
+    g4_optional_referral    Optional referral
+    g5_optional_premium     Optional Premium
+  H - System
+    h1_system_states        System states
+  Overview
+    prototype_flow_overview_handoff   Flow overview and handoff
+
+What the app covers from these designs:
+  - Built: A (today, task detail, completing, snooze, pet switching),
+    the core of C (calendar, new reminder, once/daily/weekly repeat) and
+    the core of D (log an entry, journal, weight summary), plus basic pet
+    management (G2).
+  - Not built: onboarding and accounts (B), the inbox (C5), insights (D5),
+    community (E), services and bookings (F), account, preferences,
+    referral and premium (G1, G3-G5), and push notifications.
+  - The design uses 5 bottom tabs (Today, Wellness, Community, Services,
+    Profile). The app uses 4 (Today, Calendar, Wellness, Pets).
+
+paw_pal_design_system.md
+  The design rules:
+  - Audience: busy pet owners aged 20 to 30. Tagline: "Simplify Pet Care,
+    Strengthen the Bond."
+  - Look: warm ivory background, white cards, pastel accents (mint,
+    apricot, lilac) and deep pine for main actions. A "leash" line links
+    the day's tasks on the timeline.
+  - Colours, type sizes (Fraunces headings, DM Sans body, tabular
+    numbers), spacing (4 px base, 20 px page margins, designed at
+    390x844), corner radii (8 to 24 px, pill buttons) and motion (120 ms
+    state changes, 240 ms sheet entry).
+  - Voice: warm, encouraging, sentence case, verb-first buttons
+    ("Add reminder", "Mark done").
+  - It mentions a components/ folder (button, card, modal, tabs,
+    typography). That folder is NOT in this project.
+
+Small differences between the design and the app: the app's peach is
+#ffd8bd (the design's apricot is #FFC79F), and the app's muted text is
+#56635c (the design's is #414846).
+
+
+10. SECURITY AND PRIVACY
+------------------------
+
+  - Nothing is sent to any server. The app makes no network calls except
+    loading its own files.
+  - Everything you type is escaped before it is shown, so text cannot
+    inject HTML.
+  - The local server only listens on localhost and blocks path tricks.
+  - Data stays in one browser on one device. Clearing the site's data in
+    the browser deletes it, and there is no backup or export.
+
+
+11. KNOWN LIMITS
+----------------
+
+  - No backup, export or import of data, and no sync between devices.
+  - No real notifications. Snooze only changes the time shown in the app.
+  - Dates and times are shown in US English format only. Weight is in kg
+    only.
+  - Repeat options are once, daily and weekly only. There is no end date.
+  - Editing a reminder applies to all its occurrences, including past
+    ones.
+  - Done and snooze records are kept forever. That is fine for years of
+    normal use, but they are never cleaned up.
+  - If you are offline and the cache is empty (first visit), the app
+    cannot load.
+  - The project is not under git yet.
+  - There is no deploy configuration in the folder. You choose the static
+    host.

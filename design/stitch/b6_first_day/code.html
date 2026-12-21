@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B6 / First day — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+      *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input, select, textarea, [role="button"] { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 px-page-margin pt-lg pb-2xl flex flex-col gap-xl">
+      <!-- Top Row -->
+      <header class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-sm">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <path d="M8 25V9.5C8 5.91015 10.9101 3 14.5 3C18.0899 3 21 5.91015 21 9.5C21 13.0899 18.0899 16 14.5 16H8" stroke="#153E35" stroke-width="2.5" stroke-linecap="round"></path>
+              <circle cx="8" cy="25" r="2" fill="#153E35"></circle>
+            </svg>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-deep-pine tracking-tight">Paw Pal</span>
+          </div>
+
+          <div class="inline-flex rounded-full bg-surface-container-low p-xs border border-outline-variant" role="tablist" aria-label="First day state">
+            <button id="view-saved-btn" type="button" role="tab" aria-selected="true" class="px-sm py-xs rounded-full bg-deep-pine text-on-deep-pine font-label text-label-sm">Saved</button>
+            <button id="view-skipped-btn" type="button" role="tab" aria-selected="false" class="px-sm py-xs rounded-full text-on-surface-variant font-label text-label-sm">Skipped</button>
+          </div>
+        </div>
+
+        <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface text-balance">Milo’s first day</h1>
+      </header>
+
+      <!-- Pet Summary Card -->
+      <section aria-label="Saved pet">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full rounded-lg bg-pale-mint text-on-pale-mint p-lg flex items-center justify-between gap-md">
+          <div class="flex-1 flex flex-col gap-xs">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-pale-mint">Milo</h2>
+            <p id="summary-count" data-design-text-token="label-md" class="font-label text-label-md text-on-pale-mint tabular-nums">3 reminders ready</p>
+          </div>
+          <div class="w-20 h-20 rounded-lg bg-surface-card overflow-hidden shrink-0">
+            <img src="images/image_1.png" alt="Milo, golden retriever" class="w-full h-full object-cover">
+          </div>
+        </article>
+      </section>
+
+      <!-- State 1: Saved Reminders Timeline -->
+      <section id="saved-timeline" aria-label="Chosen reminders" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Today’s plan</h2>
+          <a href="../a1-today/A1Today.html" class="font-label text-label-md text-deep-pine underline underline-offset-4">Open full Today</a>
+        </div>
+
+        <div class="relative flex flex-col gap-md">
+          <svg class="absolute left-0 top-3 bottom-3 w-7 h-[calc(100%-24px)] pointer-events-none" viewBox="0 0 28 220" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            <path d="M14 0 C18 50, 10 110, 14 160 C18 190, 12 205, 14 220" stroke="#8A928F" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+
+          <div class="grid grid-cols-[28px_1fr] items-center gap-sm">
+            <div class="relative z-10 flex items-center justify-center">
+              <span class="w-5 h-5 rounded-full bg-surface border-2 border-deep-pine inline-block" aria-hidden="true"></span>
+            </div>
+            <div class="rounded-lg bg-surface-card border border-outline-variant p-md flex items-center justify-between gap-sm">
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Breakfast</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">7:30 AM · Daily</p>
+              </div>
+              <span data-design-text-token="label-sm" class="px-sm py-xs rounded-full bg-pale-mint text-on-pale-mint font-label text-label-sm">Feeding</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-[28px_1fr] items-center gap-sm">
+            <div class="relative z-10 flex items-center justify-center">
+              <span class="w-5 h-5 rounded-full bg-surface border-2 border-deep-pine inline-block" aria-hidden="true"></span>
+            </div>
+            <div class="rounded-lg bg-surface-card border border-outline-variant p-md flex items-center justify-between gap-sm">
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Morning walk</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">8:30 AM · Daily</p>
+              </div>
+              <span data-design-text-token="label-sm" class="px-sm py-xs rounded-full bg-apricot text-on-apricot font-label text-label-sm">Activity</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-[28px_1fr] items-center gap-sm">
+            <div class="relative z-10 flex items-center justify-center">
+              <span class="w-5 h-5 rounded-full bg-surface border-2 border-outline inline-block" aria-hidden="true"></span>
+            </div>
+            <div class="rounded-lg bg-surface-card border border-outline-variant p-md flex items-center justify-between gap-sm">
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Brushing</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">5:00 PM · Mon, Wed, Fri</p>
+              </div>
+              <span data-design-text-token="label-sm" class="px-sm py-xs rounded-full bg-lilac text-on-lilac font-label text-label-sm">Grooming</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- State 2: Quiet Illustrated Empty Timeline (If Skipped) -->
+      <section id="empty-timeline" hidden aria-label="Empty timeline" class="rounded-lg bg-surface-card border border-outline-variant p-xl flex flex-col items-center text-center gap-md">
+        <svg width="96" height="72" viewBox="0 0 96 72" fill="none" aria-hidden="true">
+          <path d="M20 56C26 42 36 34 48 34C60 34 70 42 76 56" stroke="#153E35" stroke-width="2" stroke-linecap="round"></path>
+          <path d="M48 14V26" stroke="#8A928F" stroke-width="2" stroke-linecap="round"></path>
+          <circle cx="48" cy="12" r="4" stroke="#153E35" stroke-width="2"></circle>
+          <path d="M36 46C40 49 56 49 60 46" stroke="#153E35" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <div class="flex flex-col gap-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">A quiet start for Milo</h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">Add a meal, walk, or medication whenever you’re ready.</p>
+        </div>
+        <a href="../b5-routine/B5Routine.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-deep-pine text-on-deep-pine font-label">
+          <span data-design-text-token="label-lg" class="text-label-lg">Add first reminder</span>
+        </a>
+      </section>
+    </main>
+
+    <!-- Bottom 5-Tab Navigation -->
+    <nav aria-label="Primary navigation" class="sticky bottom-0 z-20 bg-surface-card border-t border-outline-variant">
+      <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+        <div role="tablist" aria-label="Primary navigation" class="grid grid-cols-5 items-center py-sm px-xs">
+          <a href="../a1-today/A1Today.html" role="tab" aria-selected="true" class="flex flex-col items-center justify-center gap-xs py-xs text-deep-pine">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+          </a>
+          <a href="../d1-wellness-overview/D1WellnessOverview.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">favorite</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Wellness</span>
+          </a>
+          <a href="../e1-community-feed/E1CommunityFeed.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">group</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Community</span>
+          </a>
+          <a href="../f1-services/F1Services.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">storefront</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Services</span>
+          </a>
+          <a href="../g1-account/G1Account.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const savedBtn = document.getElementById('view-saved-btn');
+      const skippedBtn = document.getElementById('view-skipped-btn');
+      const savedTimeline = document.getElementById('saved-timeline');
+      const emptyTimeline = document.getElementById('empty-timeline');
+      const summaryCount = document.getElementById('summary-count');
+
+      function setState(isSkipped) {
+        savedTimeline.hidden = isSkipped;
+        emptyTimeline.hidden = !isSkipped;
+        summaryCount.textContent = isSkipped ? '0 reminders yet' : '3 reminders ready';
+        if (isSkipped) {
+          skippedBtn.className = 'px-sm py-xs rounded-full bg-deep-pine text-on-deep-pine font-label text-label-sm';
+          savedBtn.className = 'px-sm py-xs rounded-full text-on-surface-variant font-label text-label-sm';
+        } else {
+          savedBtn.className = 'px-sm py-xs rounded-full bg-deep-pine text-on-deep-pine font-label text-label-sm';
+          skippedBtn.className = 'px-sm py-xs rounded-full text-on-surface-variant font-label text-label-sm';
+        }
+      }
+
+      savedBtn.addEventListener('click', () => setState(false));
+      skippedBtn.addEventListener('click', () => setState(true));
+      setState(params.get('skipped') === '1');
+    })();
+  </script>
+
+
+</body></html>

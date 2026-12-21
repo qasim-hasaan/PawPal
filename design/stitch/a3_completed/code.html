@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A3 / Completed — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+      *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input, select, textarea, [role="button"] { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 px-page-margin pt-lg pb-2xl flex flex-col gap-xl">
+      <!-- Top Row -->
+      <header class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-sm">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <path d="M8 25V9.5C8 5.91015 10.9101 3 14.5 3C18.0899 3 21 5.91015 21 9.5C21 13.0899 18.0899 16 14.5 16H8" stroke="#153E35" stroke-width="2.5" stroke-linecap="round"></path>
+              <circle cx="8" cy="25" r="2" fill="#153E35"></circle>
+            </svg>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-deep-pine tracking-tight">Paw Pal</span>
+          </div>
+
+          <div class="flex items-center gap-sm">
+            <a href="../c5-inbox/C5Inbox.html" aria-label="Notifications, 1 unread" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-card border border-outline-variant text-on-surface hover:bg-surface-container-low">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">notifications</span>
+              <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error" aria-hidden="true"></span>
+            </a>
+
+            <a href="../a5-pet-switcher/A5PetSwitcher.html" aria-label="Switch pet, currently Milo" class="inline-flex items-center gap-xs pl-xs pr-sm py-xs min-h-[44px] rounded-full bg-surface-card border border-outline-variant text-on-surface hover:bg-surface-container-low">
+              <img src="images/image_1.png" alt="Milo" class="w-7 h-7 rounded-full object-cover">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Milo</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+            </a>
+          </div>
+        </div>
+
+        <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface text-balance">Good morning, Maya</h1>
+      </header>
+
+      <!-- Wide Mint Panel: Updated to 2 of 4 done -->
+      <section aria-label="Milo&#39;s daily summary">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full rounded-lg bg-pale-mint text-on-pale-mint p-lg flex items-center justify-between gap-md">
+          <div class="flex-1 flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-pale-mint">Milo’s day</h2>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-pale-mint tabular-nums">2 of 4 done</p>
+            </div>
+            <!-- 2 of 4 Progress Segments Filled -->
+            <div class="grid grid-cols-4 gap-xs" role="progressbar" aria-valuenow="2" aria-valuemin="0" aria-valuemax="4" aria-label="2 of 4 tasks done">
+              <div class="h-1.5 rounded-full bg-deep-pine"></div>
+              <div class="h-1.5 rounded-full bg-deep-pine"></div>
+              <div class="h-1.5 rounded-full bg-surface-card"></div>
+              <div class="h-1.5 rounded-full bg-surface-card"></div>
+            </div>
+          </div>
+          <div class="w-20 h-20 rounded-lg bg-surface-card overflow-hidden shrink-0">
+            <img src="images/image_1.png" alt="Milo, three-year-old golden retriever" class="w-full h-full object-cover">
+          </div>
+        </article>
+      </section>
+
+      <!-- Seven-Day Date Strip -->
+      <section aria-label="Week schedule" class="flex items-center gap-xs">
+        <div class="flex-1 grid grid-cols-7 gap-xs">
+          <button type="button" aria-current="date" class="flex flex-col items-center py-sm rounded-lg bg-deep-pine text-on-deep-pine">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Mon</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">14</span>
+          </button>
+          <button type="button" class="flex flex-col items-center py-sm rounded-lg text-on-surface-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Tue</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">15</span>
+          </button>
+          <button type="button" class="flex flex-col items-center py-sm rounded-lg text-on-surface-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Wed</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">16</span>
+          </button>
+          <button type="button" class="flex flex-col items-center py-sm rounded-lg text-on-surface-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Thu</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">17</span>
+          </button>
+          <button type="button" class="flex flex-col items-center py-sm rounded-lg text-on-surface-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Fri</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">18</span>
+          </button>
+          <button type="button" class="flex flex-col items-center py-sm rounded-lg text-on-surface-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Sat</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">19</span>
+          </button>
+          <button type="button" class="flex flex-col items-center py-sm rounded-lg text-on-surface-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Sun</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">20</span>
+          </button>
+        </div>
+        <a href="../c1-calendar/C1Calendar.html" aria-label="Open calendar" class="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-surface-card border border-outline-variant text-deep-pine shrink-0 hover:bg-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+        </a>
+      </section>
+
+      <!-- Up Next & Continuous Curved Leash Timeline -->
+      <section aria-label="Today&#39;s care timeline" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Up next</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">2 remaining</span>
+        </div>
+
+        <div class="relative flex flex-col gap-md">
+          <svg class="absolute left-0 top-3 bottom-3 w-7 h-[calc(100%-24px)] pointer-events-none" viewBox="0 0 28 320" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            <path d="M14 0 C18 60, 10 120, 14 180 C18 240, 10 280, 14 320" stroke="#8A928F" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+
+          <!-- Task 1: Breakfast (7:30 AM - Checked) -->
+          <div class="grid grid-cols-[28px_1fr] items-center gap-sm">
+            <div class="relative z-10 flex items-center justify-center">
+              <span class="w-6 h-6 rounded-full bg-deep-pine text-on-deep-pine inline-flex items-center justify-center" aria-label="Completed">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </span>
+            </div>
+            <div class="py-xs flex items-center justify-between gap-sm opacity-80">
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface line-through">Breakfast</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">7:30 AM · 1.5 cups kibble</p>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-deep-pine">Done</span>
+            </div>
+          </div>
+
+          <!-- Task 2: Morning walk (8:30 AM - Now Filled Check) -->
+          <div class="grid grid-cols-[28px_1fr] items-center gap-sm">
+            <div class="relative z-10 flex items-center justify-center">
+              <span class="w-6 h-6 rounded-full bg-deep-pine text-on-deep-pine inline-flex items-center justify-center" aria-label="Completed">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </span>
+            </div>
+            <div class="py-xs flex items-center justify-between gap-sm opacity-80">
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface line-through">Morning walk</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">8:30 AM · Daily</p>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-deep-pine">Logged</span>
+            </div>
+          </div>
+
+          <!-- Task 3: Brushing (5:00 PM - Promoted to Up next) -->
+          <div class="grid grid-cols-[28px_1fr] items-start gap-sm">
+            <div class="relative z-10 flex items-center justify-center pt-lg">
+              <span class="w-6 h-6 rounded-full bg-surface border-2 border-deep-pine inline-flex items-center justify-center" aria-label="Up next">
+                <span class="w-2 h-2 rounded-full bg-deep-pine"></span>
+              </span>
+            </div>
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+              <div class="flex items-start justify-between gap-sm">
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Brushing</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">5:00 PM · Coat &amp; ears</p>
+                </div>
+                <span data-design-text-token="label-sm" class="px-sm py-xs rounded-full bg-apricot text-on-apricot font-label text-label-sm shrink-0">Up next</span>
+              </div>
+              <footer class="grid grid-cols-[1fr_auto] gap-sm">
+                <button type="button" class="inline-flex items-center justify-center min-h-[52px] px-lg rounded-full bg-deep-pine text-on-deep-pine font-label text-label-lg">
+                  <span data-design-text-token="label-lg">Mark done</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center min-h-[52px] px-lg rounded-full bg-surface-card text-deep-pine border border-outline-variant font-label text-label-lg">
+                  <span data-design-text-token="label-lg">Snooze</span>
+                </button>
+              </footer>
+            </article>
+          </div>
+
+          <!-- Task 4: Dinner (6:00 PM - Quieter row) -->
+          <div class="grid grid-cols-[28px_1fr] items-center gap-sm">
+            <div class="relative z-10 flex items-center justify-center">
+              <span class="w-5 h-5 rounded-full bg-surface border-2 border-outline inline-block" aria-hidden="true"></span>
+            </div>
+            <div class="py-sm flex items-center justify-between gap-sm">
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Dinner</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">6:00 PM · 1.5 cups kibble</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Confirmation Toast with Undo (Restores A1 exactly) -->
+    <div role="status" aria-live="polite" class="sticky bottom-[76px] z-30 mx-page-margin mb-md rounded-lg bg-deep-pine text-on-deep-pine px-lg py-md flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm">
+        <span class="material-symbols-outlined text-[20px] text-pale-mint" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-deep-pine">Walk logged for Milo</span>
+      </div>
+      <a href="../a1-today/A1Today.html" class="px-md py-xs rounded-full bg-pale-mint text-on-pale-mint font-label text-label-lg">
+        <span data-design-text-token="label-lg">Undo</span>
+      </a>
+    </div>
+
+    <!-- Bottom 5-Tab Navigation -->
+    <nav aria-label="Primary navigation" class="sticky bottom-0 z-20 bg-surface-card border-t border-outline-variant">
+      <div role="tablist" aria-label="Primary navigation" class="grid grid-cols-5 items-center py-sm px-xs">
+        <a href="../a1-today/A1Today.html" role="tab" aria-selected="true" class="flex flex-col items-center justify-center gap-xs py-xs text-deep-pine">
+          <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">today</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+        </a>
+        <a href="../d1-wellness-overview/D1WellnessOverview.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">favorite</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Wellness</span>
+        </a>
+        <a href="../e1-community-feed/E1CommunityFeed.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">group</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Community</span>
+        </a>
+        <a href="../f1-services/F1Services.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">storefront</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Services</span>
+        </a>
+        <a href="../g1-account/G1Account.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>

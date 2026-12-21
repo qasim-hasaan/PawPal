@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "PawPal",
+  "short_name": "PawPal",
+  "description": "Daily care and wellness for your pets.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffaf2",
+  "theme_color": "#fffaf2",
+  "icons": [
+    { "src": "./assets/pawpal-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./assets/pawpal-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

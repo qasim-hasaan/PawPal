@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B2 / Account — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+      *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input, select, textarea, [role="button"] { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between px-page-margin pt-lg pb-2xl gap-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar with Back Arrow + State Segmented Switcher -->
+    <header class="flex flex-col gap-lg">
+      <div class="flex items-center justify-between">
+        <a href="../b1-welcome/B1Welcome.html" aria-label="Back to welcome" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-card border border-outline-variant text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="inline-flex rounded-full bg-surface-container-low p-xs border border-outline-variant" role="tablist" aria-label="Account mode">
+          <button id="mode-signup-btn" type="button" role="tab" aria-selected="true" class="px-md py-xs rounded-full bg-deep-pine text-on-deep-pine font-label text-label-md">Sign up</button>
+          <button id="mode-signin-btn" type="button" role="tab" aria-selected="false" class="px-md py-xs rounded-full text-on-surface-variant font-label text-label-md">Sign in</button>
+        </div>
+      </div>
+
+      <!-- View Heading -->
+      <div class="flex flex-col gap-xs">
+        <h1 id="account-title" data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface text-balance">Create your account</h1>
+        <p id="account-subtitle" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Start Maya’s pet journal in under a minute.</p>
+      </div>
+    </header>
+
+    <!-- Main Form Views: Auth Form vs Password Reset vs Reset Sent -->
+    <main class="flex-1 flex flex-col gap-lg">
+      <!-- Auth Form (Sign Up / Sign In) -->
+      <form id="auth-form" novalidate class="flex flex-col gap-lg">
+        <!-- Validation Error Banner (Hidden by default; preserves entered values) -->
+        <div id="auth-error" hidden role="alert" class="rounded-lg bg-error-container text-on-error-container p-md flex items-start gap-sm border border-error">
+          <span class="material-symbols-outlined text-[20px] text-error pt-xs shrink-0" aria-hidden="true">error</span>
+          <div>
+            <p id="auth-error-title" data-design-text-token="label-lg" class="font-label text-label-lg text-error">Check your details</p>
+            <p id="auth-error-msg" data-design-text-token="label-md" class="font-label text-label-md text-on-error-container">Please enter a valid email and at least 8 characters.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="auth-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email</label>
+          <input id="auth-email" type="email" value="maya@pawpal.app" placeholder="you@example.com" autocomplete="email" class="w-full min-h-[48px] px-lg rounded-lg bg-surface-card border border-outline-variant text-body-lg text-on-surface focus:border-deep-pine focus:ring-deep-pine">
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center justify-between">
+            <label for="auth-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</label>
+            <button id="forgot-pw-btn" type="button" hidden class="font-label text-label-md text-deep-pine underline underline-offset-4">Forgot password?</button>
+          </div>
+          <div class="relative">
+            <input id="auth-password" type="password" value="MiloAndLuna26" placeholder="At least 8 characters" autocomplete="current-password" class="w-full min-h-[48px] pl-lg pr-2xl rounded-lg bg-surface-card border border-outline-variant text-body-lg text-on-surface focus:border-deep-pine focus:ring-deep-pine">
+            <button id="toggle-pw-btn" type="button" aria-label="Show password" class="absolute right-sm top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-11 h-11 rounded-full text-on-surface-variant hover:bg-surface-container-low">
+              <span id="toggle-pw-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+          <p id="pw-hint" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Minimum 8 characters.</p>
+        </div>
+
+        <div class="pt-sm flex flex-col gap-sm">
+          <a id="auth-submit-btn" href="../b3-meet-your-pet/B3MeetYourPet.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-deep-pine text-on-deep-pine font-label">
+            <span id="auth-submit-label" data-design-text-token="label-lg" class="text-label-lg">Create account</span>
+          </a>
+
+          <button id="demo-error-btn" type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg rounded-full text-on-surface-variant font-label text-label-md hover:bg-surface-container-low">
+            Preview validation error
+          </button>
+        </div>
+      </form>
+
+      <!-- Password Reset View -->
+      <form id="reset-form" hidden novalidate class="flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <label for="reset-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email</label>
+          <input id="reset-email" type="email" value="maya@pawpal.app" placeholder="you@example.com" class="w-full min-h-[48px] px-lg rounded-lg bg-surface-card border border-outline-variant text-body-lg text-on-surface focus:border-deep-pine focus:ring-deep-pine">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">We’ll send a reset link to this address.</p>
+        </div>
+
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-deep-pine text-on-deep-pine font-label">
+          <span data-design-text-token="label-lg" class="text-label-lg">Send reset link</span>
+        </button>
+
+        <button id="back-to-signin-from-reset" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-surface-card text-deep-pine border border-outline-variant font-label">
+          <span data-design-text-token="label-lg" class="text-label-lg">Return to sign in</span>
+        </button>
+      </form>
+
+      <!-- Reset Email Sent Confirmation -->
+      <section id="reset-sent" hidden class="rounded-lg bg-pale-mint text-on-pale-mint p-xl flex flex-col gap-md">
+        <div class="w-11 h-11 rounded-full bg-deep-pine text-on-deep-pine inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mark_email_read</span>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-pale-mint">Reset email sent</h2>
+          <p id="reset-sent-msg" data-design-text-token="body-lg" class="font-body text-body-lg text-on-pale-mint text-pretty">Check maya@pawpal.app for a link to choose a new password.</p>
+        </div>
+        <button id="return-signin-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-deep-pine text-on-deep-pine font-label mt-sm">
+          <span data-design-text-token="label-lg" class="text-label-lg">Return to sign in</span>
+        </button>
+      </section>
+    </main>
+
+    <footer class="text-center">
+      <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">
+        Your pet records stay private and encrypted.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      let mode = params.get('mode') === 'signin' ? 'signin' : 'signup';
+
+      const signupBtn = document.getElementById('mode-signup-btn');
+      const signinBtn = document.getElementById('mode-signin-btn');
+      const title = document.getElementById('account-title');
+      const subtitle = document.getElementById('account-subtitle');
+      const authForm = document.getElementById('auth-form');
+      const resetForm = document.getElementById('reset-form');
+      const resetSent = document.getElementById('reset-sent');
+      const forgotPwBtn = document.getElementById('forgot-pw-btn');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const submitLabel = document.getElementById('auth-submit-label');
+      const pwHint = document.getElementById('pw-hint');
+      const pwInput = document.getElementById('auth-password');
+      const emailInput = document.getElementById('auth-email');
+      const togglePwBtn = document.getElementById('toggle-pw-btn');
+      const togglePwIcon = document.getElementById('toggle-pw-icon');
+      const authError = document.getElementById('auth-error');
+      const authErrorMsg = document.getElementById('auth-error-msg');
+      const demoErrorBtn = document.getElementById('demo-error-btn');
+      const resetEmailInput = document.getElementById('reset-email');
+      const resetSentMsg = document.getElementById('reset-sent-msg');
+
+      function applyMode(nextMode) {
+        mode = nextMode;
+        authError.hidden = true;
+        authForm.hidden = false;
+        resetForm.hidden = true;
+        resetSent.hidden = true;
+
+        if (mode === 'signup') {
+          signupBtn.className = 'px-md py-xs rounded-full bg-deep-pine text-on-deep-pine font-label text-label-md';
+          signinBtn.className = 'px-md py-xs rounded-full text-on-surface-variant font-label text-label-md';
+          signupBtn.setAttribute('aria-selected', 'true');
+          signinBtn.setAttribute('aria-selected', 'false');
+          title.textContent = 'Create your account';
+          subtitle.textContent = 'Start Maya’s pet journal in under a minute.';
+          submitLabel.textContent = 'Create account';
+          submitBtn.setAttribute('href', '../b3-meet-your-pet/B3MeetYourPet.html');
+          forgotPwBtn.hidden = true;
+          pwHint.hidden = false;
+        } else {
+          signinBtn.className = 'px-md py-xs rounded-full bg-deep-pine text-on-deep-pine font-label text-label-md';
+          signupBtn.className = 'px-md py-xs rounded-full text-on-surface-variant font-label text-label-md';
+          signinBtn.setAttribute('aria-selected', 'true');
+          signupBtn.setAttribute('aria-selected', 'false');
+          title.textContent = 'Welcome back';
+          subtitle.textContent = 'Sign in to see Milo and Luna’s day.';
+          submitLabel.textContent = 'Sign in';
+          submitBtn.setAttribute('href', '../a1-today/A1Today.html');
+          forgotPwBtn.hidden = false;
+          pwHint.hidden = true;
+        }
+      }
+
+      signupBtn.addEventListener('click', () => applyMode('signup'));
+      signinBtn.addEventListener('click', () => applyMode('signin'));
+
+      togglePwBtn.addEventListener('click', () => {
+        const isHidden = pwInput.type === 'password';
+        pwInput.type = isHidden ? 'text' : 'password';
+        togglePwIcon.textContent = isHidden ? 'visibility_off' : 'visibility';
+        togglePwBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      });
+
+      demoErrorBtn.addEventListener('click', () => {
+        authErrorMsg.textContent = 'That password didn’t match our records. Your email is preserved below.';
+        authError.hidden = false;
+      });
+
+      submitBtn.addEventListener('click', (e) => {
+        const email = emailInput.value.trim();
+        const pw = pwInput.value;
+        if (!email.includes('@') || pw.length < 8) {
+          e.preventDefault();
+          authErrorMsg.textContent = 'Enter a valid email and at least 8 characters. Your entries were kept.';
+          authError.hidden = false;
+        }
+      });
+
+      forgotPwBtn.addEventListener('click', () => {
+        authForm.hidden = true;
+        resetForm.hidden = false;
+        resetSent.hidden = true;
+        resetEmailInput.value = emailInput.value;
+        title.textContent = 'Reset password';
+        subtitle.textContent = 'We’ll email you a secure link.';
+      });
+
+      resetForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        resetForm.hidden = true;
+        resetSent.hidden = false;
+        resetSentMsg.textContent = 'Check ' + (resetEmailInput.value.trim() || 'your inbox') + ' for a link to choose a new password.';
+        title.textContent = 'Check your inbox';
+        subtitle.textContent = 'Reset instructions are on the way.';
+      });
+
+      document.getElementById('back-to-signin-from-reset').addEventListener('click', () => applyMode('signin'));
+      document.getElementById('return-signin-btn').addEventListener('click', () => applyMode('signin'));
+
+      applyMode(mode);
+    })();
+  </script>
+
+
+</body></html>

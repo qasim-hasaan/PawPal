@@ -1,0 +1,355 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1 / Services — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+      *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input, select, textarea, [role="button"] { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 px-page-margin pt-lg pb-2xl flex flex-col gap-xl">
+      <!-- Header -->
+      <header class="flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <path d="M8 25V9.5C8 5.91015 10.9101 3 14.5 3C18.0899 3 21 5.91015 21 9.5C21 13.0899 18.0899 16 14.5 16H8" stroke="#153E35" stroke-width="2.5" stroke-linecap="round"></path>
+              <circle cx="8" cy="25" r="2" fill="#153E35"></circle>
+            </svg>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-deep-pine tracking-tight">Paw Pal</span>
+          </div>
+
+          <a href="../f6-manage-bookings/F6ManageBookings.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-md rounded-lg bg-surface-card text-on-surface border border-outline-variant font-label shrink-0">
+            <span class="material-symbols-outlined text-[20px] text-deep-pine" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-lg" class="text-label-lg">My bookings</span>
+          </a>
+        </div>
+
+        <div class="flex items-end justify-between gap-sm">
+          <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface">Services</h1>
+          <button type="button" onclick="toggleLocationDenied()" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant shrink-0">
+            <span id="loc-toggle-lbl" data-design-text-token="label-sm" class="font-label text-label-sm">Location denied</span>
+          </button>
+        </div>
+
+        <!-- Manual Neighborhood Selector + Location Denied Fallback -->
+        <div class="flex items-center justify-between gap-sm">
+          <div class="inline-flex items-center gap-xs">
+            <span class="material-symbols-outlined text-[18px] text-deep-pine" aria-hidden="true">location_on</span>
+            <select id="neighborhood-select" aria-label="Neighborhood" class="rounded-full border border-outline-variant bg-surface-card px-md py-xs text-label-md text-on-surface focus:border-deep-pine focus:ring-deep-pine">
+              <option>Greenleaf</option>
+              <option>Oakwood</option>
+              <option>Harbor View</option>
+            </select>
+          </div>
+
+          <!-- List / Map Toggle -->
+          <div class="inline-flex items-center p-xs rounded-full bg-surface-container-low" role="group" aria-label="View mode">
+            <button type="button" id="view-list-btn" onclick="setViewMode(&#39;list&#39;)" class="px-md py-xs rounded-full bg-surface-card text-deep-pine">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">List</span>
+            </button>
+            <button type="button" id="view-map-btn" onclick="setViewMode(&#39;map&#39;)" class="px-md py-xs rounded-full text-on-surface-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Map</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="location-denied-banner" hidden class="rounded-lg bg-apricot/40 text-on-apricot p-md flex flex-col gap-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Location access is off</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Pick a neighborhood above or search by street or ZIP below.</span>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative">
+          <span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-md top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input type="search" placeholder="Search vets, groomers, or ZIP" class="w-full rounded-full border border-outline-variant bg-surface-card pl-2xl pr-lg py-sm text-body-md text-on-surface focus:border-deep-pine focus:ring-deep-pine">
+        </div>
+      </header>
+
+      <!-- Categories: Vets, Grooming, Walking, Sitting -->
+      <section aria-label="Service categories" class="grid grid-cols-4 gap-sm">
+        <a href="../f2-results/F2Results.html" class="rounded-lg bg-surface-card border border-outline-variant px-xs py-md flex flex-col items-center gap-xs text-center">
+          <span class="material-symbols-outlined text-[22px] text-deep-pine" aria-hidden="true">medical_services</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Vets</span>
+        </a>
+        <a href="../f2-results/F2Results.html" class="rounded-lg bg-pale-mint text-on-pale-mint border border-deep-pine px-xs py-md flex flex-col items-center gap-xs text-center">
+          <span class="material-symbols-outlined text-[22px] text-deep-pine" aria-hidden="true">content_cut</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-pale-mint">Grooming</span>
+        </a>
+        <a href="../f2-results/F2Results.html" class="rounded-lg bg-surface-card border border-outline-variant px-xs py-md flex flex-col items-center gap-xs text-center">
+          <span class="material-symbols-outlined text-[22px] text-deep-pine" aria-hidden="true">directions_walk</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Walking</span>
+        </a>
+        <a href="../f2-results/F2Results.html" class="rounded-lg bg-surface-card border border-outline-variant px-xs py-md flex flex-col items-center gap-xs text-center">
+          <span class="material-symbols-outlined text-[22px] text-deep-pine" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Sitting</span>
+        </a>
+      </section>
+
+      <!-- Filters (Distance, Price, Availability, Rating) + Sort + Clear -->
+      <section aria-label="Filter and sort" class="flex flex-col gap-sm">
+        <div class="flex items-center gap-xs overflow-x-auto pb-xs">
+          <button type="button" onclick="toggleFilter(this)" class="flt-chip px-md py-xs rounded-full bg-deep-pine text-on-deep-pine shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Within 2 km</span>
+          </button>
+          <button type="button" onclick="toggleFilter(this)" class="flt-chip px-md py-xs rounded-full bg-surface-card border border-outline-variant text-on-surface shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Under $50</span>
+          </button>
+          <button type="button" onclick="toggleFilter(this)" class="flt-chip px-md py-xs rounded-full bg-surface-card border border-outline-variant text-on-surface shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">This week</span>
+          </button>
+          <button type="button" onclick="toggleFilter(this)" class="flt-chip px-md py-xs rounded-full bg-surface-card border border-outline-variant text-on-surface shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">4.5+ rated</span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between">
+          <select aria-label="Sort results" class="rounded-full border border-outline-variant bg-surface-card px-md py-xs text-label-sm text-on-surface">
+            <option>Sort: Nearest</option>
+            <option>Sort: Highest rated</option>
+            <option>Sort: Lowest price</option>
+          </select>
+          <button type="button" onclick="clearAllFilters()" class="text-deep-pine underline underline-offset-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Clear filters</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Interactive Map View (Synced with List Items) -->
+      <section id="map-panel" hidden aria-label="Neighborhood map" class="rounded-lg bg-surface-container border border-outline-variant p-md flex flex-col gap-md">
+        <div class="relative w-full h-44 rounded-sm bg-surface-card border border-outline-variant overflow-hidden">
+          <!-- Clean stylized neighborhood grid -->
+          <svg viewBox="0 0 320 176" class="w-full h-full" aria-hidden="true">
+            <rect width="320" height="176" fill="#EBF3EE"></rect>
+            <path d="M0 60 H320 M0 120 H320 M80 0 V176 M210 0 V176" stroke="#DCE4E0" stroke-width="6"></path>
+            <rect x="218" y="68" width="84" height="44" rx="8" fill="#DDF3E6"></rect>
+          </svg>
+          <!-- Map Pins -->
+          <button type="button" id="pin-willow" onclick="syncSelect(&#39;willow&#39;)" class="absolute top-6 left-16 px-md py-xs rounded-full bg-deep-pine text-on-deep-pine shadow-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">$35 · Willow</span>
+          </button>
+          <button type="button" id="pin-greenleaf" onclick="syncSelect(&#39;greenleaf&#39;)" class="absolute top-24 right-8 px-md py-xs rounded-full bg-surface-card text-on-surface border border-outline-variant shadow-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">$65 · Greenleaf</span>
+          </button>
+        </div>
+        <p id="map-sync-note" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">
+          Selected: Willow Pet Studio · 1.2 km
+        </p>
+      </section>
+
+      <!-- Synced List Preview -->
+      <section aria-label="Nearby providers" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Near Greenleaf</h2>
+          <a href="../f2-results/F2Results.html" data-design-text-token="label-lg" class="font-label text-label-lg text-deep-pine">See all</a>
+        </div>
+
+        <a href="../f3-provider/F3Provider.html" id="card-willow" onclick="syncSelect(&#39;willow&#39;)" class="rounded-lg bg-surface-card border-2 border-deep-pine p-md flex items-center gap-md">
+          <img src="images/image_1.png" alt="Willow Pet Studio" class="w-20 h-20 rounded-sm object-cover shrink-0">
+          <div class="flex-1 flex flex-col gap-xs">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Willow Pet Studio</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">1.2 km · 4.8 (126)</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-deep-pine tabular-nums">Grooming from $35</span>
+          </div>
+        </a>
+
+        <a href="../f3-provider/F3Provider.html" id="card-greenleaf" onclick="syncSelect(&#39;greenleaf&#39;)" class="rounded-lg bg-surface-card border border-outline-variant p-md flex items-center gap-md">
+          <img src="images/image_2.png" alt="Greenleaf Vet Clinic" class="w-20 h-20 rounded-sm object-cover shrink-0">
+          <div class="flex-1 flex flex-col gap-xs">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Greenleaf Vet Clinic</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">0.8 km · 4.9 (214)</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-deep-pine tabular-nums">Checkups from $65</span>
+          </div>
+        </a>
+      </section>
+    </main>
+
+    <!-- Bottom 5-Tab Navigation -->
+    <nav aria-label="Primary navigation" class="sticky bottom-0 z-20 bg-surface-card border-t border-outline-variant">
+      <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+        <div role="tablist" aria-label="Primary navigation" class="grid grid-cols-5 items-center py-sm px-xs">
+          <a href="../a1-today/A1Today.html" role="tab" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+          </a>
+          <a href="../d1-wellness-overview/D1WellnessOverview.html" role="tab" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">favorite</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Wellness</span>
+          </a>
+          <a href="../e1-community-feed/E1CommunityFeed.html" role="tab" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">group</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Community</span>
+          </a>
+          <a href="F1Services.html" role="tab" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-xs py-xs text-deep-pine">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">storefront</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Services</span>
+          </a>
+          <a href="../g1-account/G1Account.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    function setViewMode(mode) {
+      var listBtn = document.getElementById('view-list-btn');
+      var mapBtn = document.getElementById('view-map-btn');
+      var mapPanel = document.getElementById('map-panel');
+      if (mode === 'map') {
+        mapBtn.className = 'px-md py-xs rounded-full bg-surface-card text-deep-pine';
+        listBtn.className = 'px-md py-xs rounded-full text-on-surface-variant';
+        mapPanel.hidden = false;
+      } else {
+        listBtn.className = 'px-md py-xs rounded-full bg-surface-card text-deep-pine';
+        mapBtn.className = 'px-md py-xs rounded-full text-on-surface-variant';
+        mapPanel.hidden = true;
+      }
+    }
+
+    function toggleLocationDenied() {
+      var b = document.getElementById('location-denied-banner');
+      b.hidden = !b.hidden;
+    }
+
+    function toggleFilter(btn) {
+      var active = btn.className.indexOf('bg-deep-pine') !== -1;
+      btn.className = active
+        ? 'flt-chip px-md py-xs rounded-full bg-surface-card border border-outline-variant text-on-surface shrink-0'
+        : 'flt-chip px-md py-xs rounded-full bg-deep-pine text-on-deep-pine shrink-0';
+    }
+
+    function clearAllFilters() {
+      document.querySelectorAll('.flt-chip').forEach(function(b) {
+        b.className = 'flt-chip px-md py-xs rounded-full bg-surface-card border border-outline-variant text-on-surface shrink-0';
+      });
+    }
+
+    function syncSelect(id) {
+      var pinW = document.getElementById('pin-willow');
+      var pinG = document.getElementById('pin-greenleaf');
+      var cardW = document.getElementById('card-willow');
+      var cardG = document.getElementById('card-greenleaf');
+      var note = document.getElementById('map-sync-note');
+      if (id === 'greenleaf') {
+        pinG.className = 'absolute top-24 right-8 px-md py-xs rounded-full bg-deep-pine text-on-deep-pine shadow-sm';
+        pinW.className = 'absolute top-6 left-16 px-md py-xs rounded-full bg-surface-card text-on-surface border border-outline-variant shadow-sm';
+        cardG.className = 'rounded-lg bg-surface-card border-2 border-deep-pine p-md flex items-center gap-md';
+        cardW.className = 'rounded-lg bg-surface-card border border-outline-variant p-md flex items-center gap-md';
+        note.textContent = 'Selected: Greenleaf Vet Clinic · 0.8 km';
+      } else {
+        pinW.className = 'absolute top-6 left-16 px-md py-xs rounded-full bg-deep-pine text-on-deep-pine shadow-sm';
+        pinG.className = 'absolute top-24 right-8 px-md py-xs rounded-full bg-surface-card text-on-surface border border-outline-variant shadow-sm';
+        cardW.className = 'rounded-lg bg-surface-card border-2 border-deep-pine p-md flex items-center gap-md';
+        cardG.className = 'rounded-lg bg-surface-card border border-outline-variant p-md flex items-center gap-md';
+        note.textContent = 'Selected: Willow Pet Studio · 1.2 km';
+      }
+    }
+  </script>
+
+
+</body></html>

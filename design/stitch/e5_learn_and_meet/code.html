@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E5 / Learn and meet — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+      *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input, select, textarea, [role="button"] { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 px-page-margin pt-lg pb-2xl flex flex-col gap-xl">
+      <!-- Contextual Header -->
+      <header class="flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <a href="../e1-community-feed/E1CommunityFeed.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Community" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-card text-on-surface border border-outline-variant">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Learn &amp; meet</h1>
+        </div>
+
+        <div class="inline-flex items-center p-xs rounded-full bg-surface-card border border-outline-variant gap-xs" role="tablist">
+          <button type="button" id="tab-guides" onclick="switchSection(&#39;guides&#39;)" class="px-md py-xs rounded-full bg-deep-pine text-on-deep-pine">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Guides</span>
+          </button>
+          <button type="button" id="tab-events" onclick="switchSection(&#39;events&#39;)" class="px-md py-xs rounded-full text-on-surface-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Events</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Guides Section: Guide List + Readable Article -->
+      <section id="sec-guides" aria-label="Care guides" class="flex flex-col gap-xl">
+        <article class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-full bg-pale-mint text-on-pale-mint">Daily care guide</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">4 min read</span>
+          </div>
+
+          <img src="images/image_1.png" alt="Golden retriever sniffing a fabric snuffle mat on a sunlit floor" class="w-full aspect-[4/3] object-cover rounded-lg">
+
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">10-minute indoor sniffari for busy mornings</h2>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">By Dr. Hannah Lin · Vet behaviorist</p>
+
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface text-pretty">
+            When a morning walk has to be short, ten minutes of scent work burns mental energy calmly. Scatter half of breakfast in a rolled towel or snuffle mat and let your dog work at their own pace.
+          </p>
+
+          <div class="flex items-center justify-between pt-sm border-t border-outline-variant">
+            <button type="button" onclick="toggleGuideSave(this)" aria-pressed="false" class="inline-flex items-center gap-xs text-deep-pine">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark_border</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Save guide</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-xs text-on-surface-variant">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">ios_share</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Share</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- More Guides List -->
+        <div class="flex flex-col gap-sm">
+          <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">More guides</h3>
+          <div class="rounded-lg bg-surface-card border border-outline-variant divide-y divide-outline-variant">
+            <div class="p-lg flex items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Gentle paw &amp; coat brushing</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">3 min read · Grooming</span>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+            </div>
+            <div class="p-lg flex items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Helping indoor cats stay active</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">5 min read · Cats</span>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Events Section: Pet Wellness Day -->
+      <section id="events" aria-label="Community events" class="flex flex-col gap-lg">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Local events</h2>
+          <button type="button" onclick="toggleWaitlistMode()" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant">
+            <span id="waitlist-demo-lbl" data-design-text-token="label-sm" class="font-label text-label-sm">Preview full event</span>
+          </button>
+        </div>
+
+        <article class="rounded-lg bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-full bg-lilac text-on-lilac">Harbor Paws Shelter</span>
+            <span id="event-capacity" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">24 / 30 spots</span>
+          </div>
+
+          <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Pet Wellness Day</h3>
+
+          <div class="flex flex-col gap-xs text-on-surface-variant">
+            <span class="inline-flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Sat 26 Jun · 10:00 AM–1:00 PM</span>
+            </span>
+            <span class="inline-flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_on</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Oakwood Community Lawn</span>
+            </span>
+          </div>
+
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            Free microchip checks, weight check-ins, and calm leash-walking tips hosted by Harbor Paws Shelter.
+          </p>
+
+          <!-- RSVP Confirmation Banner -->
+          <div id="rsvp-confirmed" hidden class="rounded-sm bg-pale-mint text-on-pale-mint p-md flex items-center justify-between gap-sm" role="status">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[18px] text-deep-pine" aria-hidden="true">event_available</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Added to Today · Sat 26 Jun</span>
+            </div>
+            <button type="button" onclick="cancelRsvp()" class="underline">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Cancel RSVP</span>
+            </button>
+          </div>
+
+          <div id="waitlist-confirmed" hidden class="rounded-sm bg-apricot/40 text-on-apricot p-md flex items-center justify-between gap-sm" role="status">
+            <span data-design-text-token="label-md" class="font-label text-label-md">You’re #2 on the waitlist.</span>
+            <button type="button" onclick="cancelRsvp()" class="underline">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Leave</span>
+            </button>
+          </div>
+
+          <button type="button" id="rsvp-btn" onclick="handleRsvp()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-deep-pine text-on-deep-pine font-label">
+            <span id="rsvp-btn-lbl" data-design-text-token="label-lg" class="text-label-lg">RSVP for Milo</span>
+          </button>
+        </article>
+      </section>
+    </main>
+
+    <!-- Bottom 5-Tab Navigation -->
+    <nav aria-label="Primary navigation" class="sticky bottom-0 z-20 bg-surface-card border-t border-outline-variant">
+      <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+        <div role="tablist" aria-label="Primary navigation" class="grid grid-cols-5 items-center py-sm px-xs">
+          <a href="../a1-today/A1Today.html" role="tab" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+          </a>
+          <a href="../d1-wellness-overview/D1WellnessOverview.html" role="tab" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">favorite</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Wellness</span>
+          </a>
+          <a href="../e1-community-feed/E1CommunityFeed.html" role="tab" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-xs py-xs text-deep-pine">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">group</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Community</span>
+          </a>
+          <a href="../f1-services/F1Services.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">storefront</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Services</span>
+          </a>
+          <a href="../g1-account/G1Account.html" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    var eventFull = false;
+
+    function switchSection(sec) {
+      var gBtn = document.getElementById('tab-guides');
+      var eBtn = document.getElementById('tab-events');
+      var gSec = document.getElementById('sec-guides');
+      if (sec === 'events') {
+        eBtn.className = 'px-md py-xs rounded-full bg-deep-pine text-on-deep-pine';
+        gBtn.className = 'px-md py-xs rounded-full text-on-surface-variant';
+        gSec.hidden = true;
+      } else {
+        gBtn.className = 'px-md py-xs rounded-full bg-deep-pine text-on-deep-pine';
+        eBtn.className = 'px-md py-xs rounded-full text-on-surface-variant';
+        gSec.hidden = false;
+      }
+    }
+
+    function toggleGuideSave(btn) {
+      var saved = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', saved ? 'false' : 'true');
+      var spans = btn.querySelectorAll('span');
+      spans[0].textContent = saved ? 'bookmark_border' : 'bookmark';
+      spans[1].textContent = saved ? 'Save guide' : 'Saved';
+    }
+
+    function toggleWaitlistMode() {
+      eventFull = !eventFull;
+      cancelRsvp();
+      document.getElementById('event-capacity').textContent = eventFull ? '30 / 30 full' : '24 / 30 spots';
+      document.getElementById('rsvp-btn-lbl').textContent = eventFull ? 'Join waitlist' : 'RSVP for Milo';
+      document.getElementById('waitlist-demo-lbl').textContent = eventFull ? 'Preview open spots' : 'Preview full event';
+    }
+
+    function handleRsvp() {
+      var btn = document.getElementById('rsvp-btn');
+      btn.hidden = true;
+      if (eventFull) {
+        document.getElementById('waitlist-confirmed').hidden = false;
+      } else {
+        document.getElementById('rsvp-confirmed').hidden = false;
+      }
+    }
+
+    function cancelRsvp() {
+      document.getElementById('rsvp-confirmed').hidden = true;
+      document.getElementById('waitlist-confirmed').hidden = true;
+      document.getElementById('rsvp-btn').hidden = false;
+    }
+  </script>
+
+
+</body></html>

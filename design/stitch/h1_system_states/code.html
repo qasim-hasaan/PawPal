@@ -1,0 +1,290 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>H1 / System states — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-pale-mint selection:text-deep-pine">
+  <div class="max-w-[390px] mx-auto min-h-[884px] flex flex-col bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-20 bg-surface/95 backdrop-blur-sm border-b border-outline-variant px-page-margin pt-4 pb-3">
+      <div class="flex items-center justify-between gap-sm">
+        <a href="../a1-today/A1Today.html" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-card border border-outline-variant text-on-surface hover:bg-surface-container" aria-label="Back to Today">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex-1 min-w-0">
+          <h1 class="font-headline text-headline-md text-on-surface truncate">System states</h1>
+          <p class="font-label text-label-sm text-on-surface-variant truncate">Offline, skeletons, empty &amp; permissions</p>
+        </div>
+        <span class="px-sm py-xs rounded-full bg-pale-mint text-on-pale-mint font-label text-label-sm">H1</span>
+      </div>
+
+      <!-- State Category Filter -->
+      <div class="mt-3 flex items-center gap-xs overflow-x-auto pb-1" role="tablist" aria-label="System state categories">
+        <button type="button" role="tab" aria-selected="true" onclick="showState(&#39;all&#39;, this)" class="state-tab min-h-[44px] px-md rounded-full bg-deep-pine text-on-deep-pine font-label text-label-md whitespace-nowrap">All states</button>
+        <button type="button" role="tab" aria-selected="false" onclick="showState(&#39;offline&#39;, this)" class="state-tab min-h-[44px] px-md rounded-full bg-surface-card border border-outline-variant text-on-surface font-label text-label-md whitespace-nowrap">Offline &amp; retry</button>
+        <button type="button" role="tab" aria-selected="false" onclick="showState(&#39;skeleton&#39;, this)" class="state-tab min-h-[44px] px-md rounded-full bg-surface-card border border-outline-variant text-on-surface font-label text-label-md whitespace-nowrap">Skeletons</button>
+        <button type="button" role="tab" aria-selected="false" onclick="showState(&#39;empty&#39;, this)" class="state-tab min-h-[44px] px-md rounded-full bg-surface-card border border-outline-variant text-on-surface font-label text-label-md whitespace-nowrap">Empty</button>
+        <button type="button" role="tab" aria-selected="false" onclick="showState(&#39;permissions&#39;, this)" class="state-tab min-h-[44px] px-md rounded-full bg-surface-card border border-outline-variant text-on-surface font-label text-label-md whitespace-nowrap">Permissions</button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin py-lg space-y-xl pb-24">
+
+      <!-- 1. Offline with Last Sync Time & Queued Changes + Retry -->
+      <section data-state-group="offline" class="space-y-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-on-surface">Offline &amp; queued sync</h2>
+          <span class="font-label text-label-sm text-on-surface-variant tabular-nums">Last sync 10:14 AM</span>
+        </div>
+
+        <div id="offline-banner" class="rounded-lg bg-apricot/45 border border-apricot p-md space-y-sm">
+          <div class="flex items-start gap-sm">
+            <span class="material-symbols-outlined text-on-apricot text-[22px] mt-0.5" aria-hidden="true">cloud_off</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-label text-label-lg text-on-apricot">You’re offline · Last synced 10:14 AM</p>
+              <p class="font-body text-label-md text-on-apricot/90 mt-0.5">2 changes queued locally (Morning walk snooze, Milo weight 24.5 kg). They will sync when connected.</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-sm pt-xs">
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-card text-on-surface font-label text-label-sm tabular-nums">
+              <span class="w-2 h-2 rounded-full bg-deep-pine"></span>
+              2 queued
+            </span>
+            <button type="button" id="retry-sync-btn" onclick="retrySync()" class="min-h-[44px] px-lg rounded-full bg-deep-pine text-on-deep-pine font-label text-label-md inline-flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+              <span>Retry sync</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Failed Upload / Save Retry -->
+        <div class="rounded-lg bg-error-container border border-error/30 p-md flex items-start gap-sm">
+          <span class="material-symbols-outlined text-error text-[22px] mt-0.5" aria-hidden="true">error</span>
+          <div class="flex-1 min-w-0">
+            <p class="font-label text-label-lg text-on-error-container">Could not upload photo</p>
+            <p class="font-body text-label-md text-on-error-container/90 mt-0.5">Your caption and #MyPawPal draft are preserved.</p>
+            <div class="mt-sm flex items-center gap-sm">
+              <a href="../e2-composer/E2Composer.html" class="min-h-[44px] px-md rounded-full bg-error text-on-error font-label text-label-md inline-flex items-center">Retry upload</a>
+              <a href="../e1-community-feed/E1CommunityFeed.html" class="min-h-[44px] px-md rounded-full bg-surface-card text-on-surface border border-outline-variant font-label text-label-md inline-flex items-center">Save draft</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Skeleton Loading States -->
+      <section data-state-group="skeleton" class="space-y-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-on-surface">Loading skeletons</h2>
+          <span class="font-label text-label-sm text-on-surface-variant">No layout shift</span>
+        </div>
+
+        <div class="rounded-xl bg-surface-card border border-outline-variant p-lg space-y-md" aria-label="Loading reminder card" aria-busy="true">
+          <div class="flex items-center gap-md">
+            <div class="w-11 h-11 rounded-full bg-surface-container-low animate-pulse"></div>
+            <div class="flex-1 space-y-xs">
+              <div class="h-4 w-2/3 rounded bg-surface-container-low animate-pulse"></div>
+              <div class="h-3 w-1/3 rounded bg-surface-container-low animate-pulse"></div>
+            </div>
+          </div>
+          <div class="h-12 w-full rounded-full bg-surface-container-low animate-pulse"></div>
+        </div>
+
+        <div class="rounded-xl bg-surface-card border border-outline-variant p-lg space-y-md" aria-label="Loading wellness chart" aria-busy="true">
+          <div class="flex items-center justify-between">
+            <div class="h-4 w-28 rounded bg-surface-container-low animate-pulse"></div>
+            <div class="h-7 w-32 rounded-full bg-surface-container-low animate-pulse"></div>
+          </div>
+          <div class="h-28 w-full rounded-lg bg-surface-container-low animate-pulse"></div>
+        </div>
+      </section>
+
+      <!-- 3. First-Use Empty & No Results -->
+      <section data-state-group="empty" class="space-y-md">
+        <h2 class="font-headline text-headline-md text-on-surface">Empty &amp; no results</h2>
+
+        <!-- First-use empty state -->
+        <div class="rounded-xl bg-surface-card border border-outline-variant p-xl text-center space-y-md">
+          <div class="w-12 h-12 mx-auto rounded-full bg-pale-mint text-deep-pine flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">pets</span>
+          </div>
+          <div class="space-y-xs">
+            <h3 class="font-headline text-headline-md text-on-surface">No care plan yet</h3>
+            <p class="font-body text-body-md text-on-surface-variant">Add your pet to build a calm daily schedule for meals, walks, and vet care.</p>
+          </div>
+          <a href="../b3-meet-your-pet/B3MeetYourPet.html" class="inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-deep-pine text-on-deep-pine font-label text-label-lg">Add your first pet</a>
+        </div>
+
+        <!-- No search / filter results -->
+        <div class="rounded-xl bg-surface-card border border-outline-variant p-lg text-center space-y-sm">
+          <span class="material-symbols-outlined text-on-surface-variant text-[28px]" aria-hidden="true">search_off</span>
+          <h3 class="font-label text-label-lg text-on-surface">No providers match these filters</h3>
+          <p class="font-body text-label-md text-on-surface-variant">Try expanding your distance or clearing the availability filter.</p>
+          <a href="../f2-results/F2Results.html" class="inline-flex items-center justify-center min-h-[44px] px-lg rounded-full bg-surface-container text-deep-pine font-label text-label-md">Reset filters</a>
+        </div>
+      </section>
+
+      <!-- 4. Permission-Denied Fallbacks -->
+      <section data-state-group="permissions" class="space-y-md">
+        <h2 class="font-headline text-headline-md text-on-surface">Permission-denied paths</h2>
+
+        <div class="rounded-xl bg-surface-card border border-outline-variant divide-y divide-outline-variant">
+          <div class="p-md flex items-start gap-md">
+            <span class="material-symbols-outlined text-deep-pine text-[22px] mt-0.5" aria-hidden="true">notifications_off</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-label text-label-lg text-on-surface">Notifications declined</p>
+              <p class="font-body text-label-md text-on-surface-variant">Today still opens with your in-app schedule and Inbox.</p>
+              <a href="../b5-routine/B5Routine.html" class="inline-flex items-center min-h-[44px] font-label text-label-md text-deep-pine underline underline-offset-2">Review routine</a>
+            </div>
+          </div>
+
+          <div class="p-md flex items-start gap-md">
+            <span class="material-symbols-outlined text-deep-pine text-[22px] mt-0.5" aria-hidden="true">no_photography</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-label text-label-lg text-on-surface">Camera access denied</p>
+              <p class="font-body text-label-md text-on-surface-variant">Choose a photo from your library or skip for now.</p>
+              <a href="../b3-meet-your-pet/B3MeetYourPet.html" class="inline-flex items-center min-h-[44px] font-label text-label-md text-deep-pine underline underline-offset-2">Open pet portrait</a>
+            </div>
+          </div>
+
+          <div class="p-md flex items-start gap-md">
+            <span class="material-symbols-outlined text-deep-pine text-[22px] mt-0.5" aria-hidden="true">location_off</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-label text-label-lg text-on-surface">Location access denied</p>
+              <p class="font-body text-label-md text-on-surface-variant">Search manually by neighborhood (e.g., Greenleaf).</p>
+              <a href="../f1-services/F1Services.html" class="inline-flex items-center min-h-[44px] font-label text-label-md text-deep-pine underline underline-offset-2">Search manually</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function showState(group, btn) {
+      document.querySelectorAll('.state-tab').forEach(b => {
+        b.setAttribute('aria-selected', 'false');
+        b.className = 'state-tab min-h-[44px] px-md rounded-full bg-surface-card border border-outline-variant text-on-surface font-label text-label-md whitespace-nowrap';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'state-tab min-h-[44px] px-md rounded-full bg-deep-pine text-on-deep-pine font-label text-label-md whitespace-nowrap';
+
+      document.querySelectorAll('[data-state-group]').forEach(sec => {
+        sec.style.display = (group === 'all' || sec.dataset.stateGroup === group) ? '' : 'none';
+      });
+    }
+
+    function retrySync() {
+      const banner = document.getElementById('offline-banner');
+      banner.className = 'rounded-lg bg-pale-mint border border-deep-pine/20 p-md flex items-center gap-sm';
+      banner.innerHTML = '<span class="material-symbols-outlined text-deep-pine text-[22px]" aria-hidden="true">cloud_done</span><div class="flex-1"><p class="font-label text-label-lg text-on-pale-mint">Synced just now · All 2 queued changes saved</p><p class="font-body text-label-md text-on-pale-mint/80">Simulated local sync complete.</p></div>';
+    }
+  </script>
+
+
+</body></html>

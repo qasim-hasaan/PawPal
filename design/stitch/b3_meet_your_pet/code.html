@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B3 / Meet your pet — Paw Pal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FFFAF2',
+        'deep-pine': '#153E35',
+        'on-deep-pine': '#FFFFFF',
+        'pale-mint': '#DDF3E6',
+        'on-pale-mint': '#0C372E',
+        'apricot': '#FFC79F',
+        'on-apricot': '#2F1400',
+        'lilac': '#EAE3FF',
+        'on-lilac': '#1C192D',
+        'primary': '#153E35',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDF3E6',
+        'on-primary-container': '#0C372E',
+        'secondary': '#FFC79F',
+        'on-secondary': '#2F1400',
+        'tertiary': '#EAE3FF',
+        'on-tertiary': '#1C192D',
+        'surface': '#FFFAF2',
+        'surface-card': '#FFFFFF',
+        'surface-container-low': '#F5F0E8',
+        'surface-container': '#EBF3EE',
+        'on-surface': '#161D1B',
+        'on-surface-variant': '#414846',
+        'outline': '#8A928F',
+        'outline-variant': '#DCE4E0',
+        'error': '#A12D31',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'page-margin': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+      *:focus-visible { outline: 2px solid #153E35; outline-offset: 2px; }
+    button, a, input, select, textarea, [role="button"] { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease, opacity 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between px-page-margin pt-lg pb-2xl gap-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar: Back + Step Indicator (1 of 3) -->
+    <header class="flex flex-col gap-lg">
+      <div class="flex items-center justify-between gap-md">
+        <a href="../b2-account/B2Account.html" aria-label="Back to account" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-card border border-outline-variant text-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex-1 flex flex-col gap-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Step 1 of 3</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-deep-pine">Meet your pet</span>
+          </div>
+          <div class="grid grid-cols-3 gap-xs" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="3">
+            <div class="h-1.5 rounded-full bg-deep-pine"></div>
+            <div class="h-1.5 rounded-full bg-outline-variant"></div>
+            <div class="h-1.5 rounded-full bg-outline-variant"></div>
+          </div>
+        </div>
+      </div>
+
+      <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface text-balance">Who are we caring for?</h1>
+    </header>
+
+    <!-- Main Form -->
+    <main class="flex-1 flex flex-col gap-xl">
+      <!-- Portrait Upload with Crop, Remove, and Camera-Denied Fallback -->
+      <section aria-label="Pet portrait" class="flex flex-col gap-sm">
+        <div id="portrait-card" class="rounded-lg bg-surface-card border border-outline-variant p-lg flex items-center justify-between gap-md">
+          <div class="flex items-center gap-md">
+            <div id="portrait-preview-wrap" class="w-20 h-20 rounded-lg bg-pale-mint overflow-hidden shrink-0 flex items-center justify-center">
+              <img id="portrait-img" src="images/image_1.png" alt="Milo portrait preview" class="w-full h-full object-cover">
+              <span id="portrait-placeholder" hidden class="material-symbols-outlined text-[28px] text-deep-pine" aria-hidden="true">pets</span>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <p id="portrait-title" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Portrait added</p>
+              <div class="flex items-center gap-sm">
+                <button id="crop-btn" type="button" class="font-label text-label-md text-deep-pine underline underline-offset-4">Crop</button>
+                <button id="remove-photo-btn" type="button" class="font-label text-label-md text-error underline underline-offset-4">Remove</button>
+              </div>
+            </div>
+          </div>
+          <button id="sim-camera-denied-btn" type="button" class="px-sm py-xs rounded-full bg-surface-container-low text-on-surface-variant font-label text-label-sm shrink-0">Camera off</button>
+        </div>
+
+        <!-- Camera Denied Fallback State -->
+        <div id="camera-denied-box" hidden role="alert" class="rounded-lg bg-error-container text-on-error-container border border-error p-lg flex flex-col gap-md">
+          <div class="flex items-start gap-sm">
+            <span class="material-symbols-outlined text-[20px] text-error pt-xs shrink-0" aria-hidden="true">no_photography</span>
+            <div>
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-error">Camera access denied</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-error-container">You can still pick a photo from your library or skip this for now.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-sm">
+            <button id="choose-library-btn" type="button" class="min-h-[44px] px-md rounded-full bg-deep-pine text-on-deep-pine font-label text-label-md">Choose from library</button>
+            <button id="skip-photo-btn" type="button" class="min-h-[44px] px-md rounded-full bg-surface-card text-deep-pine border border-outline-variant font-label text-label-md">Skip photo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pet Name -->
+      <section class="flex flex-col gap-xs">
+        <label for="pet-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Pet’s name</label>
+        <input id="pet-name" type="text" value="Milo" placeholder="e.g. Milo or Luna" class="w-full min-h-[48px] px-lg rounded-lg bg-surface-card border border-outline-variant text-body-lg text-on-surface focus:border-deep-pine focus:ring-deep-pine">
+      </section>
+
+      <!-- Species Choices: Dog, Cat, Other (+ custom species) -->
+      <section class="flex flex-col gap-sm">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Species</span>
+        <div class="grid grid-cols-3 gap-sm" role="radiogroup" aria-label="Pet species">
+          <button type="button" data-species="dog" aria-checked="true" role="radio" class="species-btn min-h-[48px] rounded-lg bg-pale-mint border-2 border-deep-pine text-on-pale-mint font-label text-label-lg">Dog</button>
+          <button type="button" data-species="cat" aria-checked="false" role="radio" class="species-btn min-h-[48px] rounded-lg bg-surface-card border border-outline-variant text-on-surface font-label text-label-lg">Cat</button>
+          <button type="button" data-species="other" aria-checked="false" role="radio" class="species-btn min-h-[48px] rounded-lg bg-surface-card border border-outline-variant text-on-surface font-label text-label-lg">Other</button>
+        </div>
+
+        <div id="custom-species-wrap" hidden class="flex flex-col gap-xs pt-xs">
+          <label for="custom-species-input" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Custom species</label>
+          <input id="custom-species-input" type="text" placeholder="e.g. Rabbit, Bird, Guinea pig" class="w-full min-h-[48px] px-lg rounded-lg bg-surface-card border border-outline-variant text-body-lg text-on-surface focus:border-deep-pine focus:ring-deep-pine">
+        </div>
+      </section>
+    </main>
+
+    <!-- Primary Continue -->
+    <footer>
+      <a href="../b4-details/B4Details.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center min-h-[52px] px-xl rounded-full bg-deep-pine text-on-deep-pine font-label">
+        <span data-design-text-token="label-lg" class="text-label-lg">Continue</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const speciesBtns = document.querySelectorAll('.species-btn');
+      const customWrap = document.getElementById('custom-species-wrap');
+      const portraitImg = document.getElementById('portrait-img');
+      const portraitPlaceholder = document.getElementById('portrait-placeholder');
+      const portraitTitle = document.getElementById('portrait-title');
+      const cameraDeniedBox = document.getElementById('camera-denied-box');
+
+      speciesBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          speciesBtns.forEach((b) => {
+            b.setAttribute('aria-checked', 'false');
+            b.className = 'species-btn min-h-[48px] rounded-lg bg-surface-card border border-outline-variant text-on-surface font-label text-label-lg';
+          });
+          btn.setAttribute('aria-checked', 'true');
+          btn.className = 'species-btn min-h-[48px] rounded-lg bg-pale-mint border-2 border-deep-pine text-on-pale-mint font-label text-label-lg';
+          customWrap.hidden = btn.dataset.species !== 'other';
+        });
+      });
+
+      document.getElementById('sim-camera-denied-btn').addEventListener('click', () => {
+        cameraDeniedBox.hidden = !cameraDeniedBox.hidden;
+      });
+
+      document.getElementById('choose-library-btn').addEventListener('click', () => {
+        portraitImg.hidden = false;
+        portraitPlaceholder.hidden = true;
+        portraitTitle.textContent = 'Portrait added';
+        cameraDeniedBox.hidden = true;
+      });
+
+      document.getElementById('remove-photo-btn').addEventListener('click', () => {
+        portraitImg.hidden = true;
+        portraitPlaceholder.hidden = false;
+        portraitTitle.textContent = 'No photo yet';
+      });
+
+      document.getElementById('skip-photo-btn').addEventListener('click', () => {
+        portraitImg.hidden = true;
+        portraitPlaceholder.hidden = false;
+        portraitTitle.textContent = 'Photo skipped';
+        cameraDeniedBox.hidden = true;
+      });
+    })();
+  </script>
+
+
+</body></html>
