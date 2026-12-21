@@ -8,7 +8,7 @@ const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.png': 'image/png',
-  '.woff2': 'font/woff2',
+  '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.avif': 'image/avif', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8',
 }
 const port = Number(process.env.PORT ?? 4174)
 
