@@ -6,14 +6,17 @@ import 'storage.dart';
 
 const backupFormat = 1;
 const _maxPhotoChars = 8000000;
+const _maxFileChars = 14000000;
+final _fileRe = RegExp(r'^data:(application/pdf|image/(webp|jpeg|png|gif|heic));base64,');
 final _photoRe = RegExp(r'^data:image/(webp|jpeg|png);base64,');
 
-Json buildBackup(Json data, Map<String, String> photos, [DateTime? now]) => {
+Json buildBackup(Json data, Map<String, String> photos, [DateTime? now, Map<String, String> files = const {}]) => {
       'app': 'PawPal',
       'format': backupFormat,
       'exportedAt': (now ?? DateTime.now()).toUtc().toIso8601String(),
       'data': data,
       'photos': photos,
+      if (files.isNotEmpty) 'files': files,
     };
 
 class BackupSummary {
@@ -34,9 +37,9 @@ class BackupSummary {
 }
 
 class Backup {
-  const Backup(this.data, this.photos, this.summary);
+  const Backup(this.data, this.photos, this.summary, [this.files = const {}]);
   final Json data;
-  final Map<String, String> photos;
+  final Map<String, String> photos, files;
   final BackupSummary summary;
 }
 
@@ -70,7 +73,17 @@ Backup readBackup(String text) {
     }
     photos[entry.key as String] = value;
   }
-  final missing = photoIds(data).where((id) => !photos.containsKey(id)).length;
+  final rawFiles = file['files'] ?? {};
+  if (rawFiles is! Map) throw const FormatException('The documents in this backup are damaged.');
+  final files = <String, String>{};
+  for (final entry in rawFiles.entries) {
+    final value = entry.value;
+    if (value is! String || !_fileRe.hasMatch(value) || value.length > _maxFileChars) {
+      throw FormatException('Document ${entry.key} in this backup is damaged or too large.');
+    }
+    files[entry.key as String] = value;
+  }
+  final missing = photoIds(data).where((id) => !photos.containsKey(id)).length + fileIds(data).where((id) => !files.containsKey(id)).length;
   return Backup(
     data,
     photos,
@@ -85,10 +98,18 @@ Backup readBackup(String text) {
       missingPhotos: missing,
       petNames: [for (final pet in listOf(data, 'pets')) pet['name'] as String],
     ),
+    files,
   );
 }
 
 Set<String> photoIds(Json data) => {
-      for (final item in [...listOf(data, 'pets'), ...listOf(data, 'memories')])
+      for (final item in [...listOf(data, 'pets'), ...listOf(data, 'memories'), ...listOf(data, 'entries')])
         if (truthy(item['photoId'])) item['photoId'] as String,
+    };
+
+/// Documents attached to records (PDFs or images). Backups keep them under "files", which the web app ignores.
+Set<String> fileIds(Json data) => {
+      for (final entry in listOf(data, 'entries'))
+        for (final file in (entry['attachments'] as List?) ?? const [])
+          if (file is Map && truthy(file['id'])) file['id'] as String,
     };

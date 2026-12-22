@@ -16,7 +16,9 @@ import 'logic/backup.dart';
 import 'logic/care.dart';
 import 'logic/format.dart';
 import 'logic/insights.dart';
+import 'logic/local.dart';
 import 'logic/storage.dart';
+import 'screens/services.dart' show editProvider;
 import 'state.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -81,7 +83,8 @@ class EditorState extends State<Editor> {
       if (problem == null) {
         Navigator.of(context).pop(true);
       } else {
-        setState(() => _error = problem);
+        // An empty problem means "stay open": multi-step dialogs move to their next step.
+        setState(() => _error = problem.isEmpty ? null : problem);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -547,6 +550,7 @@ class _ReminderEditorState extends State<ReminderEditor> {
   late final Set<int> _days = {...((r['days'] as List?)?.isNotEmpty == true ? (r['days'] as List).cast<int>() : [weekday(r['date'] as String)])};
   late String _until = str(r['until']);
   late String? _petId = AppScope.read(context).activePet?['id'] as String?;
+  late int _alert = (r['alert'] as num?)?.toInt() ?? -1;
   bool _confirmDuplicate = false;
 
   @override
@@ -592,6 +596,8 @@ class _ReminderEditorState extends State<ReminderEditor> {
       'notes': _notes.text.trim(),
       if (reminder?['fromSeries'] != null) 'fromSeries': reminder!['fromSeries'],
       if (reminder?['linkedEntryId'] != null && scope == 'all') 'linkedEntryId': reminder!['linkedEntryId'],
+      if (reminder?['bookingId'] != null && scope == 'all') 'bookingId': reminder!['bookingId'],
+      if (_alert >= 0) 'alert': _alert,
     };
     if (!_confirmDuplicate && scope != 'one') {
       final duplicate = findDuplicate(state.data!, next, reminder?['id'] as String?);
@@ -627,6 +633,12 @@ class _ReminderEditorState extends State<ReminderEditor> {
     final preview = isDateKey(_date)
         ? describeSchedule({'date': _date, 'time': _time, 'repeat': kind, 'days': _days.toList(), 'every': num.tryParse(_every.text)?.round() ?? 2, 'until': _until})
         : '';
+    final forPet = state.petById(reminder?['petId'] as String? ?? _petId)?['name'];
+    final schedule = preview.endsWith('.') ? preview.substring(0, preview.length - 1) : preview;
+    final summary = [
+      if (forPet != null) ...['For $forPet', if (schedule.isNotEmpty) schedule[0].toLowerCase() + schedule.substring(1)] else schedule,
+      if (_alert >= 0) 'alert ${alertChoices[_alert]!.toLowerCase()}',
+    ].where((s) => s.isNotEmpty).join(', ');
     Widget row(Widget a, Widget b) => narrow ? Column(children: [a, const Gap(12), b]) : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: a), const Gap(12), Expanded(child: b)]);
     return Editor(
       title: reminder != null ? 'Edit reminder' : 'New reminder${state.activePet != null ? ' for ${state.activePet!['name']}' : ''}',
@@ -677,6 +689,12 @@ class _ReminderEditorState extends State<ReminderEditor> {
           Field(label: _scope == null || _scope == 'all' ? 'Starts' : 'Date', child: DateInput(label: 'Date', value: _date, onChanged: (v) => _set(() => _date = v))),
           Field(label: 'Time', child: TimeInput(label: 'Time', value: _time, onChanged: (v) => _set(() => _time = v))),
         ),
+        const Gap(14),
+        Field(label: 'Alert', child: Select<int>(label: 'Alert', value: alertChoices.containsKey(_alert) ? _alert : -1, options: alertChoices, onChanged: (v) => _set(() => _alert = v))),
+        if (_alert >= 0 && state.settings['alerts'] != true) ...[
+          const Gap(4),
+          const Muted('Turn on alerts in Settings to be notified while PawPal is open. The reminder still shows on Today.', size: 13.4),
+        ],
         const Gap(14),
         Field(
           label: 'Category',
@@ -734,7 +752,7 @@ class _ReminderEditorState extends State<ReminderEditor> {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               PawIcon('calendar', color: p.peachInk),
               const Gap(10),
-              Expanded(child: Text(preview, style: sansStyle(15, weight: FontWeight.w600, color: p.peachInk))),
+              Expanded(child: Text(summary, style: sansStyle(15, weight: FontWeight.w600, color: p.peachInk))),
             ]),
           ),
         ),
@@ -896,6 +914,12 @@ class _EntryEditorState extends State<EntryEditor> {
   late String _mood = e['kind'] == 'mood' ? str(e['level']) : 'good';
   late String _appetite = e['kind'] == 'appetite' ? str(e['level']) : 'normal';
   late bool _link = widget.entry == null || e['followUpReminderId'] != null;
+  late String _time = str(e['time']).isNotEmpty ? e['time'] as String : (widget.entry == null ? clockTime(AppScope.read(context).now) : '');
+  String? _task; // null: the first open walk that day; 'none': no link
+  final _photo = PhotoChoice();
+  late final List<Json> _files = [for (final a in (e['attachments'] as List?) ?? const []) (a as Map).cast<String, dynamic>()];
+  final _picked = <String, PickedFile>{}; // attachments chosen in this dialog, not stored yet
+  String? _fileError;
   late final _c = {
     'weight': TextEditingController(text: e['weight'] is num ? trimNumber(toUnit(e['weight'] as num), 2) : ''),
     'minutes': TextEditingController(text: e['minutes'] == null ? '' : '${e['minutes']}'),
@@ -911,21 +935,56 @@ class _EntryEditorState extends State<EntryEditor> {
     super.dispose();
   }
 
+  static const _fileKinds = {'vet', 'vaccine', 'medication'};
+
+  /// Open walk or exercise tasks on the entry's date that this exercise entry can tick off.
+  List<CareRow> _walks(AppState state) => careForDay(state.data!, (e['petId'] ?? state.activePet!['id']) as String, _date)
+      .where((row) => const ['walk', 'exercise'].contains(row.reminder['category']) && !row.done && !row.skipped)
+      .toList();
+
+  Future<void> _attach() async {
+    final state = AppScope.read(context);
+    setState(() => _fileError = null);
+    final file = await state.browser.pickFile('application/pdf,image/*');
+    if (file == null || !mounted) return;
+    if (file.type != 'application/pdf' && !file.type.startsWith('image/')) return setState(() => _fileError = '${file.name} is not a PDF or an image.');
+    if (file.size > 10000000) return setState(() => _fileError = '${file.name} is larger than 10 MB. Choose a smaller file.');
+    if (_files.length >= 5) return setState(() => _fileError = 'Up to 5 files can be attached to one record.');
+    final id = newId();
+    setState(() {
+      _picked[id] = file;
+      _files.add({'id': id, 'name': file.name, 'type': file.type, 'size': file.size});
+    });
+  }
+
   Future<String?> _submit() async {
     final state = AppScope.read(context);
     final unit = prefs.unit;
     final k = _kind;
     if (!isDateKey(_date)) return 'Choose a date.';
     if (after(_date, state.today)) return 'Journal entries cannot be in the future.';
+    if (_date == state.today && _time.isNotEmpty && _time.compareTo(clockTime(state.now)) > 0) return 'The time is later than now.';
     final notes = _c['notes']!.text.trim();
     String? text(String key) => _text(_c[key]!);
     final entry = widget.entry;
     final next = <String, dynamic>{'id': entry?['id'] ?? newId(), 'petId': entry?['petId'] ?? state.activePet!['id'], 'kind': k, 'date': _date, 'notes': notes};
-    if (entry?['time'] != null && entry!['date'] == _date) next['time'] = entry['time'];
+    if (_time.isNotEmpty) next['time'] = _time;
     if (k == 'weight') {
-      final value = num.tryParse(_c['weight']!.text.trim()) ?? 0;
+      final value = num.tryParse(_c['weight']!.text.trim().replaceAll(',', '.')) ?? 0;
+      final kg = fromUnit(value, unit);
       if (!(value > 0)) return 'Enter a weight in $unit.';
-      next['weight'] = num.parse(fromUnit(value, unit).toStringAsFixed(3));
+      if (kg < .2 || kg > 120) return 'Enter a weight between ${trimNumber(toUnit(.2, unit), 1)} and ${trimNumber(toUnit(120, unit), 0)} $unit.';
+      next['weight'] = num.parse(kg.toStringAsFixed(3));
+    }
+    CareRow? walk;
+    if (k == 'exercise') {
+      if (entry?['taskKey'] != null) {
+        next['taskKey'] = entry!['taskKey'];
+      } else if (_task != 'none') {
+        final walks = _walks(state);
+        walk = walks.where((row) => row.key == _task).firstOrNull ?? (_task == null ? walks.firstOrNull : null);
+        if (walk != null) next['taskKey'] = walk.key;
+      }
     }
     if (const ['meal', 'water', 'grooming'].contains(k)) next['detail'] = text('detail');
     if (k == 'exercise' && _c['minutes']!.text.trim().isNotEmpty) next['minutes'] = num.tryParse(_c['minutes']!.text.trim())?.round();
@@ -957,8 +1016,36 @@ class _EntryEditorState extends State<EntryEditor> {
     }
     if (k == 'note' && notes.isEmpty) return 'Write the note.';
     compact(next);
+    // Files are stored before the record, and removed again if the record cannot be saved.
+    final stored = <String>[];
+    String? newPhoto;
+    try {
+      newPhoto = await storeChosenPhoto(state, _photo);
+      if (_fileKinds.contains(k)) {
+        final files = <Json>[];
+        for (final file in _files) {
+          final picked = _picked[file['id']];
+          if (picked == null) {
+            files.add(file);
+            continue;
+          }
+          final id = await state.storePhoto(Photo(picked.bytes, picked.type));
+          stored.add(id);
+          files.add({...file, 'id': id});
+        }
+        if (files.isNotEmpty) next['attachments'] = files;
+      }
+    } catch (_) {
+      for (final id in [newPhoto, ...stored]) {
+        await state.deletePhoto(id);
+      }
+      return 'The photo or file could not be saved. Your browser may be blocking site storage.';
+    }
+    final photoId = newPhoto ?? (_photo.remove ? null : entry?['photoId'] as String?);
+    if (photoId != null) next['photoId'] = photoId;
     final link = _link && (k == 'vet' || k == 'vaccine');
     final saved = state.commit((draft) {
+      if (walk != null) setOutcome(draft, walk.id, walk.originalDay, {'done': true});
       final linkedId = entry?['followUpReminderId'] as String?;
       final due = k == 'vet' ? next['followUp'] as String? : k == 'vaccine' ? next['nextDue'] as String? : null;
       final reminders = draft['reminders'] as List;
@@ -1000,8 +1087,20 @@ class _EntryEditorState extends State<EntryEditor> {
       } else if (linkedExpense != null) {
         expenses.removeWhere((item) => (item as Map)['id'] == linkedExpense['id']);
       }
-    }, message: 'Journal entry saved');
-    return saved ? null : _saveFailed(state);
+    }, message: walk != null ? 'Entry saved and “${walk.reminder['title']}” marked done' : 'Journal entry saved', undo: walk != null, done: walk?.key);
+    if (!saved) {
+      for (final id in [newPhoto, ...stored]) {
+        await state.deletePhoto(id);
+      }
+      return _saveFailed(state);
+    }
+    // Old photo and removed files go once the undo window has passed and nothing refers to them.
+    final kept = {for (final f in (next['attachments'] as List?) ?? const []) (f as Map)['id']};
+    state.deleteFilesLater([
+      if (entry?['photoId'] != photoId) entry?['photoId'] as String?,
+      for (final f in (entry?['attachments'] as List?) ?? const []) if (!kept.contains((f as Map)['id'])) f['id'] as String?,
+    ]);
+    return null;
   }
 
   @override
@@ -1029,13 +1128,35 @@ class _EntryEditorState extends State<EntryEditor> {
           }),
       ],
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Field(label: 'Type', child: Select(label: 'Type', value: _kind, options: {for (final e in entryTypes.entries) e.key: e.value.label}, onChanged: (v) => setState(() => _kind = v))),
+        gap,
         row(
-          Field(label: 'Type', child: Select(label: 'Type', value: _kind, options: {for (final e in entryTypes.entries) e.key: e.value.label}, onChanged: (v) => setState(() => _kind = v))),
           Field(label: 'Date', child: DateInput(label: 'Date', value: _date, last: state.today, onChanged: (v) => setState(() => _date = v))),
+          Field(
+            label: 'Time',
+            optional: true,
+            child: Row(children: [
+              Expanded(child: _time.isEmpty ? Btn('Add a time', icon: 'clock', onPressed: () => setState(() => _time = clockTime(state.now))) : TimeInput(label: 'Time', value: _time, onChanged: (v) => setState(() => _time = v))),
+              if (_time.isNotEmpty) IconBtn('close', quiet: true, label: 'Remove the time', onPressed: () => setState(() => _time = '')),
+            ]),
+          ),
         ),
         if (k == 'weight') ...[gap, input('weight', 'Weight (${prefs.unit})', number: true, max: 8)],
         if (const ['meal', 'water', 'grooming'].contains(k)) ...[gap, input('detail', 'What and how much', optional: true, hint: '1 cup of kibble')],
         if (k == 'exercise') ...[gap, input('minutes', 'Minutes', optional: true, number: true, max: 4)],
+        if (k == 'exercise' && widget.entry?['taskKey'] == null)
+          if (_walks(state) case final walks when walks.isNotEmpty) ...[
+            gap,
+            Field(
+              label: 'Tick off a task',
+              child: Select<String>(
+                label: 'Tick off a task',
+                value: _task ?? walks.first.key,
+                options: {for (final row in walks) row.key: '${row.reminder['title']}, ${formatTime(row.time)}', 'none': 'Don’t tick off a task'},
+                onChanged: (v) => setState(() => _task = v),
+              ),
+            ),
+          ],
         if (k == 'mood') ...[gap, Field(label: 'Mood', child: Select(label: 'Mood', value: _mood, options: moods, onChanged: (v) => setState(() => _mood = v)))],
         if (k == 'appetite') ...[gap, Field(label: 'Appetite', child: Select(label: 'Appetite', value: _appetite, options: appetites, onChanged: (v) => setState(() => _appetite = v)))],
         if (k == 'vet') ...[gap, input('reason', 'Reason for visit')],
@@ -1060,10 +1181,43 @@ class _EntryEditorState extends State<EntryEditor> {
         ],
         gap,
         Field(label: 'Notes', optional: k != 'note', child: Input(controller: _c['notes']!, label: 'Notes', maxLength: 1000, lines: 3)),
+        if (_fileKinds.contains(k)) ...[
+          gap,
+          Semantics(header: true, child: Text('Documents', style: sansStyle(14.4, weight: FontWeight.w600))),
+          const Gap(6),
+          for (final file in _files)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+              decoration: BoxDecoration(color: context.pal.paper, border: Border.all(color: context.pal.line), borderRadius: BorderRadius.circular(14)),
+              child: Row(children: [
+                PawIcon(file['type'] == 'application/pdf' ? 'file' : 'camera', color: context.pal.ink2),
+                const Gap(10),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(str(file['name']), overflow: TextOverflow.ellipsis, style: sansStyle(15, weight: FontWeight.w600)),
+                    Muted('${fileSize(file['size'] as num? ?? 0)}${_picked.containsKey(file['id']) ? ', saved with the record' : ''}', size: 13.4),
+                  ]),
+                ),
+                IconBtn('close', quiet: true, label: 'Remove ${file['name']}', onPressed: () => setState(() {
+                  _files.remove(file);
+                  _picked.remove(file['id']);
+                })),
+              ]),
+            ),
+          Align(alignment: Alignment.centerLeft, child: Btn('Attach a PDF or photo', icon: 'clip', small: true, onPressed: _attach)),
+          if (_fileError != null) Semantics(liveRegion: true, child: Text(_fileError!, style: sansStyle(15, weight: FontWeight.w600, color: context.pal.error))),
+          const Gap(4),
+          const Muted('Vaccine certificates, lab results or prescriptions, up to 10 MB each. Kept on this device and in your backups.', size: 13.4),
+        ],
+        gap,
+        PhotoField(choice: _photo, hasPhoto: e['photoId'] != null, label: 'Add a photo'),
       ]),
     );
   }
 }
+
+String fileSize(num bytes) => bytes >= 1000000 ? '${trimNumber(bytes / 1000000, 1)} MB' : '${math.max(1, (bytes / 1000).round())} KB';
 
 // ---------- expenses ----------
 
@@ -1160,51 +1314,138 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
   }
 }
 
-// ---------- memories ----------
+// ---------- moments (stored as "memories", the same shape as the web app) ----------
 
-Future<void> editMemory(BuildContext context, [Json? memory]) async {
+const _draftKey = 'pawpal:draft:moment';
+
+/// Opens the moment composer. A new moment opens on its own page once saved.
+Future<void> editMemory(BuildContext context, [Json? memory, String? petId]) async {
   final state = AppScope.read(context);
   if (memory == null && state.activePet == null) return editPet(context);
   final router = GoRouter.of(context);
-  final saved = await openEditor(context, MemoryEditor(memory: memory));
-  if (saved && router.state.matchedLocation != '/memories') router.go('/memories');
+  final saved = await openEditor(context, MemoryEditor(memory: memory, petId: petId));
+  final id = MemoryEditor.lastSaved;
+  if (saved && memory == null && id != null) router.go('/moment/$id');
 }
 
 class MemoryEditor extends StatefulWidget {
-  const MemoryEditor({super.key, this.memory});
+  const MemoryEditor({super.key, this.memory, this.petId});
   final Json? memory;
+  final String? petId;
+  static String? lastSaved;
   @override
   State<MemoryEditor> createState() => _MemoryEditorState();
 }
 
 class _MemoryEditorState extends State<MemoryEditor> {
-  late final Json m = widget.memory ?? {'date': AppScope.read(context).today, 'title': '', 'notes': ''};
+  late final AppState state = AppScope.read(context);
+  late final Json m = widget.memory ?? {'date': state.today, 'title': '', 'notes': ''};
   late final _title = TextEditingController(text: str(m['title']));
   late final _notes = TextEditingController(text: str(m['notes']));
+  late final _alt = TextEditingController(text: str(m['alt']));
+  late final _tags = TextEditingController(text: ((m['tags'] as List?) ?? const []).map((t) => '#$t').join(' '));
   late String _date = m['date'] as String;
+  late String _petId = m['petId'] as String? ?? widget.petId ?? state.activePet!['id'] as String;
   final _photo = PhotoChoice();
+  bool _preview = false;
+  String? _recovered;
+
+  bool get _isNew => widget.memory == null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isNew) _restoreDraft();
+    for (final c in [_title, _notes, _alt, _tags]) {
+      c.addListener(_saveDraft);
+    }
+  }
+
+  void _restoreDraft() {
+    try {
+      final raw = state.store.getItem(_draftKey);
+      if (raw == null) return;
+      final draft = jsonDecode(raw) as Map<String, dynamic>;
+      if ([draft['title'], draft['notes'], draft['alt'], draft['tags']].every((v) => str(v).trim().isEmpty)) return;
+      _title.text = str(draft['title']);
+      _notes.text = str(draft['notes']);
+      _alt.text = str(draft['alt']);
+      _tags.text = str(draft['tags']);
+      if (isDateKey(draft['date']) && !after(draft['date'] as String, state.today)) _date = draft['date'] as String;
+      if (state.visiblePets.any((pet) => pet['id'] == draft['petId']) && widget.petId == null) _petId = draft['petId'] as String;
+      final at = DateTime.tryParse(str(draft['at']));
+      _recovered = at == null ? 'earlier' : '${dateKey(at) == state.today ? '' : '${formatDate(dateKey(at), 'short')}, '}${formatTime(clockTime(at))}';
+    } catch (_) {
+      // An unreadable draft is left alone and simply not offered.
+    }
+  }
+
+  void _saveDraft() {
+    if (!_isNew) return;
+    try {
+      state.store.setItem(_draftKey, jsonEncode({
+        'petId': _petId,
+        'title': _title.text,
+        'notes': _notes.text,
+        'alt': _alt.text,
+        'tags': _tags.text,
+        'date': _date,
+        'at': state.now.toIso8601String(),
+      }));
+    } catch (_) {
+      // Storage full or blocked: the moment itself still saves normally.
+    }
+  }
+
+  void _discardDraft() {
+    try {
+      state.store.removeItem(_draftKey);
+    } catch (_) {}
+    setState(() {
+      _recovered = null;
+      for (final c in [_title, _notes, _alt, _tags]) {
+        c.removeListener(_saveDraft);
+        c.clear();
+        c.addListener(_saveDraft);
+      }
+      _date = state.today;
+    });
+  }
 
   @override
   void dispose() {
-    _title.dispose();
-    _notes.dispose();
+    for (final c in [_title, _notes, _alt, _tags]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
   Future<String?> _submit() async {
-    final state = AppScope.read(context);
     final title = _title.text.trim();
-    if (title.isEmpty) return 'Title is required.';
+    if (title.isEmpty) return 'Write a caption.';
     if (!isDateKey(_date) || after(_date, state.today)) return 'Choose a date up to today.';
+    final tags = parseTags(_tags.text);
     String? newPhoto;
     try {
       newPhoto = await storeChosenPhoto(state, _photo);
     } catch (_) {
-      return 'The photo could not be saved. Your browser may be blocking site storage.';
+      return 'The photo could not be saved. Your browser may be blocking site storage. Your words are kept as a draft.';
     }
     final memory = widget.memory;
     final photoId = newPhoto ?? (_photo.remove ? null : memory?['photoId'] as String?);
-    final next = compact({...?memory, 'id': memory?['id'] ?? newId(), 'petId': memory?['petId'] ?? state.activePet!['id'], 'date': _date, 'title': title, 'notes': _notes.text.trim(), 'photoId': photoId});
+    final next = compact({
+      ...?memory,
+      'id': memory?['id'] ?? newId(),
+      'petId': _petId,
+      'date': _date,
+      'title': title,
+      'notes': _notes.text.trim(),
+      'alt': _alt.text.trim(),
+      'tags': tags.isEmpty ? null : tags,
+      'photoId': photoId,
+    });
+    if (tags.isEmpty) next.remove('tags');
+    if (_alt.text.trim().isEmpty) next.remove('alt');
     final saved = state.commit((draft) {
       final list = draft['memories'] as List;
       if (memory != null) {
@@ -1212,41 +1453,129 @@ class _MemoryEditorState extends State<MemoryEditor> {
       } else {
         list.add(next);
       }
-    }, message: 'Memory saved');
+    }, message: 'Moment saved');
     if (!saved) {
       await state.deletePhoto(newPhoto);
       return _saveFailed(state);
+    }
+    MemoryEditor.lastSaved = next['id'] as String;
+    if (_isNew) {
+      try {
+        state.store.removeItem(_draftKey);
+      } catch (_) {}
     }
     if (memory?['photoId'] != null && memory!['photoId'] != photoId) state.deletePhoto(memory['photoId'] as String);
     return null;
   }
 
+  Widget _previewCard(BuildContext context) {
+    final p = context.pal;
+    final pet = state.petById(_petId);
+    final tags = parseTags(_tags.text);
+    final hasOld = m['photoId'] != null && !_photo.remove;
+    return Container(
+      decoration: BoxDecoration(color: p.paper, border: Border.all(color: p.line), borderRadius: BorderRadius.circular(22)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            Avatar(pet, size: 36),
+            const Gap(10),
+            Expanded(child: Text(str(pet?['name']), style: sansStyle(15, weight: FontWeight.w700))),
+            Muted(_date == state.today ? 'Today' : formatDate(_date, 'short'), size: 13.6),
+          ]),
+        ),
+        if (_photo.image != null)
+          AspectRatio(aspectRatio: 1, child: CustomPaint(painter: _CropPainter(_photo.image!, _photo.zoom, _photo.x, _photo.y)))
+        else if (hasOld)
+          AspectRatio(aspectRatio: 4 / 3, child: StoredPhoto(id: m['photoId'] as String, semanticLabel: _alt.text.trim())),
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_title.text.trim().isEmpty ? 'Your caption' : _title.text.trim(), style: serifStyle(20, color: _title.text.trim().isEmpty ? p.ink2 : p.ink)),
+            if (_notes.text.trim().isNotEmpty) ...[const Gap(4), Text(_notes.text.trim())],
+            if (tags.isNotEmpty) ...[const Gap(6), Text(tags.map((t) => '#$t').join('  '), style: sansStyle(14.4, weight: FontWeight.w600, color: p.forest))],
+          ]),
+        ),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final appState = AppScope.of(context);
+    final p = context.pal;
+    final pets = appState.visiblePets;
+    final petName = appState.petById(_petId)?['name'] ?? '';
+    final form = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_isNew && pets.length > 1) ...[
+        Choices(label: 'Pet', value: _petId, options: {for (final pet in pets) pet['id'] as String: pet['name'] as String}, onChanged: (v) {
+          setState(() => _petId = v);
+          _saveDraft();
+        }),
+        const Gap(14),
+      ],
+      PhotoField(choice: _photo, hasPhoto: m['photoId'] != null),
+      const Gap(14),
+      Field(label: 'Caption', child: Input(controller: _title, label: 'Caption', maxLength: 80, hint: 'He brought the ball home. Finally.', autofocus: _recovered == null)),
+      const Gap(14),
+      Field(label: 'The story', optional: true, child: Input(controller: _notes, label: 'The story', maxLength: 1000, lines: 3)),
+      const Gap(14),
+      Field(
+        label: 'Describe the photo',
+        optional: true,
+        child: Input(controller: _alt, label: 'Describe the photo for screen readers', maxLength: 200, hint: 'Milo carrying a red ball across the grass'),
+      ),
+      const Gap(14),
+      Field(label: 'Tags', optional: true, child: Input(controller: _tags, label: 'Tags', maxLength: 200, hint: '#walks #lake')),
+      const Gap(14),
+      Field(label: 'Date', child: DateInput(label: 'Date', value: _date, last: appState.today, onChanged: (v) {
+        setState(() => _date = v);
+        _saveDraft();
+      })),
+    ]);
     return Editor(
-      title: widget.memory != null ? 'Edit memory' : 'A memory with ${state.activePet?['name'] ?? ''}',
-      submitLabel: 'Save memory',
+      title: _isNew ? 'A moment with $petName' : 'Edit moment',
+      submitLabel: 'Save moment',
       onSubmit: _submit,
       extras: [
-        if (widget.memory != null)
+        Btn(_preview ? 'Edit' : 'Preview', icon: _preview ? 'edit' : 'sparkle', onPressed: () => setState(() => _preview = !_preview)),
+        if (!_isNew)
           Btn('Delete', icon: 'trash', style: BtnStyle.danger, onPressed: () async {
             final navigator = Navigator.of(context);
+            final router = GoRouter.of(context);
+            final id = widget.memory!['id'] as String;
             final deleted = await confirm(context,
-                title: 'Delete this memory?',
-                text: widget.memory!['photoId'] != null ? 'The memory and its photo are deleted.' : 'The memory is deleted.',
-                run: () => state.deleteMemory(widget.memory!['id'] as String));
-            if (deleted && navigator.mounted) navigator.pop();
+                title: 'Delete this moment?',
+                text: widget.memory!['photoId'] != null ? 'The moment and its photo are deleted.' : 'The moment is deleted.',
+                run: () => appState.deleteMemory(id));
+            if (deleted && navigator.mounted) {
+              navigator.pop();
+              if (router.state.matchedLocation.startsWith('/moment/')) router.go('/moments');
+            }
           }),
       ],
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Field(label: 'Title', child: Input(controller: _title, label: 'Title', maxLength: 80, hint: 'First swim at the lake', autofocus: true)),
-        const Gap(14),
-        Field(label: 'Date', child: DateInput(label: 'Date', value: _date, last: state.today, onChanged: (v) => setState(() => _date = v))),
-        const Gap(14),
-        PhotoField(choice: _photo, hasPhoto: m['photoId'] != null),
-        const Gap(14),
-        Field(label: 'The story', optional: true, child: Input(controller: _notes, label: 'The story', maxLength: 1000, lines: 3)),
+        if (_recovered != null) ...[
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+            decoration: BoxDecoration(color: p.butter, borderRadius: BorderRadius.circular(14)),
+            child: Row(children: [
+              PawIcon('history', color: p.butterInk),
+              const Gap(10),
+              Expanded(child: Text('Recovered your unsaved draft from $_recovered. Photos are not kept in drafts.', style: sansStyle(14.6, color: p.butterInk))),
+              LinkBtn('Discard', onPressed: _discardDraft),
+            ]),
+          ),
+          const Gap(14),
+        ],
+        AnimatedSwitcher(
+          duration: appState.reducedMotion ? Duration.zero : Motion.content,
+          child: _preview ? KeyedSubtree(key: const ValueKey('preview'), child: _previewCard(context)) : KeyedSubtree(key: const ValueKey('form'), child: form),
+        ),
+        const Gap(10),
+        const Muted('Moments stay on this device. Share sends one through your device only when you choose.', size: 13.6),
       ]),
     );
   }
@@ -1330,7 +1659,13 @@ const _commands = [
   _Command('Go to Calendar', 'calendar', route: '/calendar'),
   _Command('Go to Wellness', 'wellness', route: '/wellness'),
   _Command('Go to Pets', 'paw', route: '/pets'),
-  _Command('Go to Memories', 'memories', route: '/memories'),
+  _Command('Go to Moments', 'memories', route: '/moments'),
+  _Command('Go to Records', 'records', route: '/records'),
+  _Command('Go to Weight history', 'weight', route: '/weight'),
+  _Command('Go to Services', 'services', route: '/services'),
+  _Command('Go to My bookings', 'calendar', route: '/bookings'),
+  _Command('Go to Profile', 'user', route: '/profile'),
+  _Command('Manage today', 'list', route: '/today/manage'),
   _Command('Go to Insights', 'insights', route: '/insights'),
   _Command('Go to Expenses', 'expenses', route: '/expenses'),
   _Command('Go to Inbox', 'bell', route: '/inbox'),
@@ -1340,7 +1675,8 @@ const _commands = [
   _Command('Add care note', 'note', action: 'quick-note'),
   _Command('Add vet visit', 'vet', action: 'quick-vet'),
   _Command('Add expense', 'expenses', action: 'expense-add'),
-  _Command('Save a memory', 'memories', action: 'memory-add'),
+  _Command('Add a moment', 'memories', action: 'memory-add'),
+  _Command('Add a provider', 'services', action: 'provider-add'),
   _Command('Export backup', 'download', action: 'backup-export'),
 ];
 
@@ -1371,6 +1707,8 @@ void runAction(BuildContext context, String action, [String? id]) {
       if (find('memories') != null) editMemory(context, find('memories'));
     case 'backup-export':
       state.exportBackup();
+    case 'provider-add':
+      editProvider(context);
     case 'pet-add':
       editPet(context);
   }
@@ -1555,40 +1893,4 @@ class _PaletteState extends State<_Palette> {
       ),
     );
   }
-}
-
-// ---------- More sheet (narrow screens) ----------
-
-Future<void> openMore(BuildContext context) {
-  final router = GoRouter.of(context);
-  return openEditor(
-    context,
-    Builder(builder: (context) {
-      final p = context.pal;
-      const links = [('/memories', 'Memories', 'memories'), ('/insights', 'Insights', 'insights'), ('/expenses', 'Expenses', 'expenses'), ('/inbox', 'Inbox', 'bell'), ('/settings', 'Settings', 'settings')];
-      return Editor(
-        title: 'More',
-        submitLabel: null,
-        body: Grid(columns: 2, gap: 10, children: [
-          for (final (route, label, icon) in links)
-            Semantics(
-              link: true,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  router.go(route);
-                },
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 64),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(color: p.paper, border: Border.all(color: p.line), borderRadius: BorderRadius.circular(16)),
-                  child: Row(children: [PawIcon(icon), const Gap(12), Text(label, style: sansStyle(16, weight: FontWeight.w600))]),
-                ),
-              ),
-            ),
-        ]),
-      );
-    }),
-  );
 }

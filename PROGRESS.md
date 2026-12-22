@@ -70,3 +70,41 @@ Not done in the Flutter port:
 
 - [ ] Best Practices: the deprecated `Intl.v8BreakIterator` comes from Flutter's engine; source maps are not shipped
 - [ ] Testing with real screen readers, Firefox, Safari and phones
+
+## Flutter: the rest of the design folder (`design/stitch`)
+
+Built in the Flutter app only. Online features were rebuilt as local versions: nothing is posted, fetched or paid for.
+
+- [x] a5 Pet switcher: a sheet with each pet's progress today ("1 of 4 done"), a check on the active pet, Add pet
+- [x] b4 Pet details step: breed or "not sure", birthday or estimated age, optional weight (saved as the first weight entry), care priorities that preselect the routine, short note
+- [x] b5 Alerts prompt in the routine step: Enable alerts or Not now, with the browser's answer explained
+- [x] Welcome: "I already have a backup" restores straight away
+- [x] c2/c3 Reminder alert time (none, at the time, 10, 30 or 60 min before) and a summary line ("For Milo, every day at 6:00 PM, alert 10 min before")
+- [x] c4 Manage today: counts by status and the right actions per task (undo, done, snooze, reschedule, skip, edit)
+- [x] c5 Inbox settings sheet and a Bookings group
+- [x] d2 Journal entry: optional time, exercise ticks off an open walk, weight limited to 0.2–120 kg, optional photo, PDF or image documents (10 MB each) on vet, vaccine and medication records
+- [x] d3 Records: every pet's visits, vaccinations, medications and documents, with search, pet, period and type filters; documents open in a new tab
+- [x] d4 Weight history: tap a point to see its entry and correct it; all entries; a single-entry state
+- [x] d5 Weekly summary on Wellness and Insights: counted from records, says it is not a health assessment and not AI, lists the entries, can be dismissed with Undo; "not enough entries yet" state
+- [x] e1–e4 Moments (replaces Memories): a feed with pet, saved and tag filters, a composer prompt, "On this day", milestones; search by words and tags; a detail page; a composer with caption, story, photo description, tags, preview and a draft that survives closing. Share uses the system share sheet, or copies the caption where sharing is not available
+- [x] f1–f6 Services: your own providers (vet, groomer, walker, sitter, trainer, other) with services and prices; search, filters, sort, saved; provider page with call, website and OpenStreetMap directions (opened only when pressed); booking in three steps with a conflict warning, a reminder on Today and an .ics file; My bookings with reschedule, cancel, mark done (optionally adding the price to expenses), book again
+- [x] g1 Profile hub: name, pets, bookings, saved moments and providers, records, weight, insights, expenses, calendar, inbox, settings, help about your data
+- [x] g3 Settings: alerts with every permission state, quiet hours, text size (100/115/130%), booking notices
+- [x] h1 System states: offline banner, photo loading shimmer, empty and no-result states with a way out, notification-denied path
+- [x] Navigation: five bottom tabs (Today, Wellness, Moments, Services, Profile) with a sliding indicator; sidebar groups Care, Your pets, Services, Looking back, You
+- [x] Motion, all still when motion is reduced: page fade and rise, shared photo transitions (Hero), staggered feed, drawn check on booking and all-done, paw-print trail, bookmark pop, count-up numbers, sliding tab pill, growing panels
+- [x] Data stays compatible with the JavaScript app: providers, bookings and new fields are optional; documents go in a backup `files` key that the JavaScript app ignores
+- [x] Tests: 44 passing (33 logic, 11 widget, including booking, moment draft and share, alerts and the new onboarding)
+- [x] Release build checked in headless Chrome: 15 pages at 1440 px and 5 at 390 px; only `localhost` requests, no console errors
+
+Fixed during this review:
+
+- `AnimatedSize` with a zero duration (reduced motion) re-laid itself out during layout and threw; replaced by `Grow`, which skips the animation when motion is reduced
+- Profile's name field was created lazily inside `dispose()` and threw when leaving the page
+
+Left out on purpose:
+
+- [ ] b2 accounts, g4 referrals, g5 Premium: no server, no payments
+- [ ] Community replies, follows, polls, contests and guides (e3–e5): they need other people and a server; Moments is a private journal instead
+- [ ] Provider search by location and map view (f2): no location access or map service; providers are the ones you add
+- [ ] Alerts when every PawPal tab is closed: needs a push server

@@ -2,9 +2,12 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../art.dart';
 import '../copy.dart';
 import '../editors.dart';
+import '../logic/care.dart';
 import '../state.dart';
+import '../theme.dart';
 import '../widgets.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -114,9 +117,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Choices<String>(label: 'Theme', value: s['theme'] as String, options: const {'system': 'Match device', 'light': 'Light', 'dark': 'Dark'}, onChanged: (v) => state.setSetting('theme', v)),
           Choices<String>(label: 'Motion', value: s['motion'] as String, options: const {'system': 'Match device', 'reduced': 'Reduced', 'full': 'Full'}, onChanged: (v) => state.setSetting('motion', v)),
           const Muted('Reduced turns off the companion’s movement, page transitions and celebrations.', size: 13.8),
+          Choices<String>(
+            label: 'Text size',
+            value: state.textScale >= 1.25 ? '1.3' : state.textScale >= 1.1 ? '1.15' : '1.0',
+            options: const {'1.0': '100%', '1.15': '115%', '1.3': '130%'},
+            onChanged: (v) => state.setSetting('textScale', double.parse(v)),
+          ),
+          const Muted('Adds to the text size set on your device.', size: 13.8),
         ]),
         const Gap(30),
         panel('Formats', [narrow ? Column(children: [for (final (i, f) in formats.indexed) ...[if (i > 0) const Gap(12), f]]) : Grid(columns: 2, children: formats)]),
+        const Gap(30),
+        panel('Alerts', [
+          _AlertsSetting(),
+        ]),
         const Gap(30),
         panel('Inbox', [
           const Muted('PawPal lists these inside the app only. It cannot alert you when it is closed.', size: 13.8),
@@ -125,6 +139,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             toggle('upcoming', 'Today’s tasks and upcoming appointments'),
             toggle('vaccines', 'Vaccinations due'),
             toggle('milestones', 'Birthdays and adoption anniversaries'),
+            toggle('bookings', 'Bookings in the next two days'),
           ]),
         ]),
         const Gap(30),
@@ -134,7 +149,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             (state.pets.length, 'pet', 'pets'),
             (state.data!['reminders'].length as int, 'reminder', 'reminders'),
             (state.data!['entries'].length as int, 'journal entry', 'journal entries'),
-            (state.data!['memories'].length as int, 'memory', 'memories'),
+            (state.data!['memories'].length as int, 'moment', 'moments'),
+            ((state.data!['providers'] as List?)?.length ?? 0, 'provider', 'providers'),
+            ((state.data!['bookings'] as List?)?.length ?? 0, 'booking', 'bookings'),
             (state.data!['expenses'].length as int, 'expense', 'expenses'),
           ]),
           Text(
@@ -194,4 +211,75 @@ Future<void> deleteEverything(BuildContext context) async {
         return true;
       });
   if (deleted) router.go(demo ? '/today' : '/welcome');
+}
+
+/// Alerts while PawPal is open, with each browser permission state explained, and quiet hours.
+class _AlertsSetting extends StatefulWidget {
+  @override
+  State<_AlertsSetting> createState() => _AlertsSettingState();
+}
+
+class _AlertsSettingState extends State<_AlertsSetting> {
+  bool _asking = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final p = context.pal;
+    final permission = state.browser.notificationPermission;
+    final on = state.settings['alerts'] == true && permission == 'granted';
+    final quiet = ((state.settings['quietHours'] as Map?) ?? const {}).cast<String, dynamic>();
+    final (icon, message, tone) = switch (permission) {
+      'unsupported' => ('bell-off', 'This browser cannot show alerts. Today and the Inbox still list everything that is due.', p.ink2),
+      'denied' => ('bell-off', 'Alerts are blocked for this site. Allow notifications in your browser’s site settings, then turn this on again. Today and the Inbox still show your schedule.', p.error),
+      _ when on => ('bell', 'On. Alerts appear for reminders that have an alert time, while PawPal is open in a tab or window.', p.forest),
+      _ => ('bell', 'Off. Your browser asks for permission the first time you turn this on.', p.ink2),
+    };
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      MergeSemantics(
+        child: InkWell(
+          onTap: permission == 'unsupported' || _asking ? null : () => _toggle(state, !on),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Row(children: [
+              Switch(value: on, onChanged: permission == 'unsupported' || _asking ? null : (v) => _toggle(state, v)),
+              const Gap(12),
+              const Expanded(child: Text('Show alerts for reminders')),
+            ]),
+          ),
+        ),
+      ),
+      const Gap(6),
+      Semantics(
+        liveRegion: true,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.only(top: 2), child: PawIcon(icon, size: 18, color: tone)),
+          const Gap(8),
+          Expanded(child: Text(message, style: sansStyle(14.4, color: tone))),
+        ]),
+      ),
+      const Gap(6),
+      const Muted('PawPal has no server, so it cannot alert you when every PawPal tab is closed. Choose the alert time for each reminder in its editor.', size: 13.6),
+      const Gap(14),
+      CheckRow(value: quiet['on'] == true, label: 'Quiet hours: no alerts between these times', onChanged: (v) => state.setQuietHours({'on': v})),
+      if (quiet['on'] == true) ...[
+        const Gap(8),
+        Row(children: [
+          Expanded(child: Field(label: 'From', child: TimeInput(label: 'Quiet from', value: str(quiet['from']).isEmpty ? '22:00' : quiet['from'] as String, onChanged: (v) => state.setQuietHours({'from': v})))),
+          const Gap(12),
+          Expanded(child: Field(label: 'To', child: TimeInput(label: 'Quiet until', value: str(quiet['to']).isEmpty ? '07:00' : quiet['to'] as String, onChanged: (v) => state.setQuietHours({'to': v})))),
+        ]),
+      ],
+    ]);
+  }
+
+  Future<void> _toggle(AppState state, bool value) async {
+    if (!value) {
+      state.disableAlerts();
+      return;
+    }
+    setState(() => _asking = true);
+    await state.enableAlerts();
+    if (mounted) setState(() => _asking = false);
+  }
 }

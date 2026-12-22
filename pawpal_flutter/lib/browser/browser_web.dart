@@ -198,4 +198,97 @@ class Browser {
       return false;
     }
   }
+
+  // ---------- alerts, sharing, links and connection ----------
+
+  /// 'granted', 'denied', 'default', or 'unsupported' when the browser has no notifications.
+  String get notificationPermission {
+    try {
+      return web.Notification.permission;
+    } catch (_) {
+      return 'unsupported';
+    }
+  }
+
+  Future<String> requestNotifications() async {
+    try {
+      return (await web.Notification.requestPermission().toDart).toDart;
+    } catch (_) {
+      return 'unsupported';
+    }
+  }
+
+  /// A system notification while the app is open. [tag] keeps two tabs from showing the same alert twice.
+  void showNotification(String title, String body, String tag) {
+    try {
+      if (web.Notification.permission != 'granted') return;
+      web.Notification(title, web.NotificationOptions(body: body, tag: tag, icon: 'icons/Icon-192.png'));
+    } catch (_) {/* not supported here */}
+  }
+
+  bool get online => web.window.navigator.onLine;
+
+  void onConnection(void Function() callback) {
+    for (final type in ['online', 'offline']) {
+      web.window.addEventListener(type, ((web.Event _) => callback()).toJS);
+    }
+  }
+
+  /// Opens the system share sheet. Returns 'shared', 'canceled' or 'unsupported'.
+  Future<String> share({required String title, required String text, Photo? photo, String fileName = 'pawpal.jpg'}) async {
+    final navigator = web.window.navigator;
+    try {
+      final data = web.ShareData(title: title, text: text);
+      if (photo != null) {
+        final file = web.File(<JSAny>[photo.bytes.toJS].toJS, fileName, web.FilePropertyBag(type: photo.type));
+        final withFile = web.ShareData(title: title, text: text, files: <web.File>[file].toJS);
+        if (navigator.canShare(withFile)) {
+          await navigator.share(withFile).toDart;
+          return 'shared';
+        }
+      }
+      if (!navigator.canShare(data)) return 'unsupported';
+      await navigator.share(data).toDart;
+      return 'shared';
+    } catch (error) {
+      return '$error'.contains('AbortError') ? 'canceled' : 'unsupported';
+    }
+  }
+
+  Future<bool> copyText(String text) async {
+    try {
+      await web.window.navigator.clipboard.writeText(text).toDart;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _clickLink(String href, {String? download, bool newTab = false}) {
+    final link = web.HTMLAnchorElement()..href = href;
+    if (download != null) link.download = download;
+    if (newTab) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    web.document.body!.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  void downloadBytes(String name, Uint8List bytes, String type) {
+    final url = web.URL.createObjectURL(_blob(bytes, type));
+    _clickLink(url, download: name);
+    Timer(const Duration(seconds: 1), () => web.URL.revokeObjectURL(url));
+  }
+
+  /// Opens a stored file (a PDF or an image) in a new tab.
+  void openBytes(Uint8List bytes, String type) {
+    final url = web.URL.createObjectURL(_blob(bytes, type));
+    _clickLink(url, newTab: true);
+    Timer(const Duration(minutes: 5), () => web.URL.revokeObjectURL(url));
+  }
+
+  /// Opens a link the person chose: a phone number, a website or a map search.
+  void openUrl(String url) => _clickLink(url, newTab: !url.startsWith('tel:') && !url.startsWith('mailto:'));
 }

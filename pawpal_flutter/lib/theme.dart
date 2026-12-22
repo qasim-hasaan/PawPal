@@ -111,8 +111,9 @@ class Palette extends ThemeExtension<Palette> {
 /// Section accent colours, by page.
 String accentFor(String page) => switch (page) {
       'calendar' => 'peach',
-      'wellness' || 'summary' || 'insights' => 'lilac',
-      'pets' || 'pet' || 'memories' || 'expenses' => 'butter',
+      'wellness' || 'summary' || 'insights' || 'records' || 'weight' => 'lilac',
+      'pets' || 'pet' || 'memories' || 'moments' || 'moment' || 'expenses' => 'butter',
+      'services' || 'provider' || 'bookings' => 'peach',
       _ => 'mint',
     };
 

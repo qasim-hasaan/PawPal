@@ -11,6 +11,7 @@ import 'browser/browser.dart';
 import 'logic/care.dart';
 import 'state.dart';
 import 'theme.dart';
+import 'motion.dart';
 
 const _paths = {
   'today': '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
@@ -72,6 +73,22 @@ const _paths = {
   'sparkle': '<path d="M12 3.5c.6 4.4 2.5 6.4 7 7-4.5.6-6.4 2.6-7 7-.6-4.4-2.5-6.4-7-7 4.5-.6 6.4-2.6 7-7z"/>',
   'menu': '<path d="M4 7h16M4 12h16M4 17h10"/>',
   'database': '<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
+  'services': '<path d="M3.5 9.5l1.6-4.6A1.5 1.5 0 0 1 6.5 4h11a1.5 1.5 0 0 1 1.4.9l1.6 4.6"/><path d="M3.5 9.5c0 1.5 1.2 2.6 2.8 2.6s2.8-1.1 2.8-2.6c0 1.5 1.2 2.6 2.9 2.6s2.9-1.1 2.9-2.6c0 1.5 1.2 2.6 2.8 2.6s2.8-1.1 2.8-2.6"/><path d="M5 12v7.5h14V12M10 19.5v-4.5h4v4.5"/>',
+  'bookmark': '<path d="M6.5 4.5h11v15.5L12 16.3 6.5 20z"/>',
+  'bookmarked': '<path d="M6.5 4.5h11v15.5L12 16.3 6.5 20z" fill="#000"/>',
+  'share': '<path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5A1.5 1.5 0 0 0 5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/>',
+  'phone': '<path d="M7.2 3.8l2.2 4.4-1.7 1.6a11 11 0 0 0 6.5 6.5l1.6-1.7 4.4 2.2-.9 3a2 2 0 0 1-2 1.4C10.4 20.6 3.4 13.6 2.8 6.7a2 2 0 0 1 1.4-2z"/>',
+  'globe': '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.6 3.5 5.4 3.5 8.5s-1.1 5.9-3.5 8.5c-2.4-2.6-3.5-5.4-3.5-8.5S9.6 6.1 12 3.5z"/>',
+  'pin': '<path d="M12 21s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/>',
+  'tag': '<path d="M3.5 12.4V4.5a1 1 0 0 1 1-1h7.9l8.1 8.1a1.5 1.5 0 0 1 0 2.1l-6.8 6.8a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/>',
+  'file': '<path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5z"/><path d="M13.5 3.5v5h5M9 13h6M9 16.5h4"/>',
+  'clip': '<path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.7-7.7"/>',
+  'offline': '<path d="M3.5 3.5l17 17"/><path d="M8.7 6.2A6 6 0 0 1 17.5 10a4.5 4.5 0 0 1 2.3 7.6M16.5 19.5H7a4.5 4.5 0 0 1-1.5-8.7"/>',
+  'bell-off': '<path d="M3.5 3.5l17 17"/><path d="M8.3 5.4A5.5 5.5 0 0 1 17.5 9.5c0 3.2.8 5.2 1.6 6.5M16 17.5H4.9c.9-1.3 1.6-3.3 1.6-7.5M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+  'history': '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.7"/><path d="M4 4v4.7h4.7M12 8v4.5l3 2"/>',
+  'link': '<path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.2-1.2"/>',
+  'list': '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r=".9"/><circle cx="4.8" cy="12" r=".9"/><circle cx="4.8" cy="17.5" r=".9"/>',
+  'records': '<rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M9 3.5v2.5h6V3.5M8.5 11h7M8.5 14.5h7M8.5 18h4"/>',
 };
 
 String _svg(String name, double stroke) =>
@@ -363,10 +380,10 @@ class StoredPhoto extends StatelessWidget {
         builder: (context, snapshot) {
           final photo = snapshot.data;
           return AnimatedOpacity(
-            opacity: photo == null ? 0 : 1,
+            opacity: photo == null && snapshot.connectionState == ConnectionState.done ? 0 : 1,
             duration: Motion.content,
             child: photo == null
-                ? const SizedBox.expand()
+                ? (snapshot.connectionState == ConnectionState.done ? const SizedBox.expand() : const Shimmer())
                 : Image.memory(photo.bytes, fit: BoxFit.cover, gaplessPlayback: true, semanticLabel: semanticLabel, excludeFromSemantics: semanticLabel == null),
           );
         },

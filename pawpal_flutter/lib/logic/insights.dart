@@ -275,13 +275,27 @@ List<InboxItem> notifications(Json data, String today, [DateTime? now]) {
     if (item.kind == 'vaccine' && notify['vaccines'] != true) continue;
     if (item.kind == 'milestone' && notify['milestones'] != true) continue;
     if (item.kind == 'appointment' && (notify['upcoming'] != true || item.date == today)) continue;
+    if (item.kind == 'appointment' && listOf(data, 'reminders').any((r) => r['id'] == item.reminderId && r['bookingId'] != null)) continue;
     final milestone = item.kind == 'milestone';
     items.add(make(
       item.id, milestone ? 'milestones' : 'upcoming', item.icon, milestone ? 'butter' : 'lilac', item.petId, item.date,
       milestone ? item.title : '${item.title} for ${petName[item.petId]}',
       '${formatDate(item.date, 'long')}${item.time != null ? ' at ${formatTime(item.time!)}' : ''} (${relativeDay(item.date, today)}).',
-      item.kind == 'vaccine' ? '/wellness' : milestone ? '/memories' : '/calendar/${item.date}',
+      item.kind == 'vaccine' ? '/wellness' : milestone ? '/moments' : '/calendar/${item.date}',
     ));
+  }
+  if (notify['bookings'] != false) {
+    final providers = {for (final provider in listOf(data, 'providers')) provider['id']: provider['name']};
+    for (final booking in listOf(data, 'bookings')) {
+      final date = booking['date'] as String;
+      if (booking['status'] != 'booked' || before(date, today) || after(date, addDays(today, 2)) || !petName.containsKey(booking['petId'])) continue;
+      items.add(make(
+        'booking:${booking['id']}:$date', 'bookings', 'calendar', 'butter', booking['petId'] as String, date,
+        '${booking['service']} for ${petName[booking['petId']]}',
+        '${_capital(relativeDay(date, today))} at ${formatTime(booking['time'] as String)}${providers[booking['providerId']] != null ? ', ${providers[booking['providerId']]}' : ''}.',
+        '/bookings',
+      ));
+    }
   }
   return items;
 }
@@ -352,8 +366,8 @@ List<SearchResult> search(Json data, String query) {
     }
   }
   for (final memory in listOf(data, 'memories')) {
-    if (has([memory['title'], memory['notes']])) {
-      results.add(SearchResult(group: 'Memories', icon: 'memories', title: memory['title'] as String,
+    if (has([memory['title'], memory['notes'], memory['alt'], ...((memory['tags'] as List?) ?? const [])])) {
+      results.add(SearchResult(group: 'Moments', icon: 'memories', title: memory['title'] as String, route: '/moment/${memory['id']}',
           detail: '${petName[memory['petId']]}, ${formatDate(memory['date'] as String)}', action: 'memory-edit', id: memory['id'] as String));
     }
   }
@@ -364,5 +378,18 @@ List<SearchResult> search(Json data, String query) {
           detail: '${petName[expense['petId']]}, ${formatDate(expense['date'] as String)}', action: 'expense-edit', id: expense['id'] as String));
     }
   }
+  for (final provider in listOf(data, 'providers')) {
+    if (has([provider['name'], provider['address'], provider['notes'], provider['hours'], ...servicesOfProvider(provider).map((s) => s['name'])])) {
+      results.add(SearchResult(group: 'Services', icon: 'services', title: provider['name'] as String,
+          detail: [providerKindLabel(provider), provider['address']].where(truthy).join(', '), route: '/provider/${provider['id']}'));
+    }
+  }
   return results.take(40).toList();
 }
+
+String _capital(String text) => text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+List<Map> servicesOfProvider(Json provider) => [for (final item in (provider['services'] as List?) ?? const []) item as Map];
+String providerKindLabel(Json provider) => const {
+      'vet': 'Vet', 'grooming': 'Grooming', 'walking': 'Walking', 'sitting': 'Sitting', 'training': 'Training',
+    }[provider['kind']] ??
+    'Other';

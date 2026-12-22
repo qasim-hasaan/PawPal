@@ -46,23 +46,44 @@ void main() {
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Sam');
+    await tester.ensureVisible(find.text('Continue'));
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Continue'));
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.text('Enter your pet’s name.'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'Biscuit');
+    await tester.ensureVisible(find.text('Continue'));
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Build Biscuit’s routine'), findsOneWidget);
+    expect(find.text('A few details about Biscuit'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(1), '0');
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Enter a weight greater than 0'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(1), '12.5');
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Biscuit’s starter routine'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Enable alerts'));
+    await tester.tap(find.text('Enable alerts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alerts are on'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Continue'));
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Biscuit’s day is ready.'), findsOneWidget);
     expect(state.pets.single['name'], 'Biscuit');
     expect(state.data!['reminders'], isNotEmpty);
+    expect(listOf(state.data!, 'reminders').every((r) => r['alert'] == 0), isTrue);
+    expect(listOf(state.data!, 'entries').single['weight'], 12.5);
 
     await tester.tap(find.text('Open today'));
     await tester.pumpAndSettle();
@@ -163,15 +184,105 @@ void main() {
     await finish(tester, fresh);
   });
 
-  testWidgets('narrow screens use bottom tabs and the More sheet', (tester) async {
+  testWidgets('narrow screens use five bottom tabs, and Profile reaches the other pages', (tester) async {
     final store = MemoryStore()..setItem(Keys.mode, 'demo');
     final state = await start(tester, store: store, size: const Size(390, 844));
-    expect(find.text('Wellness'), findsWidgets);
-    await tester.tap(find.bySemanticsLabel('More pages'));
+    for (final tab in ['Today', 'Wellness', 'Moments', 'Services', 'Profile']) {
+      expect(find.bySemanticsLabel(RegExp('^$tab(, current page)?\$')), findsWidgets);
+    }
+    await tester.tap(find.text('Services').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Expenses').last);
+    expect(find.text('Sample grooming studio'), findsWidgets);
+    await tester.tap(find.text('Profile').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Expenses'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Expenses'));
     await tester.pumpAndSettle();
     expect(find.text('Expenses'), findsWidgets);
+    await finish(tester, state);
+  });
+
+  testWidgets('booking a visit puts it on Today and exports a calendar file', (tester) async {
+    final store = MemoryStore()..setItem(Keys.mode, 'demo');
+    final state = await start(tester, store: store);
+    final before = listOf(state.data!, 'bookings').length;
+    await tester.tap(find.ancestor(of: find.text('Services'), matching: find.byType(InkWell)).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Book a visit with Sample grooming studio'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a time'), findsOneWidget);
+    await tester.tap(find.text('Review booking'));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirm booking'), findsOneWidget);
+    expect(find.textContaining('PawPal does not contact them'), findsOneWidget);
+    await tester.tap(find.text('Confirm booking'));
+    await tester.pumpAndSettle();
+    expect(find.text('Booked'), findsWidgets);
+
+    final bookings = listOf(state.data!, 'bookings');
+    expect(bookings.length, before + 1);
+    final booking = bookings.last;
+    expect(booking['status'], 'booked');
+    final reminder = state.reminder(booking['reminderId'] as String)!;
+    expect(reminder['bookingId'], booking['id']);
+    expect(reminder['date'], booking['date']);
+
+    await tester.tap(find.text('Add to calendar app'));
+    expect(state.browser.downloads.keys.where((name) => name.endsWith('.ics')), isNotEmpty);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(state.cancelBooking(booking['id'] as String), isTrue);
+    expect(state.reminder(booking['reminderId'] as String), isNull);
+    await finish(tester, state);
+  });
+
+  testWidgets('a moment keeps a draft, saves with tags and can be shared and saved', (tester) async {
+    final store = MemoryStore()..setItem(Keys.mode, 'demo');
+    final state = await start(tester, store: store);
+    await tester.tap(find.text('Moments').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a moment').first);
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'Snow day');
+    await tester.enterText(fields.at(3), '#Snow fun');
+    expect(store.getItem('pawpal:draft:moment'), contains('Snow day'));
+    await tester.tap(find.text('Save moment'));
+    await tester.pumpAndSettle();
+
+    final moment = listOf(state.data!, 'memories').firstWhere((m) => m['title'] == 'Snow day');
+    expect(moment['tags'], ['snow', 'fun']);
+    expect(store.getItem('pawpal:draft:moment'), isNull);
+    expect(find.text('Snow day'), findsWidgets);
+
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
+    expect(state.browser.shared.single, contains('Snow day'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(listOf(state.data!, 'memories').firstWhere((m) => m['id'] == moment['id'])['saved'], isTrue);
+    await finish(tester, state);
+  });
+
+  testWidgets('alerts show once while the app is open, after permission', (tester) async {
+    var now = DateTime(2026, 5, 14, 9, 30);
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final state = AppState(Browser(store: MemoryStore()..setItem(Keys.mode, 'demo')), clock: () => now);
+    await tester.pumpWidget(PawPalApp(state: state));
+    await tester.pumpAndSettle();
+    state.commit((draft) => (draft['reminders'] as List).add({
+          'id': 'pill', 'petId': state.activePet!['id'], 'title': 'Pill', 'date': state.today, 'time': '09:45', 'repeat': 'once',
+          'days': <int>[], 'every': 1, 'until': '', 'category': 'medication', 'notes': '', 'alert': 10,
+        }));
+    expect(await state.enableAlerts(), 'granted');
+    now = DateTime(2026, 5, 14, 9, 36);
+    state.tick();
+    state.tick();
+    expect(state.browser.notifications.where((n) => n.startsWith('Pill for')).length, 1);
     await finish(tester, state);
   });
 }

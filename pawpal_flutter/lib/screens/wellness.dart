@@ -11,6 +11,7 @@ import '../editors.dart';
 import '../logic/care.dart';
 import '../logic/format.dart';
 import '../logic/insights.dart';
+import 'health.dart' show WeeklySummaryCard;
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -75,6 +76,7 @@ class _WellnessScreenState extends State<WellnessScreen> {
           Wrap(spacing: 8, runSpacing: 8, children: [
             Segmented<String>(label: 'Weight unit', options: const {'kg': 'kg', 'lb': 'lb'}, value: unit, translucent: true, onChanged: state.setUnit),
             Btn('Log weight', icon: 'plus', small: true, onPressed: () => editEntry(context, kind: 'weight')),
+            if (series.isNotEmpty) Btn('History', icon: 'history', small: true, semanticLabel: 'Weight history', onPressed: () => context.go('/weight')),
           ]),
         ]),
         if (series.isNotEmpty) ...[
@@ -192,14 +194,19 @@ class _WellnessScreenState extends State<WellnessScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       PageHead('Wellness', lede: '${pet['name']}’s health journal: what you have recorded, in one place.', actions: [
         Btn('Log entry', icon: 'plus', style: BtnStyle.primary, onPressed: () => editEntry(context)),
+        Btn('Records', icon: 'records', onPressed: () => context.go('/records')),
         Btn('Print summary', icon: 'print', onPressed: () => context.go('/summary')),
       ]),
       if (width > 1180) ...[
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 165, child: weightPanel), const Gap(30), Expanded(flex: 100, child: notesPanel)]),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(flex: 165, child: weightPanel),
+          const Gap(30),
+          Expanded(flex: 100, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [WeeklySummaryCard(pet: pet), const Gap(22), notesPanel])),
+        ]),
         const Gap(26),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 165, child: vaccinePanel), const Gap(30), Expanded(flex: 100, child: vetPanel)]),
       ] else ...[
-        weightPanel, const Gap(26), notesPanel, const Gap(26), vaccinePanel, const Gap(26), vetPanel,
+        weightPanel, const Gap(26), WeeklySummaryCard(pet: pet), const Gap(26), notesPanel, const Gap(26), vaccinePanel, const Gap(26), vetPanel,
       ],
       const Gap(26),
       journal,

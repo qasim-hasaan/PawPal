@@ -1,8 +1,7 @@
-// Memories, Insights, Expenses and the Inbox.
+// Insights, Expenses and the Inbox.
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../art.dart';
 import '../editors.dart';
 import '../logic/care.dart';
 import '../logic/format.dart';
@@ -11,114 +10,8 @@ import '../logic/storage.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'health.dart' show WeeklySummaryCard;
 import 'wellness.dart' show RecordItem, RecordList;
-
-class MemoriesScreen extends StatelessWidget {
-  const MemoriesScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final p = context.pal;
-    final pet = state.activePet!;
-    final today = state.today;
-    final items = <(String, Json?, DatedItem?)>[
-      for (final memory in listOf(state.data!, 'memories').where((m) => m['petId'] == pet['id'])) (memory['date'] as String, memory, null),
-      for (final milestone in pastMilestones(pet, today)) (milestone.date, null, milestone),
-    ]..sort((a, b) => b.$1.compareTo(a.$1));
-    final years = <String, List<(String, Json?, DatedItem?)>>{};
-    for (final item in items) {
-      years.putIfAbsent(item.$1.substring(0, 4), () => []).add(item);
-    }
-    final narrow = isNarrow(context);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      PageHead('Memories',
-          lede: 'Special moments with ${pet['name']}, with birthdays and anniversaries from the profile.',
-          actions: [Btn('Save a memory', icon: 'plus', style: BtnStyle.primary, onPressed: () => editMemory(context))]),
-      if (items.isEmpty)
-        EmptyState(
-          pet: pet,
-          mood: 'happy',
-          title: 'No memories yet',
-          body: 'Save a first swim, a new trick or a favourite photo of ${pet['name']}.',
-          actionLabel: 'Save a memory',
-          onAction: () => editMemory(context),
-        ),
-      for (final MapEntry(key: year, value: list) in years.entries)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 30),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            H2(year, size: 25.6),
-            const Gap(14),
-            LeashColumn(gap: 18, entries: [
-              for (final (date, memory, milestone) in list)
-                LeashEntry(
-                  id: memory?['id'] as String? ?? milestone!.id,
-                  builder: (key) {
-                    final node = LeashNode(key: key, status: 'upcoming', fill: p.butter, border: p.butterInk.withValues(alpha: .45));
-                    if (milestone != null) {
-                      return Row(children: [
-                        SizedBox(width: 26, child: Center(child: node)),
-                        const Gap(16),
-                        Tile(milestone.icon, tone: 'butter'),
-                        const Gap(16),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(milestone.title, style: sansStyle(16, weight: FontWeight.w700)),
-                            Muted(formatDate(date, 'long')),
-                          ]),
-                        ),
-                      ]);
-                    }
-                    final photo = memory!['photoId'] as String?;
-                    final caption = Padding(
-                      padding: const EdgeInsets.only(right: 40),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(memory['title'] as String, style: serifStyle(20, color: p.ink, height: 1.2)),
-                        const Gap(4),
-                        Muted(formatDate(date, 'long')),
-                        if (str(memory['notes']).isNotEmpty) ...[const Gap(4), Text(memory['notes'] as String)],
-                      ]),
-                    );
-                    final image = photo == null
-                        ? null
-                        : ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
-                            child: AspectRatio(aspectRatio: 4 / 3, child: ColoredBox(color: p.sand, child: StoredPhoto(id: photo, semanticLabel: memory['title'] as String))),
-                          );
-                    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      SizedBox(width: 26, child: Padding(padding: const EdgeInsets.only(top: 16), child: Center(child: node))),
-                      const Gap(16),
-                      Flexible(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 620),
-                          child: Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(color: p.paper, border: Border.all(color: p.line), borderRadius: BorderRadius.circular(24)),
-                            child: Stack(children: [
-                              image == null
-                                  ? caption
-                                  : narrow
-                                      ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [image, const Gap(12), caption])
-                                      : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 220, child: image), const Gap(12), Expanded(child: caption)]),
-                              Positioned(
-                                top: -8,
-                                right: -8,
-                                child: IconBtn('edit', quiet: true, label: 'Edit ${memory['title']}', onPressed: () => editMemory(context, memory)),
-                              ),
-                            ]),
-                          ),
-                        ),
-                      ),
-                    ]);
-                  },
-                ),
-            ]),
-          ]),
-        ),
-    ]);
-  }
-}
 
 class InsightsScreen extends StatelessWidget {
   const InsightsScreen({super.key});
@@ -228,6 +121,8 @@ class InsightsScreen extends StatelessWidget {
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       PageHead('Insights', lede: 'How ${pet['name']}’s care has gone, counted from the tasks you marked done. Nothing here is estimated.'),
+      WeeklySummaryCard(pet: pet),
+      const Gap(26),
       screenWidth(context) > 899
           ? Grid(columns: 2, gap: 32, runGap: 26, children: panels)
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final (i, panel) in panels.indexed) ...[if (i > 0) const Gap(26), panel]]),
@@ -298,7 +193,7 @@ class ExpensesScreen extends StatelessWidget {
   }
 }
 
-const _groups = {'overdue': 'Overdue', 'today': 'Today', 'upcoming': 'Upcoming', 'milestones': 'Milestones'};
+const _groups = {'overdue': 'Overdue', 'today': 'Today', 'bookings': 'Bookings', 'upcoming': 'Upcoming', 'milestones': 'Milestones'};
 
 class InboxScreen extends StatelessWidget {
   const InboxScreen({super.key});
@@ -314,7 +209,7 @@ class InboxScreen extends StatelessWidget {
           lede: '${unread > 0 ? '$unread unread.' : 'You are all caught up.'} PawPal shows these while the app is open. It does not send alerts when it is closed.',
           actions: [
             if (unread > 0) Btn('Mark all as read', icon: 'check', onPressed: state.markAllRead),
-            Btn('Choose what appears', icon: 'settings', onPressed: () => context.go('/settings')),
+            Btn('Choose what appears', icon: 'settings', onPressed: () => _inboxSettings(context)),
           ]),
       if (items.isEmpty)
         EmptyState(pet: state.petById(state.data!['activePetId'] as String?), mood: 'sleep', title: 'Nothing new', body: 'Overdue tasks, appointments, vaccinations and birthdays appear here.'),
@@ -362,3 +257,47 @@ class InboxScreen extends StatelessWidget {
     ]);
   }
 }
+
+/// c5: what the Inbox lists, changed in place.
+Future<void> _inboxSettings(BuildContext context) => openEditor(
+      context,
+      Builder(builder: (context) {
+        final state = AppScope.of(context);
+        final notify = (state.settings['notify'] as Map).cast<String, dynamic>();
+        return Editor(
+          title: 'What appears in the Inbox',
+          submitLabel: null,
+          extras: [
+            Btn('Alerts and quiet hours', icon: 'settings', onPressed: () {
+              Navigator.of(context).pop();
+              GoRouter.of(context).go('/settings');
+            }),
+            Btn('Done', style: BtnStyle.primary, onPressed: () => Navigator.of(context).pop()),
+          ],
+          body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final (key, label) in const [
+              ('overdue', 'Overdue tasks'),
+              ('upcoming', 'Today’s tasks and upcoming appointments'),
+              ('bookings', 'Bookings in the next two days'),
+              ('vaccines', 'Vaccinations due'),
+              ('milestones', 'Birthdays and adoption anniversaries'),
+            ])
+              MergeSemantics(
+                child: InkWell(
+                  onTap: () => state.setNotify(key, notify[key] == false),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Row(children: [
+                      Switch(value: notify[key] != false, onChanged: (v) => state.setNotify(key, v)),
+                      const Gap(12),
+                      Expanded(child: Text(label)),
+                    ]),
+                  ),
+                ),
+              ),
+            const Gap(8),
+            const Muted('The Inbox lists these while PawPal is open. System alerts are set in Settings.', size: 13.6),
+          ]),
+        );
+      }),
+    );

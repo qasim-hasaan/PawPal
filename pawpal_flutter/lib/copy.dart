@@ -67,6 +67,17 @@ const routineChoices = [
   RoutineChoice('play', 'Playtime', 'play', '17:30', 'daily', 'Cat Rabbit Bird'),
   RoutineChoice('brush', 'Brushing', 'grooming', '19:30', 'weekly', ''),
   RoutineChoice('litter', 'Clean the litter box', 'other', '20:00', 'daily', 'Cat'),
+  RoutineChoice('meds', 'Medication', 'medication', '20:00', 'daily', ''),
+  RoutineChoice('weigh', 'Monthly weigh-in', 'health', '10:00', 'monthly', ''),
 ];
 
 String pronoun(Json? pet) => pet?['sex'] == 'male' ? 'his' : pet?['sex'] == 'female' ? 'her' : 'their';
+
+/// Care priorities in onboarding, and the routine items each one turns on.
+const carePriorities = {
+  'meals': ('Meals', ['breakfast', 'dinner', 'water']),
+  'walks': ('Walks and play', ['walk', 'evening-walk', 'play']),
+  'grooming': ('Grooming', ['brush', 'litter']),
+  'meds': ('Medications', ['meds']),
+  'vet': ('Vet visits and weight', ['weigh']),
+};

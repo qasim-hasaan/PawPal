@@ -244,7 +244,11 @@ not built.
 
 FLUTTER VERSION (pawpal_flutter/)
 ---------------------------------
-A Flutter web port of the same app, with every screen and feature. It reads
+A Flutter web port of the same app, with every screen and feature, plus the
+rest of the design folder: Services and bookings, Moments (a private photo
+journal with tags and sharing), Profile, Records with documents, Weight
+history, Manage today, a weekly summary counted from records, alerts while
+the app is open, a pet switcher and a longer onboarding. It reads
 and writes the same storage keys and backup files as the JavaScript app.
 
 pawpal_flutter/lib/main.dart       app start, theme, toast
@@ -254,11 +258,15 @@ pawpal_flutter/lib/theme.dart      colour, type and motion tokens
 pawpal_flutter/lib/art.dart        icons, animated companion, PawPath, photos
 pawpal_flutter/lib/widgets.dart    shared widgets, timeline, charts, form fields
 pawpal_flutter/lib/editors.dart    every dialog and the search palette
-pawpal_flutter/lib/screens/        the screens, onboarding and recovery
-pawpal_flutter/lib/logic/          ports of care, format, storage, backup, insights
+pawpal_flutter/lib/kit.dart        filter pills, search box, chips, save toggle
+pawpal_flutter/lib/motion.dart     shimmer, drawn check, pop, count-up, paw trail
+pawpal_flutter/lib/screens/        the screens (incl. services, moments, profile,
+                                   health), onboarding and recovery
+pawpal_flutter/lib/logic/          ports of care, format, storage, backup, insights;
+                                   local.dart for providers, bookings, tags, alerts
 pawpal_flutter/lib/browser/        localStorage, IndexedDB, files, crop, print
 pawpal_flutter/web/                index.html, manifest, sw.js, bootstrap
-pawpal_flutter/test/               34 tests (logic and widget)
+pawpal_flutter/test/               44 tests (33 logic, 11 widget)
 
 Build: flutter build web --no-web-resources-cdn  (output in build/web,
 which git ignores). Details: pawpal_flutter/README.md.

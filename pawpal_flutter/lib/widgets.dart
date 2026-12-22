@@ -359,7 +359,7 @@ class SectionHead extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 12),
         child: Row(children: [
           Expanded(child: H2(title, color: color)),
-          ...actions,
+          for (final (i, action) in actions.indexed) ...[if (i > 0) const Gap(8), action],
         ]),
       );
 }
@@ -985,9 +985,10 @@ class _SparkPainter extends CustomPainter {
 
 /// Line chart of recorded weights only: no interpolation between missing days, no zero fill.
 class WeightChart extends StatefulWidget {
-  const WeightChart({super.key, required this.points, required this.unit, required this.title});
+  const WeightChart({super.key, required this.points, required this.unit, required this.title, this.onSelect});
   final List<WeightPoint> points;
   final String unit, title;
+  final ValueChanged<WeightPoint>? onSelect;
   @override
   State<WeightChart> createState() => _WeightChartState();
 }
@@ -1033,13 +1034,17 @@ class _WeightChartState extends State<WeightChart> {
             final step = event.logicalKey == LogicalKeyboardKey.arrowRight ? 1 : event.logicalKey == LogicalKeyboardKey.arrowLeft ? -1 : 0;
             if (step == 0) return KeyEventResult.ignored;
             setState(() => _active = ((_active ?? points.length - 1) + step).clamp(0, points.length - 1));
+            widget.onSelect?.call(points[_active!]);
             return KeyEventResult.handled;
           },
           child: MouseRegion(
             onHover: (event) => setState(() => _active = nearest(event.localPosition)),
             onExit: (_) => setState(() => _active = null),
             child: GestureDetector(
-              onTapDown: (details) => setState(() => _active = nearest(details.localPosition)),
+              onTapDown: (details) {
+                setState(() => _active = nearest(details.localPosition));
+                widget.onSelect?.call(points[_active!]);
+              },
               child: TweenAnimationBuilder<double>(
                 tween: Tween(begin: still ? 1 : 0, end: 1),
                 duration: Motion.progress,

@@ -10,6 +10,7 @@ import 'logic/backup.dart';
 import 'logic/care.dart';
 import 'logic/format.dart';
 import 'logic/insights.dart';
+import 'logic/local.dart';
 import 'logic/storage.dart';
 
 const version = '2.0.0';
@@ -42,6 +43,8 @@ class AppState extends ChangeNotifier {
     browser.onStorage(_onStorage);
     browser.onMediaChange(_changed);
     browser.onVisible(tick);
+    browser.onConnection(_changed);
+    _alertedUntil = now;
     _ticker = Timer.periodic(const Duration(minutes: 1), (_) => tick());
   }
 
@@ -201,6 +204,7 @@ class AppState extends ChangeNotifier {
 
   /// Midnight rollover, and overdue labels that change as time passes.
   void tick() {
+    _sendAlerts();
     final current = dateKey(now);
     if (current != today) {
       if (calendarDay == today) calendarDay = current;
@@ -280,7 +284,7 @@ class AppState extends ChangeNotifier {
     return commit((draft) {
       (draft['entries'] as List).add({
         'id': newId(), 'petId': pet['id'], 'kind': kind == 'meal' ? 'meal' : 'exercise', 'date': today,
-        'time': clockTime(now), 'notes': kind == 'meal' ? '' : 'Walk',
+        'time': clockTime(now), 'notes': kind == 'meal' ? '' : 'Walk', if (pending != null) 'taskKey': pending.key,
       });
       if (pending != null) setOutcome(draft, pending.id, pending.originalDay, {'done': true});
     },
@@ -322,6 +326,7 @@ class AppState extends ChangeNotifier {
     final photos = [
       pet['photoId'],
       ...listOf(data!, 'memories').where((memory) => memory['petId'] == id).map((memory) => memory['photoId']),
+      for (final entry in listOf(data!, 'entries').where((entry) => entry['petId'] == id)) ...[entry['photoId'], for (final file in (entry['attachments'] as List?) ?? const []) (file as Map)['id']],
     ].whereType<String>();
     if (!commit((draft) => removePet(draft, id), message: '${pet['name']} deleted')) return false;
     for (final photo in photos) {
@@ -332,7 +337,12 @@ class AppState extends ChangeNotifier {
 
   // ---------- records ----------
 
-  bool deleteEntry(String id) => commit((draft) => removeEntry(draft, id), message: 'Entry deleted', undo: true);
+  bool deleteEntry(String id) {
+    final entry = listOf(data!, 'entries').where((item) => item['id'] == id).firstOrNull;
+    final saved = commit((draft) => removeEntry(draft, id), message: 'Entry deleted', undo: true);
+    if (saved) deleteFilesLater([entry?['photoId'] as String?, for (final file in (entry?['attachments'] as List?) ?? const []) (file as Map)['id'] as String?]);
+    return saved;
+  }
 
   bool deleteReminder(String id) => commit((draft) => removeReminder(draft, id), message: 'Reminder deleted', undo: true);
 
@@ -420,7 +430,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> deleteAll() async {
-    final ids = photoIds(data!).toList();
+    final ids = [...photoIds(data!), ...fileIds(data!)];
     store.removeItem(storeKey);
     if (mode == 'real') store.removeItem(Keys.legacy);
     for (final id in ids) {
@@ -444,28 +454,30 @@ class AppState extends ChangeNotifier {
   // ---------- backup ----------
 
   Future<void> exportBackup() async {
-    final photos = <String, String>{};
+    final photos = <String, String>{}, files = <String, String>{};
     var missing = 0;
-    for (final id in photoIds(data!)) {
-      try {
-        final found = await browser.getPhoto(id);
-        if (found != null) {
-          photos[id] = found.toDataUrl();
-        } else {
+    for (final (ids, target) in [(photoIds(data!), photos), (fileIds(data!), files)]) {
+      for (final id in ids) {
+        try {
+          final found = await browser.getPhoto(id);
+          if (found != null) {
+            target[id] = found.toDataUrl();
+          } else {
+            missing++;
+          }
+        } catch (_) {
           missing++;
         }
-      } catch (_) {
-        missing++;
       }
     }
-    browser.download('pawpal-backup-$today.json', jsonEncode(buildBackup(data!, photos, now)));
-    notify('Backup downloaded${missing > 0 ? '. $missing photo${missing == 1 ? '' : 's'} could not be read' : ''}');
+    browser.download('pawpal-backup-$today.json', jsonEncode(buildBackup(data!, photos, now, files)));
+    notify('Backup downloaded${missing > 0 ? '. $missing photo${missing == 1 ? '' : 's'} or document${missing == 1 ? '' : 's'} could not be read' : ''}');
   }
 
   /// Replaces all data with a checked backup. Returns a problem, or null when restored.
   Future<String?> restoreBackup(Backup backup) async {
     try {
-      for (final entry in backup.photos.entries) {
+      for (final entry in [...backup.photos.entries, ...backup.files.entries]) {
         await browser.putPhoto(entry.key, Photo.fromDataUrl(entry.value));
         _photos.remove(entry.key);
       }
@@ -490,6 +502,197 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  // ---------- connection, text size and alerts ----------
+
+  bool get online => browser.online;
+  double get textScale => (settings['textScale'] as num?)?.toDouble().clamp(1.0, 1.4) ?? 1.0;
+
+  late DateTime _alertedUntil;
+
+  /// Shows a system notification for each reminder whose alert time passed since the last check, while the app is open.
+  void _sendAlerts() {
+    final from = _alertedUntil, to = now;
+    _alertedUntil = to;
+    if (data == null || settings['alerts'] != true || browser.notificationPermission != 'granted' || inQuietHours(settings, to)) return;
+    // After a long sleep, only alert for the last ten minutes instead of a burst of old ones.
+    final start = to.difference(from) > const Duration(minutes: 10) ? to.subtract(const Duration(minutes: 10)) : from;
+    for (final alert in dueAlerts(data!, start, to)) {
+      browser.showNotification(alert.title, alert.body, alert.key);
+    }
+  }
+
+  /// Asks the browser for permission, then turns alerts on. Returns the browser's answer.
+  Future<String> enableAlerts() async {
+    final permission = browser.notificationPermission == 'granted' ? 'granted' : await browser.requestNotifications();
+    if (permission == 'granted') {
+      commit((draft) => draft['settings']['alerts'] = true, message: 'Alerts on while PawPal is open');
+    } else {
+      notifyListeners();
+    }
+    return permission;
+  }
+
+  bool disableAlerts() => commit((draft) => draft['settings']['alerts'] = false, message: 'Alerts off');
+
+  bool setQuietHours(Map<String, Object> value) =>
+      commit((draft) => draft['settings']['quietHours'] = {...?(draft['settings']['quietHours'] as Map?), ...value}, message: 'Saved');
+
+  // ---------- weekly summary ----------
+
+  bool summaryHidden(String petId, String week) => ((settings['summaryHidden'] as Map?) ?? const {})['$petId|$week'] == true;
+
+  bool hideSummary(String petId, String week) => commit((draft) {
+        final hidden = (draft['settings']['summaryHidden'] as Map?) ?? {};
+        hidden['$petId|$week'] = true;
+        draft['settings']['summaryHidden'] = hidden;
+      }, message: 'Weekly summary dismissed', undo: true);
+
+  // ---------- moments ----------
+
+  bool toggleSavedMoment(String id) {
+    final moment = listOf(data!, 'memories').where((item) => item['id'] == id).firstOrNull;
+    if (moment == null) return false;
+    final saved = moment['saved'] != true;
+    return commit((draft) {
+      for (final item in listOf(draft, 'memories')) {
+        if (item['id'] == id) saved ? item['saved'] = true : item.remove('saved');
+      }
+    }, message: saved ? 'Saved' : 'Removed from saved');
+  }
+
+  /// Deletes stored files once the undo window is over, if nothing refers to them any more.
+  void deleteFilesLater(Iterable<String?> ids) {
+    final list = ids.whereType<String>().toList();
+    if (list.isEmpty) return;
+    Timer(const Duration(seconds: 8), () {
+      final current = data;
+      if (current == null) return;
+      final used = {...photoIds(current), ...fileIds(current)};
+      for (final id in list) {
+        if (!used.contains(id)) deletePhoto(id);
+      }
+    });
+  }
+
+  // ---------- providers and bookings ----------
+
+  bool saveProvider(Json provider) {
+    final exists = providerById(data!, provider['id'] as String?) != null;
+    return commit((draft) {
+      final list = draft['providers'] as List;
+      if (exists) {
+        list[list.indexWhere((item) => (item as Map)['id'] == provider['id'])] = provider;
+      } else {
+        list.add(provider);
+      }
+    }, message: exists ? 'Provider saved' : '${provider['name']} added');
+  }
+
+  bool toggleSavedProvider(String id) {
+    final saved = providerById(data!, id)?['saved'] != true;
+    return commit((draft) {
+      for (final item in listOf(draft, 'providers')) {
+        if (item['id'] == id) saved ? item['saved'] = true : item.remove('saved');
+      }
+    }, message: saved ? 'Saved' : 'Removed from saved');
+  }
+
+  /// Upcoming bookings are canceled with the provider; history keeps the provider's name.
+  bool deleteProvider(String id) {
+    final provider = providerById(data!, id);
+    if (provider == null) return false;
+    return commit((draft) {
+      (draft['providers'] as List).removeWhere((item) => (item as Map)['id'] == id);
+      for (final booking in listOf(draft, 'bookings').where((b) => b['providerId'] == id)) {
+        booking['providerName'] = provider['name'];
+        if (booking['status'] == 'booked') {
+          booking['status'] = 'canceled';
+          if (truthy(booking['reminderId'])) removeReminder(draft, booking['reminderId'] as String);
+          booking.remove('reminderId');
+        }
+      }
+    }, message: '${provider['name']} deleted', undo: true);
+  }
+
+  Json _bookingReminder(Json booking, Json? provider, int? alert, [String? id]) => compact({
+        'id': id ?? newId(), 'petId': booking['petId'], 'date': booking['date'], 'time': booking['time'], 'repeat': 'once',
+        'days': <int>[], 'every': 1, 'until': '', 'category': kindOf(provider).category,
+        'title': '${booking['service']}${provider != null ? ' at ${provider['name']}' : ''}',
+        'notes': str(booking['notes']), 'bookingId': booking['id'], 'alert': alert,
+      });
+
+  /// Saves a new booking and puts it on Today and the calendar. Returns the booking id, or null when saving failed.
+  String? book(Json booking, {int? alert = 60}) {
+    final provider = providerById(data!, booking['providerId'] as String?);
+    final id = newId();
+    final reminder = _bookingReminder({...booking, 'id': id}, provider, alert);
+    final next = compact({...booking, 'id': id, 'status': 'booked', 'reminderId': reminder['id']});
+    final saved = commit((draft) {
+      (draft['bookings'] as List).add(next);
+      (draft['reminders'] as List).add(reminder);
+    }, message: 'Booking saved and added to Today');
+    return saved ? id : null;
+  }
+
+  bool rescheduleBooking(String id, String date, String time) {
+    final booking = bookingById(data!, id);
+    if (booking == null) return false;
+    final provider = providerById(data!, booking['providerId'] as String?);
+    return commit((draft) {
+      final item = listOf(draft, 'bookings').firstWhere((b) => b['id'] == id);
+      item['date'] = date;
+      item['time'] = time;
+      final reminderId = item['reminderId'] as String?;
+      final existing = reminderId == null ? null : listOf(draft, 'reminders').where((r) => r['id'] == reminderId).firstOrNull;
+      if (existing != null) {
+        existing['date'] = date;
+        existing['time'] = time;
+        (draft['outcomes'] as Map).remove(reminderId);
+      } else {
+        final reminder = _bookingReminder(item, provider, 60);
+        (draft['reminders'] as List).add(reminder);
+        item['reminderId'] = reminder['id'];
+      }
+    }, message: 'Moved to ${formatDate(date, 'short')} at ${formatTime(time)}. Today is updated', undo: true);
+  }
+
+  bool cancelBooking(String id) => commit((draft) {
+        final item = listOf(draft, 'bookings').firstWhere((b) => b['id'] == id);
+        item['status'] = 'canceled';
+        if (truthy(item['reminderId'])) removeReminder(draft, item['reminderId'] as String);
+        item.remove('reminderId');
+      }, message: 'Booking canceled and removed from Today', undo: true);
+
+  /// Marks a booking as done, ticks its task, and can record what it cost.
+  bool completeBooking(String id, {bool addExpense = false}) {
+    final booking = bookingById(data!, id);
+    if (booking == null) return false;
+    final provider = providerById(data!, booking['providerId'] as String?);
+    final price = booking['price'] as num?;
+    return commit((draft) {
+      final item = listOf(draft, 'bookings').firstWhere((b) => b['id'] == id);
+      item['status'] = 'completed';
+      if (truthy(item['reminderId']) && listOf(draft, 'reminders').any((r) => r['id'] == item['reminderId'])) {
+        setOutcome(draft, item['reminderId'] as String, item['date'] as String, {'done': true});
+      }
+      if (addExpense && price != null && price > 0 && item['expenseId'] == null) {
+        final expenseId = newId();
+        final category = switch (provider?['kind']) { 'vet' => 'vet', 'grooming' => 'grooming', _ => 'other' };
+        (draft['expenses'] as List).add({
+          'id': expenseId, 'petId': item['petId'], 'date': item['date'], 'category': category, 'amount': price,
+          'notes': '${item['service']}${provider != null ? ', ${provider['name']}' : ''}',
+        });
+        item['expenseId'] = expenseId;
+      }
+    }, message: addExpense && price != null && price > 0 ? 'Marked done and added to expenses' : 'Marked done', undo: true);
+  }
+
+  bool deleteBooking(String id) => commit((draft) {
+        final item = listOf(draft, 'bookings').where((b) => b['id'] == id).firstOrNull;
+        if (item != null && truthy(item['reminderId'])) removeReminder(draft, item['reminderId'] as String);
+        (draft['bookings'] as List).removeWhere((b) => (b as Map)['id'] == id);
+      }, message: 'Booking removed from history', undo: true);
+
   // ---------- onboarding ----------
 
   /// Saves the pet and routine from onboarding. Returns false when saving failed.
@@ -513,10 +716,13 @@ class AppState extends ChangeNotifier {
         'id': petId, 'name': draft['petName'], 'species': draft['species'],
         'breed': str(draft['breed']).isEmpty ? null : draft['breed'],
         'birthday': str(draft['birthday']).isEmpty ? null : draft['birthday'],
+        'traits': str(draft['notes']).isEmpty ? null : draft['notes'],
         'photoId': photoId,
       }));
       next['activePetId'] = petId;
       (next['reminders'] as List).addAll(reminders.map((item) => {...item, 'petId': petId}));
+      final kg = draft['weight'];
+      if (kg is num) (next['entries'] as List).add({'id': newId(), 'petId': petId, 'kind': 'weight', 'date': today, 'time': clockTime(now), 'weight': kg, 'notes': 'First weight, from setup'});
     });
     if (!saved) onboardingReady = false;
     return saved;

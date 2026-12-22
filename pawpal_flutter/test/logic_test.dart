@@ -6,6 +6,7 @@ import 'package:pawpal/logic/backup.dart';
 import 'package:pawpal/logic/care.dart';
 import 'package:pawpal/logic/format.dart';
 import 'package:pawpal/logic/insights.dart';
+import 'package:pawpal/logic/local.dart';
 import 'package:pawpal/logic/storage.dart';
 
 const day = '2026-12-22'; // a Tuesday
@@ -348,16 +349,109 @@ void main() {
       expect(expenseSummary(data, 'milo', '2025-01-01').total, 0);
     });
 
-    test('search finds pets, reminders, journal entries, memories and expenses', () {
+    test('search finds pets, reminders, journal entries, moments, providers and expenses', () {
       final data = demoData(day);
       bool finds(String q, String group) => search(data, q).any((item) => item.group == group);
       expect(finds('milo', 'Pets'), true);
       expect(finds('walk', 'Reminders'), true);
       expect(finds('ear', 'Vet visits'), true);
       expect(finds('rabies', 'Vaccinations'), true);
-      expect(finds('lake', 'Memories'), true);
+      expect(finds('lake', 'Moments'), true);
+      expect(finds('bath', 'Services'), true);
       expect(finds('kibble', 'Expenses'), true);
       expect(search(data, '   '), isEmpty);
+    });
+  });
+
+  group('local services, moments, summaries and alerts', () {
+    test('tags are lowercase, without #, unique and at most 8', () {
+      expect(parseTags('Walks, #lake  park #LAKE'), ['walks', 'lake', 'park']);
+      expect(parseTags(''), isEmpty);
+      expect(parseTags(List.generate(12, (i) => 't$i').join(' ')).length, 8);
+      expect(parseTags('a' * 25), isEmpty);
+    });
+
+    test('a booking exports as a calendar event with escaped text and its length', () {
+      final ics = bookingIcs(
+        {'id': 'b', 'date': '2026-12-24', 'time': '10:30', 'minutes': 45, 'service': 'Bath, brush; nails', 'notes': ''},
+        {'name': 'Studio', 'address': '1 Main St'},
+        {'name': 'Pip'},
+        DateTime.utc(2026, 12, 22, 9),
+      );
+      expect(ics, contains('BEGIN:VEVENT'));
+      expect(ics, contains('DTSTART:20261224T103000'));
+      expect(ics, contains('DURATION:PT45M'));
+      expect(ics, contains(r'Bath\, brush\; nails'));
+      expect(ics, contains('\r\n'));
+    });
+
+    test('a booking that overlaps another task for the same pet is reported', () {
+      final data = withPet();
+      rem(data).add(reminder());
+      expect(bookingConflict(data, 'p', day, '08:00', 45)?.id, 'r');
+      expect(bookingConflict(data, 'p', day, '09:00', 30), isNull);
+      expect(bookingConflict(data, 'p', day, '08:00', 45, ignoreReminderId: 'r'), isNull);
+    });
+
+    test('booking status follows the date unless canceled or completed', () {
+      final now = DateTime(2026, 12, 22, 9);
+      expect(bookingStatus({'date': '2026-12-23', 'time': '10:00', 'status': 'booked'}, day, now), 'upcoming');
+      expect(bookingStatus({'date': day, 'time': '10:00', 'status': 'booked'}, day, now), 'today');
+      expect(bookingStatus({'date': '2026-12-20', 'time': '10:00', 'status': 'booked'}, day, now), 'past');
+      expect(bookingStatus({'date': '2026-12-20', 'time': '10:00', 'status': 'completed'}, day, now), 'completed');
+    });
+
+    test('the weekly summary counts done walks and unlinked exercise once each', () {
+      final data = withPet();
+      rem(data).add(reminder({'date': addDays(day, -5)}));
+      setOutcome(data, 'r', day, {'done': true});
+      setOutcome(data, 'r', addDays(day, -1), {'done': true});
+      (data['entries'] as List)
+        ..add(<String, dynamic>{'id': 'e1', 'petId': 'p', 'kind': 'exercise', 'date': day, 'minutes': 30, 'taskKey': 'r|$day', 'notes': ''})
+        ..add(<String, dynamic>{'id': 'e2', 'petId': 'p', 'kind': 'exercise', 'date': addDays(day, -2), 'minutes': 20, 'notes': 'Fetch'})
+        ..add(<String, dynamic>{'id': 'e3', 'petId': 'p', 'kind': 'exercise', 'date': addDays(day, -9), 'minutes': 50, 'notes': 'Old'});
+      final summary = weeklySummary(data, 'p', day);
+      expect(summary.walks, 3);
+      expect(summary.minutes, 50);
+      expect(summary.enough, true);
+      expect(weeklySummary(withPet(), 'p', day).enough, false);
+    });
+
+    test('alerts fire once in their window and stay quiet in quiet hours', () {
+      final data = withPet();
+      rem(data).add(reminder({'alert': 10}));
+      final due = dueAlerts(data, DateTime(2026, 12, 22, 8, 15), DateTime(2026, 12, 22, 8, 21));
+      expect(due.single.key, 'r|$day');
+      expect(due.single.body, contains('In 10 minutes'));
+      expect(dueAlerts(data, DateTime(2026, 12, 22, 8, 21), DateTime(2026, 12, 22, 8, 25)), isEmpty);
+      setOutcome(data, 'r', day, {'done': true});
+      expect(dueAlerts(data, DateTime(2026, 12, 22, 8, 15), DateTime(2026, 12, 22, 8, 21)), isEmpty);
+
+      final quiet = {'quietHours': {'on': true, 'from': '22:00', 'to': '07:00'}};
+      expect(inQuietHours(quiet, DateTime(2026, 12, 22, 23)), true);
+      expect(inQuietHours(quiet, DateTime(2026, 12, 22, 6, 59)), true);
+      expect(inQuietHours(quiet, DateTime(2026, 12, 22, 7)), false);
+      expect(inQuietHours({'quietHours': {'on': false, 'from': '22:00', 'to': '07:00'}}, DateTime(2026, 12, 22, 23)), false);
+    });
+
+    test('providers and bookings are validated and kept through a backup with documents', () {
+      final data = demoData(day);
+      expect(validateData(data), isNull);
+      final broken = clone(data);
+      (broken['bookings'] as List).add(clone((broken['bookings'] as List).first as Json));
+      expect(validateData(broken), isNotNull);
+
+      final withFile = clone(data);
+      (withFile['entries'] as List).add(<String, dynamic>{
+        'id': 'v9', 'petId': 'milo', 'kind': 'vet', 'date': day, 'reason': 'Check', 'notes': '',
+        'attachments': [{'id': 'f1', 'name': 'lab.pdf', 'type': 'application/pdf', 'size': 3}],
+      });
+      final text = jsonEncode(buildBackup(withFile, {}, DateTime(2026, 12, 22), {'f1': 'data:application/pdf;base64,JVBE'}));
+      final restored = readBackup(text);
+      expect(restored.files['f1'], startsWith('data:application/pdf'));
+      expect(listOf(restored.data, 'providers'), isNotEmpty);
+      expect(listOf(restored.data, 'bookings').length, listOf(data, 'bookings').length);
+      expect(fileIds(restored.data), contains('f1'));
     });
   });
 }

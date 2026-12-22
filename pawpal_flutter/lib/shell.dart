@@ -6,9 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import 'art.dart';
 import 'editors.dart';
 import 'logic/care.dart';
+import 'motion.dart';
 import 'screens/calendar.dart';
+import 'screens/health.dart';
+import 'screens/moments.dart';
 import 'screens/pets.dart';
+import 'screens/profile.dart';
 import 'screens/records.dart';
+import 'screens/services.dart';
 import 'screens/settings.dart';
 import 'screens/today.dart';
 import 'screens/welcome.dart';
@@ -56,6 +61,7 @@ GoRouter buildRouter(AppState state) {
     },
     routes: [
       GoRoute(path: '/', redirect: (_, _) => '/today'),
+      GoRoute(path: '/memories', redirect: (_, _) => '/moments'),
       GoRoute(
         path: '/welcome',
         pageBuilder: (_, route) => page(route, const _Bare(child: OnboardingScreen())),
@@ -72,12 +78,22 @@ GoRouter buildRouter(AppState state) {
         builder: (_, route, child) => Shell(location: route.matchedLocation, child: child),
         routes: [
           screen('/today', (_) => const TodayScreen()),
+          screen('/today/manage', (_) => const ManageTodayScreen()),
           screen('/calendar', (_) => const CalendarScreen()),
           screen('/wellness', (_) => const WellnessScreen()),
+          screen('/weight', (_) => const WeightHistoryScreen()),
+          screen('/records', (_) => const RecordsScreen()),
           screen('/summary', (_) => const SummaryScreen()),
           screen('/pets', (_) => const PetsScreen(), needsPet: false),
           screen('/pet/:id', (route) => PetProfileScreen(id: route.pathParameters['id']!), needsPet: false),
-          screen('/memories', (_) => const MemoriesScreen()),
+          screen('/moments', (_) => const MomentsScreen()),
+          screen('/moments/discover', (_) => const DiscoverScreen()),
+          screen('/moments/tag/:tag', (route) => MomentsScreen(key: ValueKey(route.pathParameters['tag']), tag: route.pathParameters['tag'])),
+          screen('/moment/:id', (route) => MomentScreen(id: route.pathParameters['id']!)),
+          screen('/services', (_) => const ServicesScreen(), needsPet: false),
+          screen('/provider/:id', (route) => ProviderScreen(id: route.pathParameters['id']!), needsPet: false),
+          screen('/bookings', (_) => const BookingsScreen(), needsPet: false),
+          screen('/profile', (_) => const ProfileScreen(), needsPet: false),
           screen('/insights', (_) => const InsightsScreen()),
           screen('/expenses', (_) => const ExpensesScreen()),
           screen('/inbox', (_) => const InboxScreen(), needsPet: false),
@@ -125,11 +141,32 @@ class _Bare extends StatelessWidget {
 }
 
 const _nav = [
-  ('Care', [('today', 'Today', 'today'), ('calendar', 'Calendar', 'calendar'), ('wellness', 'Wellness', 'wellness')]),
-  ('Your pets', [('pets', 'Pets', 'paw'), ('memories', 'Memories', 'memories')]),
-  ('Records', [('insights', 'Insights', 'insights'), ('expenses', 'Expenses', 'expenses')]),
+  ('Care', [('today', 'Today', 'today'), ('calendar', 'Calendar', 'calendar'), ('wellness', 'Wellness', 'wellness'), ('records', 'Records', 'records')]),
+  ('Your pets', [('pets', 'Pets', 'paw'), ('moments', 'Moments', 'memories')]),
+  ('Services', [('services', 'Services', 'services'), ('bookings', 'Bookings', 'calendar')]),
+  ('Looking back', [('insights', 'Insights', 'insights'), ('expenses', 'Expenses', 'expenses')]),
+  ('You', [('profile', 'Profile', 'user')]),
 ];
-const _primary = {'today', 'calendar', 'wellness', 'pets'};
+const _tabs = [('today', 'Today', 'today'), ('wellness', 'Wellness', 'wellness'), ('moments', 'Moments', 'memories'), ('services', 'Services', 'services'), ('profile', 'Profile', 'user')];
+
+/// The sidebar item a page belongs to.
+String _sideOf(String page) => switch (page) {
+      'pet' => 'pets',
+      'summary' || 'weight' => 'wellness',
+      'moment' => 'moments',
+      'provider' => 'services',
+      _ => page,
+    };
+
+/// The bottom tab a page belongs to on narrow screens.
+String _tabOf(String page) => switch (page) {
+      'today' || 'calendar' => 'today',
+      'wellness' || 'summary' || 'weight' || 'records' => 'wellness',
+      'moments' || 'moment' => 'moments',
+      'services' || 'provider' || 'bookings' => 'services',
+      'inbox' => '',
+      _ => 'profile',
+    };
 
 class Shell extends StatefulWidget {
   const Shell({super.key, required this.location, required this.child});
@@ -174,7 +211,7 @@ class _ShellState extends State<Shell> {
     if (state.data == null) return Material(color: context.pal.ground, child: const RecoveryScreen());
     final p = context.pal;
     final page = pageOf(widget.location);
-    final current = page == 'pet' ? 'pets' : page == 'summary' ? 'wellness' : page;
+    final current = _sideOf(page);
     final narrow = screenWidth(context) <= 899;
     final side = narrow ? 16.0 : (screenWidth(context) * .034).clamp(20, 52).toDouble();
     final workspace = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -190,6 +227,7 @@ class _ShellState extends State<Shell> {
               }),
               SizedBox(height: narrow ? 14 : 18),
               if (state.mode == 'demo') ...[_DemoBanner(), const Gap(18)],
+              const _OfflineBanner(),
               if (state.storageError != null) ...[
                 Semantics(
                   liveRegion: true,
@@ -216,7 +254,7 @@ class _ShellState extends State<Shell> {
       child: Material(
         color: p.ground,
         child: narrow
-            ? Column(children: [Expanded(child: workspace), _BottomNav(current: current)])
+            ? Column(children: [Expanded(child: workspace), _BottomNav(current: _tabOf(page))])
             : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_Sidebar(current: current), Expanded(child: workspace)]),
       ),
     );
@@ -338,47 +376,217 @@ class _BottomNav extends StatelessWidget {
   final String current;
   @override
   Widget build(BuildContext context) {
+    final state = AppScope.of(context);
     final p = context.pal;
     final (accent, accentInk) = Accent.of(context);
-    final items = [for (final (_, group) in _nav) ...group].where((item) => _primary.contains(item.$1));
+    final index = _tabs.indexWhere((tab) => tab.$1 == current);
     return Container(
-      padding: EdgeInsets.fromLTRB(8, 6, 8, 6 + MediaQuery.paddingOf(context).bottom),
-      decoration: BoxDecoration(color: p.ground.withValues(alpha: .94), border: Border(top: BorderSide(color: p.line))),
+      padding: EdgeInsets.fromLTRB(6, 6, 6, 6 + MediaQuery.paddingOf(context).bottom),
+      decoration: BoxDecoration(color: p.ground.withValues(alpha: .96), border: Border(top: BorderSide(color: p.line))),
       child: Semantics(
         container: true,
         label: 'Main',
-        child: Row(children: [
-          for (final (id, label, icon) in items)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: _NavLink(
-                  selected: current == id,
-                  label: label,
-                  onTap: () => context.go('/$id'),
-                  builder: (_) => ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 56),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      AnimatedContainer(
-                        duration: Motion.content,
-                        width: 44,
-                        height: 28,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: current == id ? accent : Colors.transparent, borderRadius: BorderRadius.circular(99)),
-                        child: PawIcon(icon, color: current == id ? accentInk : p.ink2, stroke: current == id ? 2.1 : 1.75),
-                      ),
-                      const Gap(2),
-                      Text(label, style: sansStyle(11.8, weight: FontWeight.w600, color: current == id ? p.ink : p.ink2)),
-                    ]),
-                  ),
+        child: LayoutBuilder(builder: (context, box) {
+          final width = box.maxWidth / _tabs.length;
+          return SizedBox(
+            height: 56,
+            child: Stack(children: [
+              // One pill slides between tabs, so the eye follows the move.
+              if (index >= 0)
+                AnimatedPositioned(
+                  duration: state.reducedMotion ? Duration.zero : Motion.sheet,
+                  curve: Motion.easeOut,
+                  left: width * index + (width - 52) / 2,
+                  top: 4,
+                  width: 52,
+                  height: 30,
+                  child: DecoratedBox(decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(99))),
                 ),
-              ),
-            ),
-        ]),
+              Row(children: [
+                for (final (id, label, icon) in _tabs)
+                  Expanded(
+                    child: _NavLink(
+                      selected: current == id,
+                      label: label,
+                      onTap: () => context.go('/$id'),
+                      builder: (_) => Column(mainAxisAlignment: MainAxisAlignment.start, children: [
+                        SizedBox(
+                          height: 38,
+                          child: Center(
+                            child: AnimatedScale(
+                              scale: current == id ? 1.08 : 1,
+                              duration: state.reducedMotion ? Duration.zero : Motion.content,
+                              child: PawIcon(icon, color: current == id ? accentInk : p.ink2, stroke: current == id ? 2.1 : 1.75),
+                            ),
+                          ),
+                        ),
+                        Text(label, maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: sansStyle(11.8, weight: FontWeight.w600, color: current == id ? p.ink : p.ink2)),
+                      ]),
+                    ),
+                  ),
+              ]),
+            ]),
+          );
+        }),
       ),
     );
   }
 }
+
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner();
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final p = context.pal;
+    return Grow(
+      alignment: Alignment.topCenter,
+      child: state.online
+          ? const SizedBox(width: double.infinity)
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: Semantics(
+                liveRegion: true,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(color: p.sand, border: Border.all(color: p.line), borderRadius: BorderRadius.circular(16)),
+                  child: Row(children: [
+                    PawIcon('offline', color: p.ink),
+                    const Gap(10),
+                    Expanded(child: Text('You’re offline. PawPal keeps working and saves on this device.', style: sansStyle(14.7, color: p.ink))),
+                  ]),
+                ),
+              ),
+            ),
+    );
+  }
+}
+
+/// The active pet, as a button that opens the pet switcher.
+class _PetButton extends StatelessWidget {
+  const _PetButton({required this.pet, required this.narrow});
+  final Json pet;
+  final bool narrow;
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    return Semantics(
+      button: true,
+      label: 'Active pet: ${pet['name']}. Switch pet',
+      excludeSemantics: true,
+      onTap: () => openPetSwitcher(context),
+      child: PressScale(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: () => openPetSwitcher(context),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
+            decoration: BoxDecoration(color: p.paper, border: Border.all(color: p.line), borderRadius: BorderRadius.circular(999)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Avatar(pet, size: 34),
+              const Gap(8),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: narrow ? 96 : 170),
+                child: Text(str(pet['name']), overflow: TextOverflow.ellipsis, style: sansStyle(16, weight: FontWeight.w700)),
+              ),
+              const Gap(4),
+              PawIcon('down', size: 18, color: p.ink2),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Switch pet (a5): each pet with today's progress, a check on the active one, and Add pet.
+Future<void> openPetSwitcher(BuildContext context) => openEditor(
+      context,
+      Builder(builder: (context) {
+        final state = AppScope.of(context);
+        final p = context.pal;
+        final active = state.activePet?['id'];
+        return Editor(
+          title: 'Switch pet',
+          submitLabel: null,
+          extras: [
+            Btn('Add pet', icon: 'plus', onPressed: () {
+              Navigator.of(context).pop();
+              editPet(context);
+            }),
+            Btn('All pets', onPressed: () {
+              Navigator.of(context).pop();
+              context.go('/pets');
+            }),
+          ],
+          body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final pet in state.visiblePets)
+              () {
+                final rows = careForDay(state.data!, pet['id'] as String, state.today);
+                final done = rows.where((row) => row.done).length;
+                final on = pet['id'] == active;
+                final detail = [
+                  if (str(pet['breed']).isNotEmpty) str(pet['breed']),
+                  rows.isEmpty ? 'No reminders today' : '$done of ${rows.length} done',
+                ].join(', ');
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Semantics(
+                    button: true,
+                    selected: on,
+                    label: '${pet['name']}, $detail${on ? ', active' : ''}',
+                    excludeSemantics: true,
+                    onTap: () {
+                      if (!on) state.activatePet(pet['id'] as String);
+                      Navigator.of(context).pop();
+                    },
+                    child: Material(
+                      color: on ? p.mint : p.paper,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: on ? p.mintInk.withValues(alpha: .3) : p.line)),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () {
+                          if (!on) state.activatePet(pet['id'] as String);
+                          Navigator.of(context).pop();
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Row(children: [
+                            Avatar(pet, size: 48),
+                            const Gap(12),
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(pet['name'] as String, style: sansStyle(17, weight: FontWeight.w700, color: on ? p.mintInk : p.ink)),
+                                Text(detail, style: sansStyle(14.4, color: on ? p.mintInk : p.ink2)),
+                                if (rows.isNotEmpty) ...[
+                                  const Gap(6),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(99),
+                                    child: TweenAnimationBuilder<double>(
+                                      tween: Tween(begin: 0, end: done / rows.length),
+                                      duration: state.reducedMotion ? Duration.zero : Motion.progress,
+                                      curve: Motion.easeOut,
+                                      builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 5, backgroundColor: p.line, color: p.forest),
+                                    ),
+                                  ),
+                                ],
+                              ]),
+                            ),
+                            const Gap(10),
+                            on ? PawIcon('check', color: p.mintInk) : PawIcon('right', color: p.ink2),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }(),
+            const Gap(4),
+            const Muted('Each pet keeps its own progress while you switch.', size: 13.6),
+          ]),
+        );
+      }),
+    );
 
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.current, required this.narrow, required this.onSearch});
@@ -389,56 +597,15 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final p = context.pal;
     final pet = state.activePet;
-    final pets = state.visiblePets;
     final tools = Row(mainAxisSize: MainAxisSize.min, children: [
-      if (pet != null) ...[
-        Flexible(
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(4, 4, 6, 4),
-            decoration: BoxDecoration(color: p.paper, border: Border.all(color: p.line), borderRadius: BorderRadius.circular(999)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Avatar(pet, size: 34),
-              const Gap(8),
-              Flexible(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: narrow ? 120 : 190),
-                  child: Semantics(
-                    label: 'Active pet',
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: pet['id'] as String,
-                        isExpanded: true,
-                        isDense: true,
-                        borderRadius: BorderRadius.circular(14),
-                        dropdownColor: p.paper,
-                        icon: PawIcon('down', size: 18, color: p.ink2),
-                        style: sansStyle(16, weight: FontWeight.w700, color: p.ink),
-                        items: [
-                          for (final item in pets)
-                            DropdownMenuItem(value: item['id'] as String, child: Text(str(item['name']), overflow: TextOverflow.ellipsis)),
-                        ],
-                        onChanged: (id) {
-                          if (id != null && id != pet['id']) state.activatePet(id);
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ]),
-          ),
-        ),
-        const Gap(8),
-      ],
+      if (pet != null) ...[Flexible(child: _PetButton(pet: pet, narrow: narrow)), const Gap(8)],
       narrow
           ? IconBtn('search', label: 'Search', onPressed: onSearch)
           : _SearchButton(onPressed: onSearch, shortcut: state.browser.isMac ? 'Cmd K' : 'Ctrl K'),
       const Gap(8),
       IconBtn('bell', label: 'Inbox', badge: state.unread, current: current == 'inbox', onPressed: () => context.go('/inbox')),
       if (!narrow) ...[const Gap(8), IconBtn('settings', label: 'Settings', current: current == 'settings', onPressed: () => context.go('/settings'))],
-      if (narrow) ...[const Gap(8), IconBtn('more', label: 'More pages', onPressed: () => openMore(context))],
     ]);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 52),

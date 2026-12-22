@@ -42,7 +42,14 @@ class _PawPalAppState extends State<PawPalApp> {
               themeMode: dark ? ThemeMode.dark : ThemeMode.light,
               themeAnimationDuration: widget.state.reducedMotion ? Duration.zero : const Duration(milliseconds: 200),
               routerConfig: router,
-              builder: (context, child) => ToastLayer(child: child ?? const SizedBox.shrink()),
+              // The text size setting multiplies the system's own text size.
+              builder: (context, child) {
+                final media = MediaQuery.of(context);
+                return MediaQuery(
+                  data: media.copyWith(textScaler: TextScaler.linear(media.textScaler.scale(1) * widget.state.textScale)),
+                  child: ToastLayer(child: child ?? const SizedBox.shrink()),
+                );
+              },
             );
           },
         ),

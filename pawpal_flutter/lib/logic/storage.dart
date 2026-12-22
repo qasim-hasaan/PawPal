@@ -86,6 +86,19 @@ String? validateData(Object? value) {
       return 'An expense has an invalid amount or category.';
     }
   }
+  // Providers and bookings are Flutter-only lists, so the web app may leave a booking whose pet it deleted. That is not damage.
+  for (final list in ['providers', 'bookings']) {
+    final items = data[list];
+    if (items == null) continue;
+    if (items is! List || items.any((item) => item is! Map || item['id'] is! String || (item['id'] as String).isEmpty)) return 'An item in $list has no id.';
+    if (items.map((item) => (item as Map)['id']).toSet().length != items.length) return 'Two items in $list share an id.';
+  }
+  for (final booking in ((data['bookings'] as List?) ?? const []).cast<Map>()) {
+    if (!isDateKey(booking['date']) || !isTime(booking['time'])) return 'A booking has an invalid date or time.';
+  }
+  for (final provider in ((data['providers'] as List?) ?? const []).cast<Map>()) {
+    if (provider['name'] is! String || (provider['name'] as String).trim().isEmpty) return 'A provider has no name.';
+  }
   final active = data['activePetId'];
   if (active != null && !petIds.contains(active)) return 'The active pet does not exist.';
   return null;
@@ -126,6 +139,8 @@ Json normalize(Object? value) {
     'notify': {...defaultSettings()['notify'] as Map, ...?(settings['notify'] as Map?)},
   };
   data['inbox'] ??= {'read': <String, dynamic>{}};
+  data['providers'] ??= <Json>[];
+  data['bookings'] ??= <Json>[];
   final problem = validateData(data);
   if (problem != null) throw FormatException(problem);
   return data;

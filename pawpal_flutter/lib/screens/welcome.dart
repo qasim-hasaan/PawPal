@@ -5,13 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import '../art.dart';
 import '../copy.dart';
 import '../editors.dart';
+import '../kit.dart';
 import '../logic/care.dart';
+import '../logic/format.dart';
+import '../motion.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'pets.dart' show WelcomeArch;
 
-const _steps = ['Welcome', 'You', 'Your pet', 'Routine', 'Ready'];
+const _steps = ['Welcome', 'You', 'Your pet', 'Details', 'Routine', 'Ready'];
+const _last = 5;
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -34,16 +38,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ? (draft['routine'] as Map)[choice.key] as (bool, String)
           : (choice.forSpecies.split(' ').contains(_species), choice.time),
   };
+  late final _weight = TextEditingController(text: draft['weightText'] as String? ?? '');
+  late final _notes = TextEditingController(text: str(draft['notes']));
+  late final _years = TextEditingController(text: str(draft['years']));
+  late bool _breedUnsure = draft['breedUnsure'] == true;
+  late bool _ageUnsure = draft['ageUnsure'] == true;
+  late final Set<String> _priorities = {...?(draft['priorities'] as Set<String>?)};
+  late String _alerts = str(draft['alerts']); // '', 'granted', 'denied', 'unsupported', 'later'
   String? _error;
   bool _busy = false;
 
   @override
   void dispose() {
-    _name.dispose();
-    _petName.dispose();
-    _breed.dispose();
+    for (final c in [_name, _petName, _breed, _weight, _notes, _years]) {
+      c.dispose();
+    }
     super.dispose();
   }
+
+  /// Care priorities turn their routine items on or off for this species.
+  void _togglePriority(String key, bool on) => setState(() {
+        on ? _priorities.add(key) : _priorities.remove(key);
+        for (final item in carePriorities[key]!.$2) {
+          final choice = routineChoices.firstWhere((c) => c.key == item);
+          final fits = choice.forSpecies.isEmpty || choice.forSpecies.split(' ').contains(_species);
+          _routine[item] = (on && fits, _routine[item]!.$2);
+        }
+      });
 
   void _go(int step) {
     setState(() => _error = null);
@@ -60,12 +81,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (step == 2) {
       final name = _petName.text.trim();
       if (name.isEmpty) return setState(() => _error = 'Enter your pet’s name.');
-      if (_birthday.isNotEmpty && after(_birthday, state.today)) return setState(() => _error = 'The birthday cannot be in the future.');
+      final speciesChanged = draft['species'] != null && draft['species'] != _species;
       draft
         ..['petName'] = name
-        ..['species'] = _species
-        ..['breed'] = _breed.text.trim()
-        ..['birthday'] = _birthday;
+        ..['species'] = _species;
+      if (speciesChanged || draft['priorities'] == null) {
+        // Start with the priorities this species usually needs; the person can change them on the next step.
+        _priorities
+          ..clear()
+          ..addAll([
+            for (final e in carePriorities.entries)
+              if (e.value.$2.any((item) => routineChoices.firstWhere((c) => c.key == item).forSpecies.split(' ').contains(_species))) e.key,
+          ]);
+        draft['priorities'] = Set.of(_priorities);
+      }
       if (_photo.file != null) {
         setState(() => _busy = true);
         try {
@@ -76,20 +105,55 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           if (mounted) setState(() => _busy = false);
         }
       }
-      for (final choice in routineChoices) {
-        if (draft['routine'] == null) _routine[choice.key] = (choice.forSpecies.split(' ').contains(_species), _routine[choice.key]!.$2);
-      }
       return _go(3);
     }
     if (step == 3) {
+      final unit = prefs.unit;
+      if (!_ageUnsure && _birthday.isNotEmpty && after(_birthday, state.today)) return setState(() => _error = 'The birthday cannot be in the future.');
+      String birthday = _ageUnsure ? '' : _birthday;
+      if (_ageUnsure && _years.text.trim().isNotEmpty) {
+        final years = num.tryParse(_years.text.trim().replaceAll(',', '.'));
+        if (years == null || years < 0 || years > 40) return setState(() => _error = 'Enter an estimated age from 0 to 40 years, or leave it blank.');
+        // An estimate becomes a birthday that many years (and months) ago; it can be corrected on the profile.
+        birthday = dateKey(localDate(state.today).subtract(Duration(days: (years * 365.25).round())));
+      }
+      final weightText = _weight.text.trim().replaceAll(',', '.');
+      num? kg;
+      if (weightText.isNotEmpty) {
+        final value = num.tryParse(weightText);
+        kg = value == null ? null : fromUnit(value, unit);
+        if (kg == null || kg < .2 || kg > 120) return setState(() => _error = 'Enter a weight greater than 0, up to ${trimNumber(toUnit(120, unit), 0)} $unit, or leave it blank.');
+      }
+      draft
+        ..['breed'] = _breedUnsure ? '' : _breed.text.trim()
+        ..['breedUnsure'] = _breedUnsure
+        ..['ageUnsure'] = _ageUnsure
+        ..['years'] = _years.text.trim()
+        ..['birthday'] = birthday
+        ..['weight'] = kg == null ? null : num.parse(kg.toStringAsFixed(3))
+        ..['weightText'] = _weight.text.trim()
+        ..['notes'] = _notes.text.trim()
+        ..['priorities'] = Set.of(_priorities);
+      if (draft['routine'] == null) {
+        for (final choice in routineChoices) {
+          final group = carePriorities.entries.where((e) => e.value.$2.contains(choice.key)).firstOrNull?.key;
+          final fits = choice.forSpecies.isEmpty || choice.forSpecies.split(' ').contains(_species);
+          _routine[choice.key] = (group != null && _priorities.contains(group) && fits, _routine[choice.key]!.$2);
+        }
+      }
+      return _go(4);
+    }
+    if (step == 4) {
       draft['routine'] = Map.of(_routine);
       final weekdayToday = state.now.weekday % 7;
+      final alert = _alerts == 'granted' ? 0 : null;
       final reminders = [
         for (final choice in routineChoices)
           if (_routine[choice.key]!.$1)
             {
               'id': newId(), 'title': choice.title, 'date': state.today, 'time': _routine[choice.key]!.$2, 'repeat': choice.repeat,
               'days': choice.repeat == 'weekly' ? [weekdayToday] : <int>[], 'every': 1, 'until': '', 'category': choice.category, 'notes': '',
+              'alert': ?alert,
             },
       ];
       setState(() => _busy = true);
@@ -102,7 +166,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final step = state.onboardingReady ? 4 : state.onboardingStep;
+    final step = state.onboardingReady ? _last : state.onboardingStep;
     final width = screenWidth(context);
     final petName = str(draft['petName']).isEmpty ? 'your pet' : draft['petName'] as String;
     final pet = {'name': petName, 'species': str(draft['species']).isEmpty ? 'Dog' : draft['species']};
@@ -116,20 +180,48 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ]),
       2 => _form([
           const H1('Meet your pet'),
-          const Lede('Just the essentials. You can add more later.'),
+          const Lede('A name, the kind of animal and a photo if you like.'),
           Field(label: 'Pet’s name', child: Input(controller: _petName, label: 'Pet’s name', maxLength: 36, autofocus: true)),
           _speciesPick(context, width),
-          width <= 640
-              ? Column(children: [_breedField(), const Gap(12), _birthdayField(state)])
-              : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: _breedField()), const Gap(12), Expanded(child: _birthdayField(state))]),
           PhotoField(choice: _photo, hasPhoto: false, label: 'Add a photo'),
           _actions(2),
         ]),
       3 => _form([
-          H1('Build $petName’s routine'),
-          const Lede('Pick what you do every day and set the times. Everything can change later.'),
-          _routinePicks(context),
+          H1('A few details about $petName'),
+          const Lede('All optional. They help PawPal suggest a routine and show age and weight on the profile.'),
+          _breedField(),
+          CheckRow(value: _breedUnsure, label: 'I’m not sure of the breed', onChanged: (v) => setState(() => _breedUnsure = v)),
+          _ageUnsure
+              ? Field(label: 'Estimated age in years', optional: true, child: Input(controller: _years, label: 'Estimated age in years', number: true, maxLength: 4, hint: '3'))
+              : _birthdayField(state),
+          CheckRow(value: _ageUnsure, label: 'I don’t know the birthday', onChanged: (v) => setState(() => _ageUnsure = v)),
+          Field(
+            label: 'Weight',
+            optional: true,
+            child: Row(children: [
+              Expanded(child: Input(controller: _weight, label: 'Weight in ${prefs.unit}', number: true, maxLength: 8)),
+              const Gap(10),
+              Segmented<String>(label: 'Weight unit', options: const {'kg': 'kg', 'lb': 'lb'}, value: prefs.unit, onChanged: state.setUnit),
+            ]),
+          ),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Semantics(header: true, child: Text('Care priorities', style: sansStyle(14.4, weight: FontWeight.w600))),
+            const Gap(4),
+            const Muted('These choose which reminders are suggested next.', size: 13.6),
+            const Gap(8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final e in carePriorities.entries) FilterPill(e.value.$1, selected: _priorities.contains(e.key), icon: _priorities.contains(e.key) ? 'check' : null, onTap: () => _togglePriority(e.key, !_priorities.contains(e.key))),
+            ]),
+          ]),
+          Field(label: 'Short note', optional: true, child: Input(controller: _notes, label: 'Short note', maxLength: 200, lines: 2, hint: 'Loves the park loop; sensitive to chicken treats.')),
           _actions(3),
+        ]),
+      4 => _form([
+          H1('$petName’s starter routine'),
+          const Lede('Pick what you do and set the times. Everything can change later.'),
+          _routinePicks(context),
+          _alertsPrompt(context, petName),
+          _actions(4),
         ]),
       _ => _ready(context, pet),
     };
@@ -142,13 +234,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Center(
               child: SizedBox(
                 width: (width * .7).clamp(0, 260).toDouble(),
-                child: PawPathLine(count: 5, reached: step + 1, height: 26, nodeRadius: 6, label: 'Step ${step + 1} of 5: ${_steps[step]}'),
+                child: PawPathLine(count: _steps.length, reached: step + 1, height: 26, nodeRadius: 6, label: 'Step ${step + 1} of ${_steps.length}: ${_steps[step]}'),
               ),
             ),
             const Gap(22),
           ],
           body,
-          if (step > 0 && step < 4) ...[
+          if (step > 0 && step < _last) ...[
             const Gap(22),
             Center(
               child: LinkBtn('Skip setup', onPressed: () {
@@ -187,6 +279,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ]),
       const Gap(18),
       const Muted('Milo is a sample dog. Exploring him never mixes with your own pets.', size: 13.8),
+      const Gap(10),
+      LinkBtn('I already have a backup', icon: 'upload', onPressed: () => restoreFromFile(context)),
     ]);
     final height = MediaQuery.sizeOf(context).height;
     if (width <= 640) {
@@ -282,7 +376,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onChanged: (v) => setState(() => _routine[choice.key] = (v, _routine[choice.key]!.$2)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(choice.title, style: sansStyle(16, weight: FontWeight.w600)),
-                  Muted(choice.repeat == 'weekly' ? 'Once a week' : 'Every day', size: 14),
+                  Muted(switch (choice.repeat) { 'weekly' => 'Once a week', 'monthly' => 'Once a month', _ => 'Every day' }, size: 14),
                 ]),
               ),
             ),
@@ -300,6 +394,49 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ]);
   }
 
+
+  /// b5: offer alerts once, with what happens for each browser answer.
+  Widget _alertsPrompt(BuildContext context, String petName) {
+    final p = context.pal;
+    final (title, body) = switch (_alerts) {
+      'granted' => ('Alerts are on', 'Each reminder alerts you at its time while PawPal is open. Change this per reminder or in Settings.'),
+      'denied' => ('Alerts are blocked', 'This browser blocked notifications. Today and the Inbox still show everything; you can allow alerts later in Settings.'),
+      'unsupported' => ('Alerts are not available here', 'This browser cannot show alerts. Today and the Inbox still show everything.'),
+      'later' => ('No alerts for now', 'You can turn alerts on any time in Settings.'),
+      _ => ('Gentle nudges, right on time', 'PawPal can alert you for $petName’s scheduled care while it is open in a tab. Nothing else, ever.'),
+    };
+    return Grow(
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: p.butter, borderRadius: BorderRadius.circular(20)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          PawIcon(_alerts == 'granted' ? 'bell' : _alerts.isEmpty ? 'bell' : 'bell-off', color: p.butterInk),
+          const Gap(12),
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: sansStyle(16.5, weight: FontWeight.w700, color: p.butterInk)),
+                const Gap(2),
+                Text(body, style: sansStyle(15, color: p.butterInk)),
+                if (_alerts.isEmpty) ...[
+                  const Gap(10),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    Btn('Enable alerts', icon: 'bell', small: true, onPressed: () async {
+                      final answer = await state.enableAlerts();
+                      if (!mounted) return;
+                      setState(() => _alerts = draft['alerts'] = answer == 'granted' ? 'granted' : answer == 'unsupported' ? 'unsupported' : 'denied');
+                    }),
+                    Btn('Not now', small: true, onPressed: () => setState(() => _alerts = draft['alerts'] = 'later')),
+                  ]),
+                ],
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
   Widget _ready(BuildContext context, Json pet) {
     final count = (draft['count'] as int?) ?? 0;
     final name = str(draft['name']);

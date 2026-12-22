@@ -7,6 +7,7 @@ import '../editors.dart';
 import '../logic/care.dart';
 import '../logic/format.dart';
 import '../logic/insights.dart';
+import '../motion.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -234,13 +235,18 @@ class _UpNext extends StatelessWidget {
       final first = careForDay(state.data!, pet['id'] as String, tomorrow).firstOrNull;
       final they = pet['sex'] == 'female' ? 'she' : pet['sex'] == 'male' ? 'he' : 'they';
       final text = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        H2('All done for today', color: p.butterInk),
+        Row(children: [
+          DrawnCheck(size: 40, color: p.butterInk, label: 'All done'),
+          const Gap(10),
+          Expanded(child: H2('All done for today', color: p.butterInk)),
+        ]),
+        if (careForDay(state.data!, pet['id'] as String, today).isNotEmpty) PawTrail(count: 7, height: 40, color: p.butterInk.withValues(alpha: .55)),
         const Gap(6),
         Text('${pet['name']} has everything $they needed today.${first != null ? ' Tomorrow starts with ${first.reminder['title']} at ${formatTime(first.time)}.' : ''}',
             style: sansStyle(16, color: p.butterInk)),
         const Gap(12),
         Wrap(spacing: 10, runSpacing: 10, children: [
-          Btn('Save a memory', icon: 'memories', onPressed: () => editMemory(context)),
+          Btn('Add a moment', icon: 'memories', onPressed: () => editMemory(context)),
           Btn('Plan tomorrow', icon: 'calendar', onPressed: () => context.go('/calendar/$tomorrow')),
         ]),
       ]);
@@ -344,7 +350,13 @@ class _TimelinePanel extends StatelessWidget {
     final done = rows.where((row) => row.done || row.skipped).length;
     final shown = collapse ? rows.where((row) => !row.done && !row.skipped).toList() : rows;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SectionHead('Care timeline', actions: [Btn('Add', icon: 'plus', semanticLabel: 'Add reminder', onPressed: () => editReminder(context))]),
+      SectionHead('Care timeline', actions: [
+        if (rows.isNotEmpty)
+          isNarrow(context)
+              ? IconBtn('list', label: 'Manage today', onPressed: () => context.go('/today/manage'))
+              : Btn('Manage', icon: 'list', semanticLabel: 'Manage today', onPressed: () => context.go('/today/manage')),
+        Btn('Add', icon: 'plus', semanticLabel: 'Add reminder', onPressed: () => editReminder(context)),
+      ]),
       if (rows.isEmpty)
         EmptyState(
           pet: pet,
@@ -471,7 +483,7 @@ class _Week extends StatelessWidget {
     return RuledPanel(
       top: 18,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [const Expanded(child: H2('This week')), LinkBtn('Calendar', underline: false, onPressed: () => context.go('/calendar'))]),
+        Row(children: [const Expanded(child: H2('This week')), LinkBtn('Calendar', icon: 'calendar', underline: false, onPressed: () => context.go('/calendar'))]),
         const Gap(4),
         Muted(due > 0 ? '$completed of $due task${due == 1 ? '' : 's'} done so far.' : 'No care planned so far this week.'),
         const Gap(12),

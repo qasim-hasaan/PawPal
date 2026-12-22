@@ -9,7 +9,7 @@ You need the Flutter SDK (3.50 or later; this project was built with 3.50.4 and 
 ```sh
 flutter pub get
 flutter run -d chrome                     # development
-flutter test                              # 34 tests: 26 logic, 8 widget
+flutter test                              # 44 tests: 33 logic, 11 widget
 flutter build web --no-web-resources-cdn  # release build in build/web
 ```
 
@@ -24,10 +24,13 @@ lib/state.dart             AppState: loading, saving with validation, undo, mult
 lib/theme.dart             colours, type and motion tokens from styles.css; light and dark
 lib/art.dart               icons, the animated pet companion, PawPath line, photos
 lib/widgets.dart           shared widgets: buttons, leash timeline, charts, form fields
-lib/editors.dart           dialogs: pet, reminder, task, journal, expense, memory, restore, search
+lib/editors.dart           dialogs: pet, reminder, task, journal (with documents), expense, moment, restore, search
+lib/kit.dart               small shared pieces: filter pills, search box, status chips, back link, save toggle
+lib/motion.dart            shimmer, drawn check, pop, count-up, paw trail, staggered rise, grow; all still when motion is reduced
 lib/copy.dart              labels and lists shared by screens
 lib/screens/               one file per screen group, plus onboarding and recovery
-lib/logic/                 ports of care, format, storage, backup and insights; no Flutter imports
+lib/logic/                 ports of care, format, storage, backup and insights, plus local.dart (providers,
+                           bookings, calendar files, tags, weekly summary, alerts); no Flutter imports
 lib/browser/               localStorage, IndexedDB, file picker, crop, download, print
                            (browser_web.dart in the browser, browser_stub.dart in tests)
 web/sw.js                  offline cache (network first, cache as fallback)
@@ -47,3 +50,5 @@ The app uses the same storage keys as the web app: `pawpal:care:v2`, `pawpal:dem
 - **Offline:** `web/sw.js` caches what the browser loaded on the first visit. Flutter's own service worker is deprecated, so it is not used.
 - **Print:** the printable summary is plain HTML in a hidden frame, so the printout is real text.
 - **Lighthouse:** Performance has no score, because Lighthouse finds no Largest Contentful Paint element on a canvas (NO_LCP).
+- **Extra screens:** the Flutter app also has Services and bookings, Moments (with tags, sharing and drafts), Profile, Records with documents, Weight history, Manage today, the weekly summary and alerts while open. The data they add (`providers`, `bookings`, optional fields, and documents in backups under `files`) is ignored by the JavaScript app, which keeps it untouched.
+- **Alerts:** shown by the browser while a PawPal tab is open, for reminders that have an alert time, outside quiet hours. There is no push server, so nothing arrives when every tab is closed.

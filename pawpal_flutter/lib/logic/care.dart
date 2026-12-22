@@ -290,7 +290,7 @@ void removePet(Json data, String id) {
   for (final reminder in listOf(data, 'reminders').where((item) => item['petId'] == id).toList()) {
     removeReminder(data, reminder['id'] as String);
   }
-  for (final list in ['pets', 'entries', 'expenses', 'memories']) {
+  for (final list in ['pets', 'entries', 'expenses', 'memories', 'bookings']) {
     (data[list] as List).removeWhere((item) => (item as Map)[list == 'pets' ? 'id' : 'petId'] == id);
   }
   if (data['activePetId'] == id) {
@@ -310,7 +310,12 @@ Json defaultSettings() => {
       'motion': 'system',
       'collapseDone': false,
       'onboarded': false,
-      'notify': {'overdue': true, 'upcoming': true, 'vaccines': true, 'milestones': true},
+      'notify': {'overdue': true, 'upcoming': true, 'vaccines': true, 'milestones': true, 'bookings': true},
+      // Flutter-only settings; the web app keeps them untouched.
+      'textScale': 1.0,
+      'alerts': false,
+      'quietHours': {'on': false, 'from': '22:00', 'to': '07:00'},
+      'summaryHidden': <String, dynamic>{},
     };
 
 Json emptyData() => {
@@ -323,6 +328,8 @@ Json emptyData() => {
       'entries': <Json>[],
       'expenses': <Json>[],
       'memories': <Json>[],
+      'providers': <Json>[],
+      'bookings': <Json>[],
       'inbox': {'read': <String, dynamic>{}},
     };
 
@@ -374,8 +381,38 @@ Json demoData([String? todayKey]) {
     {'id': 'ex3', 'petId': 'milo', 'date': day(-45), 'category': 'vet', 'amount': 80, 'notes': 'Ear check', 'entryId': 'v1'},
   ];
   data['memories'] = <Json>[
-    {'id': 'mem1', 'petId': 'milo', 'date': day(-30), 'title': 'First swim at the lake', 'notes': 'He refused to come out for twenty minutes.'},
-    {'id': 'mem2', 'petId': 'milo', 'date': day(-75), 'title': 'Learned to shake hands', 'notes': 'Only for carrots.'},
+    {'id': 'mem1', 'petId': 'milo', 'date': day(-30), 'title': 'First swim at the lake', 'notes': 'He refused to come out for twenty minutes.', 'tags': ['lake', 'firsts'], 'saved': true},
+    {'id': 'mem2', 'petId': 'milo', 'date': day(-75), 'title': 'Learned to shake hands', 'notes': 'Only for carrots.', 'tags': ['training', 'firsts']},
+  ];
+  data['providers'] = <Json>[
+    {
+      'id': 'groomer', 'name': 'Sample grooming studio', 'kind': 'grooming', 'address': '12 Example Street', 'phone': '', 'website': '',
+      'hours': 'Mon–Sat, 8 AM–6 PM', 'notes': 'They take breaks when Milo gets wiggly.', 'saved': true,
+      'services': [
+        {'id': 'bath', 'name': 'Bath & brush', 'minutes': 45, 'price': 35},
+        {'id': 'nails', 'name': 'Nail trim', 'minutes': 15, 'price': 18},
+      ],
+    },
+    {
+      'id': 'clinic', 'name': 'Sample clinic', 'kind': 'vet', 'address': '', 'phone': '', 'website': '', 'hours': '', 'notes': '',
+      'services': [
+        {'id': 'checkup', 'name': 'Check-up', 'minutes': 30, 'price': 80},
+      ],
+    },
+  ];
+  (data['reminders'] as List).add({
+    'id': 'groom-booking', 'title': 'Bath & brush at Sample grooming studio', 'petId': 'milo', 'date': day(4), 'time': '10:00',
+    'repeat': 'once', 'category': 'grooming', 'notes': '', 'bookingId': 'b1', 'alert': 60,
+  });
+  data['bookings'] = <Json>[
+    {
+      'id': 'b1', 'petId': 'milo', 'providerId': 'groomer', 'service': 'Bath & brush', 'minutes': 45, 'price': 35, 'date': day(4),
+      'time': '10:00', 'notes': 'Sensitive around his back paws.', 'status': 'booked', 'reminderId': 'groom-booking',
+    },
+    {
+      'id': 'b0', 'petId': 'milo', 'providerId': 'groomer', 'service': 'Bath & brush', 'minutes': 45, 'price': 35, 'date': day(-20),
+      'time': '10:00', 'notes': '', 'status': 'completed', 'expenseId': 'ex2',
+    },
   ];
   return data;
 }

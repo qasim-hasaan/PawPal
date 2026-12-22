@@ -1,4 +1,6 @@
 // In-memory stand-in for the browser, used by tests that run on the Dart VM.
+import 'dart:typed_data';
+
 import '../logic/storage.dart';
 import 'photo.dart';
 
@@ -41,4 +43,38 @@ class Browser {
   void printHtml(String html) => printed.add(html);
   Future<StorageInfo> storageInfo() async => const StorageInfo(1048576, 1073741824, false);
   Future<bool> persist() async => true;
+
+  String notificationPermission = 'default';
+  final notifications = <String>[];
+  Future<String> requestNotifications() async => notificationPermission = 'granted';
+  void showNotification(String title, String body, String tag) {
+    if (notificationPermission == 'granted') notifications.add('$title|$body|$tag');
+  }
+
+  bool online = true;
+  void Function()? _connection;
+  void onConnection(void Function() callback) => _connection = callback;
+
+  /// Test hook: pretend the connection changed.
+  void setOnline(bool value) {
+    online = value;
+    _connection?.call();
+  }
+
+  final shared = <String>[];
+  Future<String> share({required String title, required String text, Photo? photo, String fileName = 'pawpal.jpg'}) async {
+    shared.add(text);
+    return 'shared';
+  }
+
+  final copied = <String>[];
+  Future<bool> copyText(String text) async {
+    copied.add(text);
+    return true;
+  }
+
+  final opened = <String>[];
+  void downloadBytes(String name, Uint8List bytes, String type) => downloads[name] = '${bytes.length} bytes';
+  void openBytes(Uint8List bytes, String type) => opened.add(type);
+  void openUrl(String url) => opened.add(url);
 }
