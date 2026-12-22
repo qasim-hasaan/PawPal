@@ -71,10 +71,11 @@ class PillRow extends StatelessWidget {
 }
 
 class SearchBox extends StatelessWidget {
-  const SearchBox({super.key, required this.controller, required this.label, required this.onChanged, this.hint});
+  const SearchBox({super.key, required this.controller, required this.label, required this.onChanged, this.hint, this.glyph});
   final TextEditingController controller;
   final String label;
   final String? hint;
+  final Widget? glyph;
   final ValueChanged<String> onChanged;
   @override
   Widget build(BuildContext context) {
@@ -86,8 +87,9 @@ class SearchBox extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint ?? label,
         labelText: null,
-        prefixIcon: Padding(padding: const EdgeInsets.only(left: 12, right: 6), child: PawIcon('search', size: 20, color: p.ink2)),
+        prefixIcon: Padding(padding: const EdgeInsets.only(left: 12, right: 6), child: glyph ?? PawIcon('search', size: 20, color: p.ink2)),
         prefixIconConstraints: const BoxConstraints(minWidth: 40),
+        enabledBorder: glyph == null ? null : OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
         suffixIcon: controller.text.isEmpty
             ? null
             : IconButton(

@@ -355,7 +355,7 @@ class PetPortrait extends StatelessWidget {
       color: background ?? p.sand,
       child: LayoutBuilder(builder: (context, box) {
         if (pet?['sample'] == true && photoId == null) {
-          return Image.asset('assets/images/milo.webp', fit: BoxFit.cover, width: box.maxWidth, height: box.maxHeight, excludeFromSemantics: true);
+          return Image.asset('assets/images/pawpal-02-af212c98f7c50308.png', fit: BoxFit.cover, width: box.maxWidth, height: box.maxHeight, excludeFromSemantics: true);
         }
         final i = illustrationInset;
         final w = box.maxWidth * (1 - i.left - i.right), h = box.maxHeight * (1 - i.top - i.bottom);

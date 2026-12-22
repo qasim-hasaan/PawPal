@@ -14,6 +14,6 @@ PawPal loads nothing from other sites at runtime. Every file below ships in `pub
 | `Roboto-Regular.ttf`, `MaterialIcons-Regular.otf` (Flutter build only) | Bundled by the Flutter SDK in `build/web/assets/fonts/` | Apache License 2.0 | Flutter fallback fonts, served locally; the icon font is reduced to 2 KB at build time and PawPal draws its own icons |
 | Pet companions, PawPath line, charts | Drawn for PawPal in `public/src/art.mjs` and `public/src/charts.mjs` | Part of this project | Inline SVG generated in code |
 
-No stock photos, icon packs or illustrations were downloaded during the redesign.
+The Flutter redesign also bundles the PawPal 02 icons and three sample portraits from the supplied [Figma design](https://www.figma.com/design/7QOzry2GUQrlYg2ahreRdD/PawPal---iOS-UI-concepts) under `pawpal_flutter/assets/images/pawpal-02-*`. The source file is recorded here. Individual licence terms are undocumented in the repository.
 
 **To check before a public release:** the repository does not record who made `milo.webp` and `welcome.webp` or under what terms. They came with the original design export. Confirm you have the right to publish them, or replace them. The sample pet falls back to the illustrated companion if `milo.webp` is removed and the reference in `art.mjs` is dropped.

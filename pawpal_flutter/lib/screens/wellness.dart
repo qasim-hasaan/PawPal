@@ -8,9 +8,11 @@ import 'package:material_ui/material_ui.dart';
 import '../art.dart';
 import '../copy.dart';
 import '../editors.dart';
+import '../kit.dart';
 import '../logic/care.dart';
 import '../logic/format.dart';
 import '../logic/insights.dart';
+import '../pawpal_design.dart';
 import 'health.dart' show WeeklySummaryCard;
 import '../state.dart';
 import '../theme.dart';
@@ -49,8 +51,6 @@ class _WellnessScreenState extends State<WellnessScreen> {
     final data = state.data!;
     final today = state.today;
     final series = weightSeries(data, petId);
-    final summary = weightSummary(series);
-    final shown = inRange(series, state.wellnessRange, today);
     final unit = prefs.unit;
     final notes = wellnessNotes(data, pet, today);
     final entries = listOf(data, 'entries').where((entry) => entry['petId'] == petId);
@@ -59,50 +59,46 @@ class _WellnessScreenState extends State<WellnessScreen> {
     final visits = (entries.where((entry) => entry['kind'] == 'vet').toList()..sort((a, b) => (b['date'] as String).compareTo(a['date'] as String))).take(3).toList();
     final follow = upcomingDates(data, petId, today, 60).where((item) => item.kind == 'appointment').toList();
     final width = screenWidth(context);
-    final latest = summary.latest;
 
-    final weightPanel = ToneCard(
-      tone: 'lilac',
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Wrap(spacing: 14, runSpacing: 14, alignment: WrapAlignment.spaceBetween, children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            H2('Weight', color: p.lilacInk),
-            if (latest != null) ...[
-              Text(formatWeight(latest.kg), style: serifStyle((25.6 + .014 * width).clamp(32, 43.2).toDouble(), color: p.lilacInk, height: 1.05)),
-              Muted('Recorded ${formatDate(latest.date)} (${relativeDay(latest.date, today)})${summary.change != null ? '. ${formatWeightChange(summary.change!)} since the previous entry.' : '.'}'),
-            ] else
-              const Muted('No weight recorded yet.'),
-          ]),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            Segmented<String>(label: 'Weight unit', options: const {'kg': 'kg', 'lb': 'lb'}, value: unit, translucent: true, onChanged: state.setUnit),
-            Btn('Log weight', icon: 'plus', small: true, onPressed: () => editEntry(context, kind: 'weight')),
-            if (series.isNotEmpty) Btn('History', icon: 'history', small: true, semanticLabel: 'Weight history', onPressed: () => context.go('/weight')),
-          ]),
-        ]),
-        if (series.isNotEmpty) ...[
-          const Gap(14),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Segmented<String>(
-              label: 'Time range',
-              options: ranges,
-              value: state.wellnessRange,
-              translucent: true,
-              onChanged: (v) {
-                state.wellnessRange = v;
-                state.refresh();
-              },
-            ),
-          ),
-          const Gap(12),
-          if (shown.isNotEmpty)
-            WeightChart(points: shown, unit: unit, title: '${pet['name']}’s weight, ${ranges[state.wellnessRange]}')
-          else
-            Padding(padding: const EdgeInsets.symmetric(vertical: 30), child: Muted('No weights recorded in the last ${ranges[state.wellnessRange]}. Choose a longer range.')),
-          if (shown.length == 1) const Muted('One measurement in this range. Add more to see a trend.'),
+    final recent = series.reversed.take(4).toList().reversed.toList();
+    final isRecent = state.wellnessRange == 'recent';
+    final plotted = isRecent ? recent : inRange(series, state.wellnessRange, today);
+    final weightPanel = DesignWeightCard(
+      points: plotted,
+      title: '${pet['name']}’s weight',
+      range: PopupMenuButton<String>(
+        tooltip: 'Weight time range',
+        initialValue: isRecent ? 'recent' : state.wellnessRange,
+        onSelected: (value) {
+          state.wellnessRange = value;
+          state.refresh();
+        },
+        itemBuilder: (_) => [
+          const PopupMenuItem(value: 'recent', child: Text('Recent logs')),
+          for (final range in ranges.entries) PopupMenuItem(value: range.key, child: Text(range.value)),
         ],
-      ]),
+        child: StatusChip(isRecent ? 'Recent logs' : ranges[state.wellnessRange] ?? 'Time range'),
+      ),
     );
+    final documents = entries.fold<int>(0, (count, entry) => count + ((entry['attachments'] as List?)?.length ?? 0));
+    final recordPreview = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SectionHead('Health records'),
+      if (visits.firstOrNull case final visit?) ...[
+        DesignRow('vet', str(visit['reason']).isEmpty ? 'Vet visit' : str(visit['reason']),
+          detail: [str(visit['clinic']), formatDate(visit['date'] as String)].where((s) => s.isNotEmpty).join(' · '),
+          tone: 'blue', onTap: () => editEntry(context, entry: visit)),
+        const Gap(7),
+      ],
+      if (vaccines.firstOrNull case final vaccine?) ...[
+        DesignRow('vaccine', str(vaccine['vaccine']).isEmpty ? 'Vaccination' : str(vaccine['vaccine']),
+          detail: str(vaccine['nextDue']).isEmpty ? formatDate(vaccine['date'] as String)
+            : 'Next due ${formatDate(vaccine['nextDue'] as String)}',
+          tone: 'butter', onTap: () => editEntry(context, entry: vaccine)),
+        const Gap(7),
+      ],
+      DesignRow('records', 'Health documents', detail: plural(documents, 'file'), tone: 'lilac',
+        onTap: () => context.push('/records?type=docs&pet=${Uri.encodeQueryComponent(petId)}')),
+    ]);
 
     final notesPanel = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const H2('From your records'),
@@ -192,24 +188,34 @@ class _WellnessScreenState extends State<WellnessScreen> {
     ]);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      PageHead('Wellness', lede: '${pet['name']}’s health journal: what you have recorded, in one place.', actions: [
-        Btn('Log entry', icon: 'plus', style: BtnStyle.primary, onPressed: () => editEntry(context)),
+      DesignHeader('Wellness', contextLabel: '${pet['name']} / Health journal',
+        action: IconBtn('weight', label: 'Weight history', glyph: const DesignGlyph('weight'), onPressed: () => context.push('/weight'))),
+      weightPanel,
+      const Gap(14),
+      Btn('Log weight', icon: 'plus', style: BtnStyle.primary, large: true, onPressed: () => editEntry(context, kind: 'weight')),
+      const Gap(24),
+      recordPreview,
+      const Gap(24),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        Btn('Log entry', icon: 'plus', onPressed: () => editEntry(context)),
         Btn('Records', icon: 'records', onPressed: () => context.go('/records')),
         Btn('Print summary', icon: 'print', onPressed: () => context.go('/summary')),
+        Segmented<String>(label: 'Weight unit', options: const {'kg': 'kg', 'lb': 'lb'}, value: unit, onChanged: state.setUnit),
       ]),
+      const Gap(24),
       if (width > 1180) ...[
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(flex: 165, child: weightPanel),
+          Expanded(flex: 165, child: journal),
           const Gap(30),
           Expanded(flex: 100, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [WeeklySummaryCard(pet: pet), const Gap(22), notesPanel])),
         ]),
         const Gap(26),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 165, child: vaccinePanel), const Gap(30), Expanded(flex: 100, child: vetPanel)]),
       ] else ...[
-        weightPanel, const Gap(26), WeeklySummaryCard(pet: pet), const Gap(26), notesPanel, const Gap(26), vaccinePanel, const Gap(26), vetPanel,
+         WeeklySummaryCard(pet: pet), const Gap(26), notesPanel, const Gap(26), vaccinePanel, const Gap(26), vetPanel,
       ],
       const Gap(26),
-      journal,
+      if (width <= 1180) journal,
     ]);
   }
 }

@@ -1,5 +1,6 @@
 // Moments: a private photo journal for each pet. Nothing is posted anywhere; Share hands one moment
 // to the device's share sheet, only when you press it.
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +12,7 @@ import '../logic/format.dart';
 import '../logic/insights.dart';
 import '../logic/local.dart';
 import '../motion.dart';
+import '../pawpal_design.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -32,14 +34,14 @@ Future<void> shareMoment(AppState state, Json moment) async {
 // ---------- feed ----------
 
 class MomentsScreen extends StatefulWidget {
-  const MomentsScreen({super.key, this.tag});
-  final String? tag;
+  const MomentsScreen({super.key, this.tag, this.petId});
+  final String? tag, petId;
   @override
   State<MomentsScreen> createState() => _MomentsScreenState();
 }
 
 class _MomentsScreenState extends State<MomentsScreen> {
-  String _pet = 'all';
+  late String _pet = widget.petId ?? 'all';
   bool _saved = false;
   late String? _tag = widget.tag;
 
@@ -86,6 +88,71 @@ class _MomentsScreenState extends State<MomentsScreen> {
         Align(alignment: Alignment.centerLeft, child: LinkBtn('Search moments', icon: 'search', onPressed: () => context.go('/moments/discover'))),
       ],
     ]);
+
+
+    if (isNarrow(context)) {
+      final chosen = _pet == 'all' ? state.activePet : state.petById(_pet);
+      final featured = moments.firstOrNull;
+      final groups = <String, List<Json>>{};
+      for (final moment in moments) {
+        final month = formatDate(moment['date'] as String, 'month');
+        (groups[month] ??= []).add(moment);
+      }
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        DesignHeader('Moments', contextLabel: '${chosen?['name'] ?? 'PawPal'} / Private journal',
+          action: IconBtn('lock', label: 'Moment privacy', glyph: const Icon(Icons.lock_outline, size: 16),
+            onPressed: () => showMessage(context, 'Private journal', ['Moments are stored on this device. Sharing sends a copy only when you choose.']))),
+        if (pets.length > 1 || filtered) ...[
+          PillRow(label: 'Filter moments', children: [
+            if (pets.length > 1) ...[
+              FilterPill('All pets', selected: _pet == 'all', onTap: () => setState(() => _pet = 'all')),
+              for (final pet in pets)
+                FilterPill(str(pet['name']), selected: _pet == pet['id'], onTap: () => setState(() => _pet = pet['id'] as String)),
+            ],
+            FilterPill('Saved', icon: 'bookmark', selected: _saved, onTap: () => setState(() => _saved = !_saved)),
+            if (_tag != null) FilterPill('#$_tag', icon: 'close', selected: true, onTap: () => setState(() => _tag = null)),
+          ]),
+          const Gap(12),
+        ],
+        if (featured != null) ...[
+          _JournalTile(moment: featured, featured: true),
+          for (final group in groups.entries)
+            if (group.value.any((item) => item != featured)) ...[
+              const Gap(20),
+              SectionHead(group.key, actions: [Muted(plural(group.value.length, 'memory', 'memories'), size: 13)]),
+              Grid(columns: 2, gap: 10, runGap: 14, children: [
+                for (final item in group.value)
+                  if (item != featured) _JournalTile(moment: item),
+              ]),
+            ],
+        ] else
+          EmptyState(pet: chosen, title: filtered ? 'No matching moments' : 'No moments yet',
+            body: filtered ? 'Try another filter.' : 'Save a favourite photo or a note about your pet.',
+            showArt: !filtered,
+            actionLabel: filtered ? 'Clear filters' : null,
+            onAction: filtered ? () => setState(() { _saved = false; _tag = null; }) : null),
+        const Gap(20),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: designLime, foregroundColor: designForest,
+            minimumSize: const Size(0, 50)),
+          icon: const Icon(Icons.add, size: 18),
+          label: const Text('Add a moment'),
+          onPressed: () => editMemory(context, null, chosen?['id'] as String?),
+        ),
+        if (!filtered)
+          Align(alignment: Alignment.centerLeft, child: LinkBtn('Saved moments', icon: 'bookmark',
+            onPressed: () => setState(() => _saved = true))),
+        if (milestones.isNotEmpty) ...[
+          const Gap(20),
+          const SectionHead('Milestones'),
+          for (final (pet, milestone) in milestones) _MilestoneCard(pet: pet, item: milestone),
+        ],
+        const Gap(12),
+        if (tags.isEmpty) Align(alignment: Alignment.centerLeft, child: LinkBtn('Search moments', icon: 'search',
+          onPressed: () => context.go('/moments/discover'))),
+        side,
+      ]);
+    }
 
     final main = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Composer(pet: _pet == 'all' ? state.activePet : state.petById(_pet)),
@@ -144,6 +211,197 @@ class _MomentsScreenState extends State<MomentsScreen> {
       ],
     ]);
   }
+}
+
+
+class _JournalTile extends StatelessWidget {
+  const _JournalTile({required this.moment, this.featured = false});
+  final Json moment;
+  final bool featured;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    final id = moment['id'] as String;
+    final title = str(moment['title']);
+    final date = formatDate(moment['date'] as String, 'short');
+    final photo = moment['photoId'] as String?;
+    final notes = str(moment['notes']);
+    return Material(
+      color: featured ? designForest : Colors.transparent,
+      borderRadius: BorderRadius.circular(featured ? 24 : 17),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/moment/${Uri.encodeComponent(id)}'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ClipRRect(
+            borderRadius: featured ? BorderRadius.zero : BorderRadius.circular(17),
+            child: AspectRatio(
+              aspectRatio: featured ? 362 / 232 : 176 / 112,
+              child: ColoredBox(
+                color: p.sand,
+                child: photo == null
+                    ? CustomPaint(
+                        painter: _JournalCoverPainter(
+                          variant: featured ? 0 : 1 + id.codeUnits.fold(0, (parity, unit) => (parity + unit) % 2),
+                          dark: p.dark,
+                        ),
+                      )
+                    : Hero(tag: 'moment-$id', child: StoredPhoto(id: photo, semanticLabel: str(moment['alt']).isEmpty ? title : str(moment['alt']))),
+              ),
+            ),
+          ),
+          Padding(
+            padding: featured ? const EdgeInsets.all(16) : const EdgeInsets.only(top: 6),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (featured) Text(date.toUpperCase(), style: sansStyle(12, weight: FontWeight.w700, color: designLime)),
+              Text(title, style: designTitleStyle(featured ? 24 : 17, color: featured ? Colors.white : p.ink)),
+              if (featured && notes.isNotEmpty) ...[const Gap(4), Muted(notes, size: 14, color: Colors.white)],
+              if (!featured) Muted(date, size: 13),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A decorative lake scene for journal entries that have no photo.
+class _JournalCoverPainter extends CustomPainter {
+  const _JournalCoverPainter({required this.variant, required this.dark});
+
+  final int variant;
+  final bool dark;
+
+  static const _palettes = [
+    (sky: Color(0xFFB5DAEF), horizon: Color(0xFFF0F3D9), ridge: Color(0xFF79A792),
+      hill: Color(0xFFB7DCC2), water: Color(0xFF6DA8BB), pine: Color(0xFF326853)),
+    (sky: Color(0xFFE4C9DC), horizon: Color(0xFFFFE9C6), ridge: Color(0xFF9A929F),
+      hill: Color(0xFFC4D5A5), water: Color(0xFF829BBC), pine: Color(0xFF526C68)),
+    (sky: Color(0xFFAEDFD8), horizon: Color(0xFFE9F1C2), ridge: Color(0xFF75A1A2),
+      hill: Color(0xFFBDDDB0), water: Color(0xFF659E9D), pine: Color(0xFF316454)),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final palette = _palettes[variant];
+    const bounds = Rect.fromLTWH(0, 0, 360, 230);
+    const sun = Color(0xFFFFCD73);
+    const sunCenter = Offset(264, 58);
+    final fill = Paint();
+    Color tone(Color color) => dark ? Color.lerp(color, const Color(0xFF102A36), .49)! : color;
+
+    canvas.save();
+    canvas.scale(size.width / bounds.width, size.height / bounds.height);
+    canvas.drawRect(bounds, fill..shader = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.center,
+      colors: [tone(palette.sky), tone(palette.horizon)],
+    ).createShader(bounds));
+    fill.shader = null;
+    canvas.drawCircle(sunCenter, 40, fill..color = sun.withValues(alpha: .24));
+    canvas.drawCircle(sunCenter, 29, fill..color = sun);
+
+    canvas.drawPath(Path()
+      ..moveTo(0, 102)
+      ..cubicTo(44, 59, 68, 66, 115, 100)
+      ..cubicTo(166, 136, 171, 75, 217, 81)
+      ..cubicTo(263, 87, 311, 116, 360, 84)
+      ..lineTo(360, 155)
+      ..lineTo(0, 155)
+      ..close(), fill..color = tone(palette.ridge));
+    canvas.drawPath(Path()
+      ..moveTo(0, 119)
+      ..cubicTo(86, 87, 113, 143, 188, 125)
+      ..cubicTo(251, 110, 299, 131, 360, 108)
+      ..lineTo(360, 170)
+      ..lineTo(0, 170)
+      ..close(), fill..color = tone(palette.hill));
+
+    const lake = Rect.fromLTWH(0, 146, 360, 84);
+    canvas.drawRect(lake, fill..shader = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [tone(palette.hill), tone(palette.water)],
+    ).createShader(lake));
+    fill.shader = null;
+    final ripples = strokePaint(const Color(0xFFEAF5EB).withValues(alpha: .7), 1.35);
+    for (final (left, y, width) in const [
+      (23.0, 160.0, 34.0), (60.0, 174.0, 48.0), (142.0, 165.0, 21.0),
+      (153.0, 190.0, 37.0), (210.0, 213.0, 36.0), (280.0, 201.0, 49.0),
+      (102.0, 187.0, 12.0), (322.0, 180.0, 23.0),
+    ]) {
+      canvas.drawLine(Offset(left, y), Offset(left + width, y), ripples);
+    }
+    ripples.color = sun.withValues(alpha: .75);
+    canvas.drawLine(const Offset(239, 171), const Offset(272, 171), ripples);
+    canvas.drawLine(const Offset(222, 183), const Offset(283, 183), ripples);
+    canvas.drawLine(const Offset(249, 195), const Offset(275, 195), ripples);
+
+    fill.color = tone(palette.pine);
+    canvas.drawPath(Path()
+      ..moveTo(216, 148)
+      ..cubicTo(265, 148, 303, 110, 360, 118)
+      ..lineTo(360, 150)
+      ..cubicTo(311, 166, 266, 167, 216, 148)
+      ..close(), fill);
+    for (final (x, y, height) in const [
+      (273.0, 145.0, 20.0), (288.0, 139.0, 28.0), (308.0, 136.0, 24.0),
+      (329.0, 132.0, 35.0), (348.0, 130.0, 26.0),
+    ]) {
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.scale(height / 30);
+      canvas.drawPath(_pine, fill);
+      canvas.restore();
+    }
+
+    canvas.drawPath(Path()
+      ..moveTo(0, 197)
+      ..cubicTo(56, 171, 93, 199, 133, 209)
+      ..cubicTo(175, 222, 216, 216, 249, 230)
+      ..lineTo(0, 230)
+      ..close(), fill..color = tone(const Color(0xFF285747)));
+    fill.color = sun.withValues(alpha: .86);
+    for (final (x, y, scale) in const [
+      (29.0, 218.0, 1.2), (60.0, 204.0, 1.0), (86.0, 212.0, .84),
+    ]) {
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(.55);
+      canvas.scale(scale);
+      canvas.drawOval(const Rect.fromLTWH(-4.4, -1, 8.8, 6.5), fill);
+      canvas.drawCircle(const Offset(-5, -3.5), 1.55, fill);
+      canvas.drawCircle(const Offset(-1.8, -5.8), 1.65, fill);
+      canvas.drawCircle(const Offset(1.8, -5.8), 1.65, fill);
+      canvas.drawCircle(const Offset(5, -3.5), 1.55, fill);
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  static final _pine = Path()
+    ..moveTo(0, -30)
+    ..lineTo(5, -19)
+    ..lineTo(3, -19)
+    ..lineTo(7, -12)
+    ..lineTo(4, -12)
+    ..lineTo(10, -4)
+    ..lineTo(1.5, -4)
+    ..lineTo(1.5, 0)
+    ..lineTo(-1.5, 0)
+    ..lineTo(-1.5, -4)
+    ..lineTo(-10, -4)
+    ..lineTo(-4, -12)
+    ..lineTo(-7, -12)
+    ..lineTo(-3, -19)
+    ..lineTo(-5, -19)
+    ..close();
+
+  @override
+  bool shouldRepaint(_JournalCoverPainter oldDelegate) =>
+      oldDelegate.variant != variant || oldDelegate.dark != dark;
 }
 
 class _Composer extends StatelessWidget {
@@ -453,33 +711,27 @@ class MomentScreen extends StatelessWidget {
     final more = listOf(data, 'memories').where((m) => m['petId'] == moment['petId'] && m['id'] != id).toList()
       ..sort((a, b) => (b['date'] as String).compareTo(a['date'] as String));
     final wide = screenWidth(context) >= 980;
-    final age = pet == null ? '' : ageText(pet['birthday'] as String?, moment['date'] as String);
-
+    final photoLabel = str(moment['alt']).isEmpty ? title : str(moment['alt']);
     final image = photo == null
         ? null
-        : ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: Hero(
-              tag: 'moment-$id',
-              child: AspectRatio(aspectRatio: 4 / 3, child: ColoredBox(color: p.sand, child: StoredPhoto(id: photo, semanticLabel: str(moment['alt']).isEmpty ? title : moment['alt'] as String))),
-            ),
+        : _MomentPhoto(
+            photoId: photo,
+            heroTag: 'moment-$id',
+            label: photoLabel,
+            aspectRatio: wide ? 4 / 3 : 362 / 409,
           );
     final text = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(formatDate(moment['date'] as String, 'long').toUpperCase(),
+        style: sansStyle(12, weight: FontWeight.w700, color: p.ink2)),
+      if (truthy(moment['notes'])) ...[const Gap(12), Text(moment['notes'] as String, style: designTitleStyle(26, color: p.ink))],
+      const Gap(20),
       Row(children: [
-        Avatar(pet, size: 44),
-        const Gap(10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(str(pet?['name']), style: sansStyle(16, weight: FontWeight.w700)),
-            Muted([if (age.isNotEmpty) '$age then', str(pet?['breed'])].where((s) => s.isNotEmpty).join(', '), size: 14),
-          ]),
-        ),
+        Container(width: 44, height: 44, alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: p.mint),
+          child: Icon(Icons.lock_outline, size: 16, color: p.pine)),
+        const Gap(12),
+        const Expanded(child: Muted('Private · Only visible to you', size: 14)),
       ]),
-      const Gap(16),
-      H1(title),
-      const Gap(6),
-      Muted(formatDate(moment['date'] as String, 'long'), size: 15),
-      if (truthy(moment['notes'])) ...[const Gap(14), Text(moment['notes'] as String, style: serifStyle(18.5, height: 1.55))],
       if (tags.isNotEmpty) ...[
         const Gap(16),
         Wrap(spacing: 8, runSpacing: 8, children: [for (final tag in tags) FilterPill('#$tag', selected: false, onTap: () => context.go('/moments/tag/${Uri.encodeComponent(tag)}'))]),
@@ -496,12 +748,11 @@ class MomentScreen extends StatelessWidget {
           if (deleted) router.go('/moments');
         }),
       ]),
-      const Gap(10),
-      const Muted('Only on this device. Share sends a copy through your device, only when you choose.', size: 13.6),
     ]);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const BackLink('Moments', '/moments'),
+      const DesignBack('Moments', '/moments'),
+      DesignHeader(title),
       if (image != null && wide)
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 6, child: image), const Gap(40), Expanded(flex: 5, child: text)])
       else ...[
@@ -555,5 +806,207 @@ class MomentScreen extends StatelessWidget {
         ),
       ],
     ]);
+  }
+}
+
+class _MomentPhoto extends StatelessWidget {
+  const _MomentPhoto({
+    required this.photoId,
+    required this.heroTag,
+    required this.label,
+    required this.aspectRatio,
+  });
+
+  final String photoId, heroTag, label;
+  final double aspectRatio;
+
+  void _open(BuildContext context) {
+    final reduced = AppScope.maybeReduced(context) ||
+        MediaQuery.disableAnimationsOf(context);
+    final duration = reduced ? Duration.zero : Motion.content;
+    Navigator.of(context, rootNavigator: true).push<void>(
+      PageRouteBuilder<void>(
+        fullscreenDialog: true,
+        transitionDuration: duration,
+        reverseTransitionDuration: duration,
+        pageBuilder: (_, _, _) => _MomentPhotoViewer(photoId: photoId, label: label),
+        transitionsBuilder: (_, animation, _, child) =>
+            FadeTransition(opacity: animation, child: child),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    void open() => _open(context);
+    return Semantics(
+      button: true,
+      label: 'Open photo: $label',
+      onTap: open,
+      excludeSemantics: true,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Stack(
+          children: [
+            Hero(
+              tag: heroTag,
+              child: AspectRatio(
+                aspectRatio: aspectRatio,
+                child: ColoredBox(
+                  color: context.pal.sand,
+                  child: StoredPhoto(id: photoId, semanticLabel: label),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(onTap: open),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MomentPhotoViewer extends StatefulWidget {
+  const _MomentPhotoViewer({required this.photoId, required this.label});
+
+  final String photoId, label;
+
+  @override
+  State<_MomentPhotoViewer> createState() => _MomentPhotoViewerState();
+}
+
+class _MomentPhotoViewerState extends State<_MomentPhotoViewer>
+    with SingleTickerProviderStateMixin {
+  late final _photo = AppScope.read(context).photo(widget.photoId);
+  final _transform = TransformationController();
+  late final AnimationController _zoom = AnimationController(
+    vsync: this,
+    duration: Motion.content,
+  )
+    ..addListener(() {
+      _transform.value = _zoomTween.transform(Curves.easeOut.transform(_zoom.value));
+    });
+  late Matrix4Tween _zoomTween;
+  Offset? _doubleTapPoint;
+
+  bool get _zoomed => _transform.value.getMaxScaleOnAxis() > 1.01;
+
+  bool get _reduced => AppScope.maybeReduced(context) ||
+      MediaQuery.disableAnimationsOf(context);
+
+  @override
+  void dispose() {
+    _zoom.dispose();
+    _transform.dispose();
+    super.dispose();
+  }
+
+  void _toggleZoom(Offset focalPoint, Size viewport) {
+    _zoom.stop();
+    final next = Matrix4.identity();
+    if (!_zoomed) {
+      const scale = 2.5;
+      final scenePoint = _transform.toScene(focalPoint);
+      final left = focalPoint.dx - scenePoint.dx * scale;
+      final top = focalPoint.dy - scenePoint.dy * scale;
+      next
+        ..scaleByDouble(scale, scale, scale, 1)
+        ..setTranslationRaw(
+          left.clamp(viewport.width * (1 - scale), 0.0).toDouble(),
+          top.clamp(viewport.height * (1 - scale), 0.0).toDouble(),
+          0,
+        );
+    }
+    if (_reduced) {
+      _transform.value = next;
+    } else {
+      _zoomTween = Matrix4Tween(begin: _transform.value, end: next);
+      _zoom.forward(from: 0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = _reduced;
+    void close() => Navigator.of(context).pop();
+    const unavailable = Center(child: Muted('This photo is unavailable.'));
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): close},
+      child: Scaffold(
+        backgroundColor: context.pal.ground,
+        appBar: AppBar(
+          title: const Text('Photo viewer'),
+          backgroundColor: context.pal.ground,
+          foregroundColor: context.pal.ink,
+          leading: IconButton(
+            autofocus: true,
+            tooltip: 'Close photo viewer',
+            onPressed: close,
+            icon: const Icon(Icons.close),
+          ),
+        ),
+        body: SafeArea(
+          top: false,
+          child: FutureBuilder(
+            future: _photo,
+            builder: (context, snapshot) {
+              final photo = snapshot.data;
+              if (photo == null) {
+                return snapshot.connectionState == ConnectionState.done
+                    ? unavailable
+                    : const Center(child: Muted('Loading photo…'));
+              }
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  final viewport = constraints.biggest;
+                  final center = viewport.center(Offset.zero);
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      GestureDetector(
+                        onDoubleTapDown: (details) => _doubleTapPoint = details.localPosition,
+                        onDoubleTap: () => _toggleZoom(_doubleTapPoint ?? center, viewport),
+                        child: InteractiveViewer(
+                          transformationController: _transform,
+                          maxScale: 4,
+                          onInteractionStart: (_) => _zoom.stop(),
+                          // Use strong damping so reduced-motion gestures settle at release.
+                          interactionEndFrictionCoefficient: reduced ? 1e-80 : 0.0000135,
+                          child: SizedBox.expand(
+                            child: Image.memory(
+                              photo.bytes,
+                              fit: BoxFit.contain,
+                              semanticLabel: widget.label,
+                              errorBuilder: (_, _, _) => unavailable,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: 16,
+                        bottom: 16,
+                        child: ValueListenableBuilder(
+                          valueListenable: _transform,
+                          builder: (context, _, _) => IconButton.filledTonal(
+                            tooltip: _zoomed ? 'Reset zoom' : 'Zoom in',
+                            onPressed: () => _toggleZoom(center, viewport),
+                            icon: Icon(_zoomed ? Icons.zoom_out : Icons.zoom_in),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -71,18 +71,18 @@ class H1 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fluid = (21.6 + .017 * screenWidth(context)).clamp(29.6, 40.8).toDouble();
-    return Semantics(header: true, child: Text(text, style: serifStyle(size ?? fluid, color: color ?? context.pal.ink, height: 1.08, spacing: -.025)));
+    return Semantics(header: true, child: Text(text, style: designTitleStyle(size ?? (fluid + 5), color: color ?? context.pal.ink)));
   }
 }
 
 class H2 extends StatelessWidget {
-  const H2(this.text, {super.key, this.color, this.size = 20.5});
+  const H2(this.text, {super.key, this.color, this.size = 24});
   final String text;
   final Color? color;
   final double size;
   @override
   Widget build(BuildContext context) =>
-      Semantics(header: true, child: Text(text, style: serifStyle(size, color: color ?? context.pal.ink, height: 1.2, spacing: -.012)));
+      Semantics(header: true, child: Text(text, style: designTitleStyle(size, color: color ?? context.pal.ink)));
 }
 
 class H3 extends StatelessWidget {
@@ -189,7 +189,7 @@ class Btn extends StatelessWidget {
       style: ButtonStyle(
         minimumSize: WidgetStatePropertyAll(Size(height, height)),
         padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: large ? 22 : small ? 12 : 16, vertical: 8)),
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(large ? 16 : 14))),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
         backgroundColor: WidgetStateProperty.resolveWith((s) {
           if (s.contains(WidgetState.hovered)) {
             return style == BtnStyle.outline ? accent : style == BtnStyle.primary ? Color.lerp(p.pine, p.ink, .12) : bg;
@@ -243,13 +243,14 @@ class LinkBtn extends StatelessWidget {
 }
 
 class IconBtn extends StatelessWidget {
-  const IconBtn(this.icon, {super.key, required this.label, required this.onPressed, this.quiet = false, this.current = false, this.badge, this.size = 44, this.dashed = false, this.color});
+  const IconBtn(this.icon, {super.key, required this.label, required this.onPressed, this.quiet = false, this.current = false, this.badge, this.size = 44, this.dashed = false, this.color, this.glyph});
   final String icon, label;
   final VoidCallback onPressed;
   final bool quiet, current, dashed;
   final int? badge;
   final double size;
   final Color? color;
+  final Widget? glyph;
 
   @override
   Widget build(BuildContext context) {
@@ -271,7 +272,7 @@ class IconBtn extends StatelessWidget {
                 ? BorderSide.none
                 : BorderSide(color: p.line)),
       ),
-      icon: PawIcon(icon, color: color ?? (current ? accentInk : quiet ? p.ink2 : p.ink)),
+      icon: glyph ?? PawIcon(icon, color: color ?? (current ? accentInk : quiet ? p.ink2 : p.ink)),
     );
     return PressScale(
       child: Stack(clipBehavior: Clip.none, children: [
@@ -925,8 +926,9 @@ class _StatusLabel extends StatelessWidget {
 
 /// The square tick box on a task.
 class CheckBtn extends StatelessWidget {
-  const CheckBtn({super.key, required this.checked, required this.label, required this.onPressed});
-  final bool checked;
+  const CheckBtn({super.key, required this.checked, required this.label, required this.onPressed, this.compact = false, this.glyph});
+  final bool checked, compact;
+  final Widget? glyph;
   final String label;
   final VoidCallback onPressed;
   @override
@@ -951,16 +953,16 @@ class CheckBtn extends StatelessWidget {
                 width: 26,
                 height: 26,
                 decoration: BoxDecoration(
-                  color: checked ? p.leash : p.paper,
-                  border: Border.all(color: checked ? p.leash : p.lineStrong, width: 2),
-                  borderRadius: BorderRadius.circular(9),
+                  color: checked ? compact ? p.mint : p.leash : p.paper,
+                  border: Border.all(color: checked ? compact ? p.mint : p.leash : p.lineStrong, width: compact ? 1.5 : 2),
+                  borderRadius: BorderRadius.circular(compact ? 99 : 9),
                 ),
                 alignment: Alignment.center,
                 child: AnimatedScale(
                   scale: checked ? 1 : .6,
                   duration: Motion.press,
                   curve: Motion.spring,
-                  child: AnimatedOpacity(opacity: checked ? 1 : 0, duration: Motion.micro, child: PawIcon('check', size: 16, stroke: 3, color: p.onPine)),
+                  child: AnimatedOpacity(opacity: checked ? 1 : 0, duration: Motion.micro, child: glyph ?? PawIcon('check', size: compact ? 14 : 16, stroke: compact ? 2 : 3, color: compact ? p.mintInk : p.onPine)),
                 ),
               ),
             ),
@@ -1101,16 +1103,27 @@ class _SparkPainter extends CustomPainter {
 
 /// Line chart of recorded weights only: no interpolation between missing days, no zero fill.
 class WeightChart extends StatefulWidget {
-  const WeightChart({super.key, required this.points, required this.unit, required this.title, this.onSelect});
+  const WeightChart({super.key, required this.points, required this.unit, required this.title, this.onSelect, this.compact = false});
   final List<WeightPoint> points;
   final String unit, title;
   final ValueChanged<WeightPoint>? onSelect;
+  final bool compact;
   @override
   State<WeightChart> createState() => _WeightChartState();
 }
 
 class _WeightChartState extends State<WeightChart> {
   int? _active;
+  @override
+  void didUpdateWidget(covariant WeightChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_active case final int index) {
+      if (index >= widget.points.length || index >= oldWidget.points.length ||
+          widget.points[index].id != oldWidget.points[index].id) {
+        _active = null;
+      }
+    }
+  }
   final _focus = FocusNode();
 
   @override
@@ -1129,12 +1142,15 @@ class _WeightChartState extends State<WeightChart> {
     final summary = '${widget.title}, ${points.length} measurement${points.length == 1 ? '' : 's'}: ${points.map(_label).join('; ')}';
     return LayoutBuilder(builder: (context, box) {
       final width = box.maxWidth;
-      final height = width * 220 / 640;
-      final geometry = _ChartGeometry(points, widget.unit, Size(width, height));
+      final height = widget.compact ? (width * .37).clamp(114.0, 190.0) : width * 220 / 640;
+      final geometry = _ChartGeometry(points, widget.unit, Size(width, height), widget.compact);
       int nearest(Offset at) {
         var best = 0;
         for (var i = 1; i < geometry.coords.length; i++) {
-          if ((geometry.coords[i].dx - at.dx).abs() < (geometry.coords[best].dx - at.dx).abs()) best = i;
+          final dx = (geometry.coords[i].dx - at.dx).abs();
+          final previous = (geometry.coords[best].dx - at.dx).abs();
+          if (dx < previous || (dx == previous &&
+              (geometry.coords[i].dy - at.dy).abs() < (geometry.coords[best].dy - at.dy).abs())) { best = i; }
         }
         return best;
       }
@@ -1157,7 +1173,15 @@ class _WeightChartState extends State<WeightChart> {
             onHover: (event) => setState(() => _active = nearest(event.localPosition)),
             onExit: (_) => setState(() => _active = null),
             child: GestureDetector(
-              onTapDown: (details) {
+              onHorizontalDragStart: (details) => setState(() => _active = nearest(details.localPosition)),
+              onHorizontalDragUpdate: (details) {
+                final index = nearest(details.localPosition);
+                if (index != _active) setState(() => _active = index);
+              },
+              onHorizontalDragEnd: (_) {
+                if (_active case final int index) widget.onSelect?.call(points[index]);
+              },
+              onTapUp: (details) {
                 setState(() => _active = nearest(details.localPosition));
                 widget.onSelect?.call(points[_active!]);
               },
@@ -1166,7 +1190,7 @@ class _WeightChartState extends State<WeightChart> {
                 duration: Motion.progress,
                 curve: Motion.easeOut,
                 builder: (context, t, _) => Stack(clipBehavior: Clip.none, children: [
-                  CustomPaint(size: Size(width, height), painter: _ChartPainter(geometry, p, t, _active, _focus.hasFocus)),
+                  CustomPaint(size: Size(width, height), painter: _ChartPainter(geometry, p, t, _active, _focus.hasFocus, widget.compact)),
                   if (_active != null && _active! < points.length)
                     Positioned(
                       left: (geometry.coords[_active!].dx).clamp(80, math.max(80, width - 80)) - 80,
@@ -1191,14 +1215,16 @@ class _WeightChartState extends State<WeightChart> {
 }
 
 class _ChartGeometry {
-  _ChartGeometry(this.points, this.unit, this.size) {
+  _ChartGeometry(this.points, this.unit, this.size, bool compact) {
     final sx = size.width / 640, sy = size.height / 220;
-    const top = 18.0, right = 18.0, bottom = 30.0, left = 44.0;
+    final top = 18.0, right = compact ? 28.0 : 18.0, bottom = compact ? 60.0 : 30.0, left = compact ? 28.0 : 44.0;
     final values = points.map((pt) => toUnit(pt.kg, unit)).toList();
     var lo = values.reduce(math.min), hi = values.reduce(math.max);
     final spread = math.max(hi - lo, unit == 'lb' ? 2 : 1);
-    lo -= spread * .25;
-    hi += spread * .25;
+    if (!compact || lo == hi) {
+      lo -= spread * .25;
+      hi += spread * .25;
+    }
     min = lo;
     max = hi;
     final first = points.first.date;
@@ -1221,16 +1247,17 @@ class _ChartGeometry {
 }
 
 class _ChartPainter extends CustomPainter {
-  _ChartPainter(this.g, this.p, this.t, this.active, this.focused);
+  _ChartPainter(this.g, this.p, this.t, this.active, this.focused, this.compact);
   final _ChartGeometry g;
   final Palette p;
   final double t;
   final int? active;
-  final bool focused;
+  final bool focused, compact;
+  Color get _ink => compact ? p.mintInk : p.lilacInk;
 
   void _text(Canvas canvas, String text, Offset at, TextAlign align) {
     final painter = TextPainter(
-      text: TextSpan(text: text, style: sansStyle(12, color: p.lilacInk.withValues(alpha: .8))),
+      text: TextSpan(text: text, style: sansStyle(12, color: _ink.withValues(alpha: .8))),
       textDirection: TextDirection.ltr,
     )..layout();
     final dx = align == TextAlign.right ? at.dx - painter.width : at.dx;
@@ -1240,17 +1267,27 @@ class _ChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final grid = Paint()
-      ..color = p.lilacInk.withValues(alpha: .14)
+      ..color = _ink.withValues(alpha: .14)
       ..strokeWidth = 1;
     for (final f in [0.0, .5, 1.0]) {
       final y = g.plot.top + f * g.plot.height;
       canvas.drawLine(Offset(g.plot.left, y), Offset(g.plot.right, y), grid);
       final value = g.min + (g.max - g.min) * (1 - f);
-      _text(canvas, trimNumber(value), Offset(g.plot.left - 8, y + 4), TextAlign.right);
+      if (!compact) _text(canvas, trimNumber(value), Offset(g.plot.left - 8, y + 4), TextAlign.right);
     }
-    _text(canvas, formatDate(g.points.first.date, 'short'), Offset(g.plot.left, size.height - 8), TextAlign.left);
+    final dateY = size.height - 8;
+    _text(canvas, formatDate(g.points.first.date, 'short'), Offset(g.plot.left, dateY), TextAlign.left);
     if (g.points.last.date != g.points.first.date) {
-      _text(canvas, formatDate(g.points.last.date, 'short'), Offset(g.plot.right, size.height - 8), TextAlign.right);
+      _text(canvas, formatDate(g.points.last.date, 'short'), Offset(g.plot.right, dateY), TextAlign.right);
+    }
+    if (compact && g.points.length <= 4) {
+      var previousX = g.plot.left + 19;
+      for (var i = 1; i < g.points.length - 1; i++) {
+        final x = g.coords[i].dx;
+        if (x - previousX < 42 || g.plot.right - x < 61) continue;
+        _text(canvas, formatDate(g.points[i].date, 'short'), Offset(x - 18, dateY), TextAlign.left);
+        previousX = x;
+      }
     }
     if (g.coords.length > 1) {
       final line = Path()..moveTo(g.coords.first.dx, g.coords.first.dy);
@@ -1261,13 +1298,25 @@ class _ChartPainter extends CustomPainter {
         ..lineTo(g.coords.last.dx, g.plot.bottom)
         ..lineTo(g.coords.first.dx, g.plot.bottom)
         ..close();
-      canvas.drawPath(area, Paint()..color = p.lilacInk.withValues(alpha: .07));
-      canvas.drawPath(partial(line, t), strokePaint(p.lilacInk, 2.6)..strokeJoin = StrokeJoin.round);
+      canvas.save();
+      canvas.clipRect(Rect.fromLTWH(g.plot.left, 0, g.plot.width * t, size.height));
+      canvas.drawPath(area, Paint()..shader = LinearGradient(
+        begin: Alignment.topCenter, end: Alignment.bottomCenter,
+        colors: [_ink.withValues(alpha: .2), _ink.withValues(alpha: .015)],
+      ).createShader(g.plot));
+      canvas.restore();
+      canvas.drawPath(partial(line, t), strokePaint(_ink, 2.6)..strokeJoin = StrokeJoin.round);
     }
     for (var i = 0; i < g.coords.length; i++) {
       final on = i == active;
-      canvas.drawCircle(g.coords[i], 5, Paint()..color = on ? p.lilacInk : p.paper);
-      canvas.drawCircle(g.coords[i], 5, strokePaint(p.lilacInk, on ? 6 : 2.5));
+      if (on) {
+        final point = g.coords[i];
+        canvas.drawLine(Offset(point.dx, g.plot.top), Offset(point.dx, g.plot.bottom),
+          Paint()..color = _ink.withValues(alpha: .45)..strokeWidth = 1.5);
+        canvas.drawCircle(point, 13, Paint()..color = _ink.withValues(alpha: .16));
+      }
+      canvas.drawCircle(g.coords[i], 5, Paint()..color = on ? _ink : compact && i == g.coords.length - 1 ? const Color(0xFFBFF36C) : p.paper);
+      canvas.drawCircle(g.coords[i], 5, strokePaint(_ink, on ? 6 : 2.5));
       if (on && focused) canvas.drawCircle(g.coords[i], 11, strokePaint(p.forest, 2));
     }
   }

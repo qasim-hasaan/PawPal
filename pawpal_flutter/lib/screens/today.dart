@@ -8,6 +8,9 @@ import '../logic/care.dart';
 import '../logic/format.dart';
 import '../logic/insights.dart';
 import '../motion.dart';
+import '../pawpal_design.dart';
+import '../shell.dart' show openPetSwitcher;
+import 'task.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -30,6 +33,8 @@ class TodayScreen extends StatelessWidget {
     final next = pending.where((row) => rowStatus(row, today, now) == 'overdue').firstOrNull ?? pending.firstOrNull;
     final name = str(state.settings['name']);
     final width = screenWidth(context);
+
+    if (width <= 640) return _CompactPlan(pet: pet, rows: rows, next: next, name: name);
 
     final hero = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Hero(pet: pet, rows: rows, pending: pending),
@@ -89,6 +94,241 @@ class TodayScreen extends StatelessWidget {
     if (next['category'] == 'walk') return '$name is ready for a walk.';
     if (next['category'] == 'meal') return '$name is looking forward to ${(next['title'] as String).toLowerCase()}.';
     return '${pending.length} things left for $name today.';
+  }
+}
+
+
+class _CompactPlan extends StatelessWidget {
+  const _CompactPlan({required this.pet, required this.rows, required this.next, required this.name});
+  final Json pet;
+  final List<CareRow> rows;
+  final CareRow? next;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final p = context.pal;
+    final today = state.today;
+    final tasks = rows.where((row) => !row.skipped).toList();
+    final done = tasks.where((row) => row.done).length;
+    final completed = rows.where((row) => row.done || row.skipped).length;
+    final collapse = state.settings['collapseDone'] == true;
+    final baseDay = addDays(today, -((weekday(today) - prefs.weekStart + 7) % 7));
+    final greeting = const {'morning': 'Morning', 'afternoon': 'Good afternoon', 'evening': 'Good evening'}[timeOfDay(state.now)] ?? 'Hello';
+    final petId = pet['id'] as String;
+    final pending = next;
+    final still = AppScope.maybeReduced(context);
+    final complete = tasks.isNotEmpty && done == tasks.length;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      DesignHeader(name.isEmpty ? '$greeting!' : '$greeting, $name!'),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(26),
+        child: ColoredBox(
+          color: designForest,
+          child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(flex: 53, child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 17, 14, 18),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text('${formatDate(today, 'weekday')}, ${formatDate(today, 'short')}'.toUpperCase(),
+                  style: sansStyle(11.5, weight: FontWeight.w700, color: designLime)),
+                const Gap(4),
+                InkWell(
+                  onTap: () => context.push('/pet/${Uri.encodeComponent(petId)}'),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: H1(pet['name'] as String, size: 38, color: Colors.white),
+                  ),
+                ),
+                const Gap(5),
+                CountUp(done, style: sansStyle(15.5, color: Colors.white, weight: FontWeight.w600),
+                  format: (v) => tasks.isEmpty ? 'No tasks today' : '${v.round()} of ${tasks.length} tasks done'),
+                const Gap(14),
+                if (tasks.isNotEmpty)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(9),
+                    child: tasks.length <= 7
+                        ? Row(children: [
+                            for (var i = 0; i < tasks.length; i++) ...[
+                              if (i > 0) const Gap(5),
+                              Expanded(child: AnimatedContainer(
+                                duration: still ? Duration.zero : Motion.content,
+                                curve: Motion.easeOut,
+                                height: 7,
+                                decoration: BoxDecoration(color: i < done ? designLime : const Color(0xFF507564),
+                                  borderRadius: BorderRadius.circular(9)),
+                              )),
+                            ],
+                          ])
+                        : LinearProgressIndicator(value: done / tasks.length, minHeight: 7,
+                            color: designLime, backgroundColor: const Color(0xFF507564)),
+                  ),
+              ]),
+            )),
+            Expanded(flex: 47, child: SizedBox(height: 173, child: Stack(fit: StackFit.expand, children: [
+              Positioned.fill(child: _PatPortrait(pet: pet, mood: 'happy', background: designForest, celebrate: complete, rounded: false)),
+              if (complete) Positioned(bottom: 10, left: 10, right: 10, child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: designLime, borderRadius: BorderRadius.circular(18)),
+                  child: Padding(padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Text('All done!', textAlign: TextAlign.center,
+                      style: sansStyle(13, weight: FontWeight.w700, color: designForest))),
+                ),
+              )),
+            ]))),
+          ])),
+        ),
+      ),
+      const Gap(10),
+      Row(children: [
+        for (var i = 0; i < 7; i++)
+          Expanded(child: _PlanDay(day: addDays(baseDay, i), today: today)),
+      ]),
+      const Gap(10),
+      SectionHead('Today’s plan', actions: [
+        Btn('Add task', icon: 'plus', small: true, semanticLabel: 'Add reminder', onPressed: () => editReminder(context)),
+      ]),
+      if (pending != null)
+        DecoratedBox(
+          decoration: BoxDecoration(color: p.butter, borderRadius: BorderRadius.circular(24)),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => showTaskDetail(context, pending, today),
+                child: Row(children: [
+                  Container(
+                    width: 44, height: 44, alignment: Alignment.center,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: p.paper),
+                    child: DesignGlyph((categories[pending.reminder['category']] ?? categories['other']!).icon),
+                  ),
+                  const Gap(12),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(pending.reminder['title'] as String, style: designTitleStyle(20, color: p.ink)),
+                    Text('${rowStatus(pending, today, state.now) == 'overdue' ? 'Overdue' : 'Up next'} · ${formatTime(pending.time)}',
+                      style: sansStyle(14, color: p.butterInk)),
+                  ])),
+                ]),
+              ),
+              const Gap(8),
+              Row(children: [
+                Expanded(child: Btn('Mark done', style: BtnStyle.primary, onPressed: () => state.toggleTask(pending.id, pending.originalDay))),
+                const Gap(8),
+                Expanded(child: Btn('Snooze', semanticLabel: 'Snooze for 10 minutes', onPressed: () => state.snooze(pending.id, pending.originalDay, 10))),
+              ]),
+            ]),
+          ),
+        )
+      else
+        _UpNext(pet: pet, next: null),
+      const Gap(8),
+      for (final row in rows)
+        if (row.key != pending?.key && (!collapse || !(row.done || row.skipped)))
+          _PlanRow(row: row, today: today),
+      Wrap(spacing: 12, children: [
+        if (completed > 0)
+          LinkBtn(collapse ? 'Show $completed completed' : 'Hide $completed completed', onPressed: state.toggleCollapseDone),
+        LinkBtn('Manage today', onPressed: () => context.go('/today/manage')),
+        if (state.visiblePets.length > 1) LinkBtn('Switch pet', onPressed: () => openPetSwitcher(context)),
+        LinkBtn('Search', icon: 'search', onPressed: () => openPalette(context)),
+      ]),
+      const Gap(20),
+      const _QuickActions(),
+      const Gap(20),
+      _StatTiles(petId: petId),
+      const Gap(20),
+      _Week(petId: petId),
+      const Gap(20),
+      _WellnessCard(petId: petId),
+      const Gap(20),
+      _Dates(petId: petId),
+    ]);
+  }
+}
+
+class _PlanDay extends StatelessWidget {
+  const _PlanDay({required this.day, required this.today});
+  final String day, today;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    final selected = day == today;
+    final state = AppScope.of(context);
+    final tasks = careForDay(state.data!, state.activePet!['id'] as String, day)
+        .where((row) => !row.skipped).toList();
+    final done = tasks.where((row) => row.done).length;
+    final still = AppScope.maybeReduced(context);
+    return Semantics(
+      label: '${formatDate(day, 'long')}, $done of ${tasks.length} tasks done', selected: selected, button: true,
+      child: InkWell(
+        onTap: () => context.go('/calendar/$day'),
+        borderRadius: BorderRadius.circular(30),
+        child: ExcludeSemantics(child: Container(
+          alignment: Alignment.center,
+          constraints: const BoxConstraints(minHeight: 66),
+          decoration: BoxDecoration(color: selected ? designForest : null, borderRadius: BorderRadius.circular(30)),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(formatDate(day, 'narrow'), style: sansStyle(11, weight: FontWeight.w700, color: selected ? designLime : p.ink2)),
+            const Gap(3),
+            Text('${localDate(day).day}', style: sansStyle(17, weight: FontWeight.w700, color: selected ? Colors.white : p.ink)),
+            const Gap(5),
+            SizedBox(width: 22, height: 4, child: tasks.isEmpty ? null : ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: ColoredBox(
+                color: selected ? const Color(0xFF507564) : p.lineStrong,
+                child: TweenAnimationBuilder<double>(
+                  duration: still ? Duration.zero : Motion.page, curve: Motion.easeOut,
+                  tween: Tween<double>(end: done / tasks.length),
+                  builder: (_, value, child) => FractionallySizedBox(
+                    alignment: Alignment.centerLeft, widthFactor: value, child: child),
+                  child: ColoredBox(color: selected ? designLime : p.pine),
+                ),
+              ),
+            )),
+          ]),
+        )),
+      ),
+    );
+  }
+}
+
+class _PlanRow extends StatelessWidget {
+  const _PlanRow({required this.row, required this.today});
+  final CareRow row;
+  final String today;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final p = context.pal;
+    final title = row.reminder['title'] as String;
+    final status = rowStatus(row, today, state.now);
+    void toggle() => state.toggleTask(row.id, row.originalDay);
+    return SwipeToToggle(
+      enabled: !row.skipped, done: row.done, onToggle: toggle,
+      child: Row(children: [
+        if (!row.skipped)
+          CheckBtn(checked: row.done, label: row.done ? 'Mark $title not done' : 'Mark $title done', onPressed: toggle, compact: true, glyph: DesignGlyph('check', color: p.mintInk))
+        else
+          SizedBox(width: 44, child: Center(child: PawIcon('skip', size: 16, color: p.ink2))),
+        Expanded(child: InkWell(
+          onTap: () => showTaskDetail(context, row, today),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 55),
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.line))),
+            child: Row(children: [
+              Expanded(child: Text(title, style: sansStyle(16, weight: FontWeight.w700, color: row.done ? p.ink2 : p.ink))),
+              const Gap(8),
+              Muted(row.skipped ? 'Skipped' : row.snoozed && !row.done ? 'Snoozed · ${formatTime(row.time)}'
+                : formatTime(row.time), size: 13.5, color: status == 'overdue' ? p.overdue : null),
+            ]),
+          ),
+        )),
+      ]),
+    );
   }
 }
 
@@ -230,11 +470,11 @@ class _Hero extends StatelessWidget {
 
 /// The hero portrait. Tapping it gives the pet a pat: a hop and a few floating hearts.
 class _PatPortrait extends StatefulWidget {
-  const _PatPortrait({required this.pet, required this.mood, required this.background, required this.celebrate});
+  const _PatPortrait({required this.pet, required this.mood, required this.background, required this.celebrate, this.rounded = true});
   final Json pet;
   final String mood;
   final Color background;
-  final bool celebrate;
+  final bool celebrate, rounded;
   @override
   State<_PatPortrait> createState() => _PatPortraitState();
 }
@@ -257,7 +497,7 @@ class _PatPortraitState extends State<_PatPortrait> {
             child: PressScale(
               child: Stack(fit: StackFit.expand, children: [
                 ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(999)),
+                  borderRadius: widget.rounded ? const BorderRadius.vertical(top: Radius.circular(999)) : BorderRadius.zero,
                   child: PetPortrait(pet: widget.pet, mood: widget.mood, background: widget.background, celebrate: widget.celebrate, poke: _pats),
                 ),
                 Hearts(trigger: _pats, size: 26),
@@ -413,7 +653,7 @@ class _UpNext extends StatelessWidget {
             const Gap(14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(next.reminder['title'] as String, style: serifStyle(23.2, color: p.ink)),
+                InkWell(onTap: () => showTaskDetail(context, next, today), child: H2(next.reminder['title'] as String)),
                 Wrap(spacing: 10, runSpacing: 4, children: [
                   Text(formatTime(next.time), style: sansStyle(16, weight: FontWeight.w600, color: p.ink)),
                   Text(when, style: sansStyle(16, weight: status == 'overdue' ? FontWeight.w600 : FontWeight.w400, color: status == 'overdue' ? p.overdue : p.ink2)),
@@ -502,7 +742,7 @@ class _TimelinePanel extends StatelessWidget {
           day: today,
           parts: true,
           label: '${pet['name']}’s care today',
-          onOpen: (row) => openTask(context, row.id, row.originalDay, today),
+          onOpen: (row) => showTaskDetail(context, row, today),
         ),
         if (done > 0)
           Align(
@@ -583,7 +823,7 @@ class _HoverLiftState extends State<_HoverLift> {
   Widget build(BuildContext context) => MouseRegion(
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
-        child: AnimatedSlide(offset: Offset(0, _hover ? -.025 : 0), duration: Motion.press, child: widget.builder(_hover)),
+        child: AnimatedSlide(offset: Offset(0, _hover && !AppScope.maybeReduced(context) ? -.025 : 0), duration: Motion.press, child: widget.builder(_hover)),
       );
 }
 

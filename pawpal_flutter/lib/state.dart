@@ -67,7 +67,7 @@ class AppState extends ChangeNotifier {
   // Screen state that is not saved, as in the web app.
   String calendarView = 'week', calendarPet = 'active', calendarCategory = 'all';
   late String calendarDay;
-  String wellnessRange = '90', wellnessKind = 'all', wellnessQuery = '';
+  String wellnessRange = 'recent', wellnessKind = 'all', wellnessQuery = '';
   late String expenseMonth;
   int onboardingStep = 0;
   Json onboardingDraft = {};

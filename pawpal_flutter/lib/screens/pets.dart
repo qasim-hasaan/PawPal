@@ -7,6 +7,8 @@ import '../editors.dart';
 import '../logic/care.dart';
 import '../logic/format.dart';
 import '../logic/insights.dart';
+import '../logic/local.dart';
+import '../pawpal_design.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -149,7 +151,6 @@ class PetProfileScreen extends StatelessWidget {
     final state = AppScope.of(context);
     final pet = state.petById(id);
     if (pet == null) return const PetsScreen();
-    final p = context.pal;
     final data = state.data!;
     final today = state.today;
     final width = screenWidth(context);
@@ -177,42 +178,47 @@ class PetProfileScreen extends StatelessWidget {
       ('Usual clinic', str(pet['clinic'])),
       ('Emergency contact', str(pet['emergency'])),
     ].where((f) => f.$2.isNotEmpty).toList();
-    final ink = p.butterInk;
-    final portraitWidth = narrow ? 150.0 : (width * .22).clamp(140, 230).toDouble();
-    final portrait = ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(999)),
-      child: SizedBox(width: portraitWidth, height: portraitWidth * 1.25, child: PetPortrait(pet: pet, mood: 'happy', background: Color.lerp(p.butter, p.ground, .55))),
-    );
-    final pad = (width * .03).clamp(18, 32).toDouble();
-    final copy = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      H1(pet['name'] as String, color: ink, size: (25.6 + .03 * width).clamp(38.4, 60.8).toDouble()),
+
+    final species = str(pet['breed']).isEmpty ? str(pet['species']) : str(pet['breed']);
+    final owner = str(state.settings['name']);
+    final nextBooking = (listOf(data, 'bookings').where((item) =>
+        item['petId'] == id && const {'today', 'upcoming'}.contains(bookingStatus(item, today, state.now))).toList()
+        ..sort((a, b) => '${a['date']}${a['time']}'.compareTo('${b['date']}${b['time']}'))).firstOrNull;
+    final hero = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const DesignBack('Profile', '/profile'),
+      DesignHeader('${pet['name']}’s profile'),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(25),
+        child: AspectRatio(aspectRatio: narrow ? 362 / 290 : 2.25, child: PetPortrait(pet: pet, mood: 'happy')),
+      ),
+      const Gap(24),
+      H2(species.isEmpty ? str(pet['name']) : species, size: 27),
+      const Gap(6),
+      Muted([age, if (owner.isNotEmpty) 'Cared for by $owner', if (pet['archived'] == true) 'Archived']
+        .where((s) => s.isNotEmpty).join(' · ')),
+      if (str(pet['traits']).isNotEmpty) ...[const Gap(8), Muted(str(pet['traits']))],
+      const Gap(20),
+      DesignRow('weight', 'Weight history',
+        detail: latest == null ? 'No measurements yet' : 'Latest measurement · ${formatWeight(latest.kg)}',
+        onTap: pet['archived'] == true ? null : () => context.push('/weight?pet=${Uri.encodeQueryComponent(id)}')),
       const Gap(10),
-      Lede('${_facts(pet, today)}${pet['archived'] == true ? '. Archived.' : ''}', color: ink.withValues(alpha: .85)),
-      if (str(pet['traits']).isNotEmpty) ...[const Gap(10), Text(pet['traits'] as String, style: serifStyle(17.6, color: ink, height: 1.4))],
+      DesignRow('calendar', 'Next appointment', tone: 'butter',
+        detail: nextBooking == null ? 'No upcoming bookings' : '${nextBooking['service']} · ${formatDate(nextBooking['date'] as String, 'short')}',
+        onTap: nextBooking == null ? () => context.go('/bookings') : () => context.push('/booking/${Uri.encodeComponent(nextBooking['id'] as String)}')),
       const Gap(10),
+      DesignRow('camera', '${pet['name']}’s moments', tone: 'blue', detail: plural(memories, 'memory', 'memories'),
+        onTap: pet['archived'] == true ? null : () => context.push('/moments?pet=${Uri.encodeQueryComponent(id)}')),
+      const Gap(16),
       Wrap(spacing: 10, runSpacing: 10, children: [
         Btn('Edit profile', icon: 'edit', style: BtnStyle.primary, onPressed: () => editPet(context, pet)),
+        Btn('All pets', onPressed: () => context.go('/pets')),
         if (pet['archived'] == true)
           Btn('Restore', icon: 'restore', onPressed: () => state.restorePet(id))
         else if (pet['id'] != data['activePetId'])
           Btn('Make active', onPressed: () => state.activatePet(id)),
       ]),
+      const Gap(24),
     ]);
-    final hero = Container(
-      margin: const EdgeInsets.only(bottom: 26),
-      padding: EdgeInsets.fromLTRB(pad, pad, pad, 0),
-      decoration: BoxDecoration(color: p.butter, borderRadius: BorderRadius.circular(30)),
-      child: narrow
-          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              copy,
-              Align(alignment: Alignment.centerRight, child: Padding(padding: const EdgeInsets.only(top: 0), child: portrait)),
-            ])
-          : Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              portrait,
-              SizedBox(width: (width * .03).clamp(18, 36).toDouble()),
-              Expanded(child: Padding(padding: EdgeInsets.only(bottom: pad), child: copy)),
-            ]),
-    );
     Widget panel(String title, List<Widget> children) => RuledPanel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [H2(title), const Gap(10), ...children]),
         );
@@ -256,16 +262,6 @@ class PetProfileScreen extends StatelessWidget {
       ]),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          onPressed: () => context.go('/pets'),
-          icon: PawIcon('left', size: 20, color: p.ink2),
-          label: Text('All pets', style: sansStyle(16, weight: FontWeight.w600, color: p.ink2)),
-          style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(44, 44)), overlayColor: WidgetStatePropertyAll(Colors.transparent)),
-        ),
-      ),
-      const Gap(8),
       hero,
       width > 899 ? Grid(columns: 2, gap: 32, runGap: 26, children: panels) : Column(children: [for (final (i, panel) in panels.indexed) ...[if (i > 0) const Gap(26), panel]]),
     ]);

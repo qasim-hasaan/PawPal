@@ -892,14 +892,15 @@ class _TaskSheetState extends State<TaskSheet> {
 
 // ---------- journal entries ----------
 
-Future<void> editEntry(BuildContext context, {Json? entry, String kind = 'weight'}) {
+Future<void> editEntry(BuildContext context, {Json? entry, String kind = 'weight', String? petId}) {
   final state = AppScope.read(context);
   if (entry == null && state.activePet == null) return editPet(context);
-  return openEditor(context, EntryEditor(entry: entry, kind: kind));
+  return openEditor(context, EntryEditor(entry: entry, kind: kind, petId: petId));
 }
 
 class EntryEditor extends StatefulWidget {
-  const EntryEditor({super.key, this.entry, this.kind = 'weight'});
+  const EntryEditor({super.key, this.entry, this.kind = 'weight', this.petId});
+  final String? petId;
   final Json? entry;
   final String kind;
   @override
@@ -907,7 +908,7 @@ class EntryEditor extends StatefulWidget {
 }
 
 class _EntryEditorState extends State<EntryEditor> {
-  late final Json e = widget.entry ?? {'kind': widget.kind, 'date': AppScope.read(context).today};
+  late final Json e = widget.entry ?? {'kind': widget.kind, 'date': AppScope.read(context).today, if (widget.petId != null) 'petId': widget.petId};
   late String _kind = e['kind'] as String;
   late String _date = e['date'] as String;
   late String _followUp = str(e['followUp']), _nextDue = str(e['nextDue']);
@@ -967,7 +968,7 @@ class _EntryEditorState extends State<EntryEditor> {
     final notes = _c['notes']!.text.trim();
     String? text(String key) => _text(_c[key]!);
     final entry = widget.entry;
-    final next = <String, dynamic>{'id': entry?['id'] ?? newId(), 'petId': entry?['petId'] ?? state.activePet!['id'], 'kind': k, 'date': _date, 'notes': notes};
+    final next = <String, dynamic>{'id': entry?['id'] ?? newId(), 'petId': entry?['petId'] ?? widget.petId ?? state.activePet!['id'], 'kind': k, 'date': _date, 'notes': notes};
     if (_time.isNotEmpty) next['time'] = _time;
     if (k == 'weight') {
       final value = num.tryParse(_c['weight']!.text.trim().replaceAll(',', '.')) ?? 0;

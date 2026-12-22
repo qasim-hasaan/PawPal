@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pawpal/browser/browser.dart';
 import 'package:pawpal/logic/backup.dart';
@@ -237,6 +238,84 @@ void main() {
     await tester.tap(find.text('Expenses'));
     await tester.pumpAndSettle();
     expect(find.text('Expenses'), findsWidgets);
+    await finish(tester, state);
+  });
+
+  testWidgets('PawPal 02 detail screens show saved records and return to their tabs', (tester) async {
+    final store = MemoryStore()..setItem(Keys.mode, 'demo');
+    final state = await start(tester, store: store, size: const Size(402, 873));
+    final router = GoRouter.of(tester.element(find.text('PawPal').first));
+    final petId = state.activePet!['id'] as String;
+    final task = careForDay(state.data!, petId, state.today).firstWhere((row) => !row.done && !row.skipped);
+    final provider = listOf(state.data!, 'providers').first;
+    final booking = state.book({
+      'providerId': provider['id'],
+      'petId': petId,
+      'service': 'Test grooming visit',
+      'date': addDays(state.today, 2),
+      'time': '10:00',
+      'minutes': 45,
+    })!;
+    final momentId = newId();
+    expect(state.commit((draft) {
+      listOf(draft, 'memories').add({
+        'id': momentId, 'petId': petId, 'title': 'Lakeside', 'date': state.today,
+        'notes': 'The water was calm.',
+      });
+    }), isTrue);
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    final before = store.getItem(Keys.demo);
+
+    final taskTitle = find.text(task.reminder['title'] as String).first;
+    await tester.ensureVisible(taskTitle);
+    await tester.tap(taskTitle);
+    await tester.pumpAndSettle();
+    expect(find.text('Task actions'), findsOneWidget);
+    await tester.ensureVisible(find.text('Task actions'));
+    await tester.tap(find.text('Task actions'));
+    await tester.pumpAndSettle();
+    expect(find.text('Move this occurrence'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Today').first);
+    await tester.tap(find.text('Today').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Today’s plan'), findsOneWidget);
+
+    await tester.tap(find.text('Wellness').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Weight trend'), findsOneWidget);
+    await tester.tap(find.byTooltip('Weight history'));
+    await tester.pumpAndSettle();
+    expect(find.text('All measurements'), findsOneWidget);
+
+    router.go('/moments');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lakeside').first);
+    await tester.pumpAndSettle();
+    expect(find.text('The water was calm.'), findsOneWidget);
+    expect(find.text('Share'), findsOneWidget);
+
+    router.go('/services');
+    await tester.pumpAndSettle();
+    final view = find.text('View booking  →');
+    await tester.ensureVisible(view);
+    await tester.tap(view);
+    await tester.pumpAndSettle();
+    expect(find.text('Booking details'), findsOneWidget);
+    expect(find.text('Test grooming visit'), findsOneWidget);
+    expect(GoRouterState.of(tester.element(find.text('Booking details'))).pathParameters['id'], booking);
+    expect(find.text('Reschedule'), findsOneWidget);
+
+    router.go('/profile');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pet profile  →'));
+    await tester.pumpAndSettle();
+    expect(find.text('Milo’s profile'), findsOneWidget);
+    expect(find.text('Next appointment'), findsOneWidget);
+    expect(store.getItem(Keys.demo), before);
+    expect(tester.takeException(), isNull);
     await finish(tester, state);
   });
 

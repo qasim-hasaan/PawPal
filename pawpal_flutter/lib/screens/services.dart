@@ -10,6 +10,7 @@ import '../logic/care.dart';
 import '../logic/format.dart';
 import '../logic/local.dart';
 import '../motion.dart';
+import '../pawpal_design.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -81,12 +82,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
     final columns = width > 1180 ? 3 : width > 640 ? 2 : 1;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      PageHead('Services',
-          lede: 'The vets, groomers, walkers and sitters you use, and the visits you book with them. Bookings go on Today.',
-          actions: [
-            Btn('Add a provider', icon: 'plus', style: BtnStyle.primary, onPressed: () => editProvider(context)),
-            Btn('My bookings', icon: 'calendar', onPressed: () => context.go('/bookings')),
-          ]),
+      DesignHeader('Services', contextLabel: str(state.activePet?['name']),
+        action: IconBtn('calendar', label: 'My bookings', glyph: const DesignGlyph('calendar'), onPressed: () => context.go('/bookings'))),
       if (upcoming.isNotEmpty) ...[_NextBooking(booking: upcoming.first, more: upcoming.length - 1), const Gap(24)],
       if (all.isEmpty)
         EmptyState(
@@ -98,7 +95,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
           onAction: () => editProvider(context),
         )
       else ...[
-        SearchBox(controller: _query, label: 'Search providers and services', onChanged: (_) => setState(() {})),
+        const SectionHead('Find care'),
+        SearchBox(controller: _query, label: 'Search providers and services', glyph: const Center(widthFactor: 1, child: DesignGlyph('pin')), onChanged: (_) => setState(() {})),
         const Gap(12),
         PillRow(label: 'Filter providers', children: [
           FilterPill('All', selected: _kind == 'all', onTap: () => setState(() => _kind = 'all')),
@@ -108,13 +106,6 @@ class _ServicesScreenState extends State<ServicesScreen> {
           FilterPill('Saved', icon: 'bookmark', selected: _saved, onTap: () => setState(() => _saved = !_saved)),
         ]),
         const Gap(12),
-        Row(children: [
-          Expanded(child: Semantics(liveRegion: true, child: Muted(plural(list.length, 'provider'), size: 14.4))),
-          SizedBox(
-            width: 200,
-            child: Select(label: 'Sort', value: _sort, options: const {'name': 'Sort: Name', 'recent': 'Sort: Recently booked', 'price': 'Sort: Lowest price'}, onChanged: (v) => setState(() => _sort = v)),
-          ),
-        ]),
         const Gap(14),
         if (list.isEmpty)
           EmptyState(
@@ -126,45 +117,117 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onAction: _clear,
           )
         else
-          Grid(columns: columns, gap: 14, children: [for (final provider in list) _ProviderCard(provider: provider, lastBooked: lastBooked[provider['id']])]),
+          Grid(columns: columns, gap: 8, children: [for (final provider in list)
+            if (columns == 1) DesignRow(kindOf(provider).icon, str(provider['name']), tone: kindOf(provider).tone,
+              detail: [kindOf(provider).label, str(provider['address'])].where((s) => s.isNotEmpty).join(' · '),
+              onTap: () => context.push('/provider/${Uri.encodeComponent(provider['id'] as String)}'),
+              trailing: lowestPrice(provider) == null ? null : Text('From ${_price(lowestPrice(provider))}', style: sansStyle(13, weight: FontWeight.w700)))
+            else _ProviderCard(provider: provider, lastBooked: lastBooked[provider['id']]),
+          ]),
+        const Gap(14),
+        Row(children: [
+          Expanded(child: Semantics(liveRegion: true, child: Muted(plural(list.length, 'provider'), size: 14.4))),
+          SizedBox(
+            width: 200,
+            child: Select(label: 'Sort', value: _sort, options: const {'name': 'Sort: Name', 'recent': 'Sort: Recently booked', 'price': 'Sort: Lowest price'}, onChanged: (v) => setState(() => _sort = v)),
+          ),
+        ]),
+
       ],
-      const Gap(24),
+      const Gap(16),
+      Align(alignment: Alignment.centerLeft, child: Btn('Add a provider', icon: 'plus', onPressed: () => editProvider(context))),
+      const Gap(16),
       const Muted('PawPal does not search for businesses or take payments. Providers, prices and bookings are what you enter, and they stay on this device.', size: 13.8),
     ]);
   }
 }
 
-class _NextBooking extends StatelessWidget {
+class _NextBooking extends StatefulWidget {
   const _NextBooking({required this.booking, required this.more});
   final Json booking;
   final int more;
   @override
+  State<_NextBooking> createState() => _NextBookingState();
+}
+
+class _NextBookingState extends State<_NextBooking> {
+  bool _pressed = false;
+  void _press(bool down) {
+    if (_pressed != down) setState(() => _pressed = down);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final p = context.pal;
-    final pet = state.petById(booking['petId'] as String?);
+    final reduced = AppScope.maybeReduced(context);
+    final booking = widget.booking, more = widget.more;
     final date = booking['date'] as String;
-    return ToneCard(
-      tone: 'butter',
-      child: Row(children: [
-        Avatar(pet, size: 52),
+    final day = localDate(date);
+    final when = relativeDay(date, state.today);
+    void open() => context.push('/booking/${Uri.encodeComponent(booking['id'] as String)}');
+    final card = AnimatedContainer(
+      duration: reduced ? Duration.zero : Motion.press,
+      curve: Motion.easeOut,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: _pressed ? Color.lerp(designForest, Colors.black, .22) : designForest, borderRadius: BorderRadius.circular(25)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          Expanded(child: Text('UPCOMING BOOKING', style: sansStyle(11, weight: FontWeight.w700, color: designLime))),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            decoration: BoxDecoration(color: designLime, borderRadius: BorderRadius.circular(99)),
+            child: Text('${when[0].toUpperCase()}${when.substring(1)}', style: sansStyle(13, weight: FontWeight.w700, color: designForest)),
+          ),
+        ]),
+        const Gap(12),
+        Row(children: [
+          Container(
+            constraints: const BoxConstraints(minWidth: 64, minHeight: 68),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(color: designGold, borderRadius: BorderRadius.circular(18)),
+            child: Column(children: [
+              Text(monthNames[day.month - 1].substring(0, 3).toUpperCase(),
+                style: sansStyle(12, weight: FontWeight.w800, color: designForest)),
+              Text('${day.day}', style: designTitleStyle(30, color: designForest)),
+            ]),
+          ),
+          const Gap(16),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(formatTime(booking['time'] as String), style: designTitleStyle(34, color: designLime)),
+            Text(str(booking['service']), style: designTitleStyle(22, color: Colors.white)),
+            Text('${_providerName(state.data!, booking)} · Confirmed', style: sansStyle(14.5, color: Colors.white)),
+          ])),
+        ]),
         const Gap(14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Next booking', style: sansStyle(13.6, weight: FontWeight.w700, color: p.butterInk)),
-            const Gap(2),
-            Text('${booking['service']}${pet != null ? ' for ${pet['name']}' : ''}', style: serifStyle(21, color: p.butterInk, height: 1.15)),
-            const Gap(2),
-            Text(
-              '${formatDate(date, 'long')} at ${formatTime(booking['time'] as String)} (${relativeDay(date, state.today)}), ${_providerName(state.data!, booking)}',
-              style: sansStyle(15, color: p.butterInk),
-            ),
-            if (more > 0) Text('${plural(more, 'more booking')} after this.', style: sansStyle(13.8, color: p.butterInk)),
-          ]),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: designLime, foregroundColor: designForest,
+            minimumSize: const Size(0, 44)),
+          onPressed: open,
+          child: const Text('View booking  →'),
         ),
-        const Gap(10),
-        Btn('View', small: true, onPressed: () => context.go('/bookings')),
+        if (more > 0)
+          TextButton(onPressed: () => context.go('/bookings'),
+            child: Text(plural(more, 'more booking'), style: sansStyle(14, color: Colors.white))),
       ]),
+    );
+    // Pressing the card dips it slightly and darkens it; under reduced motion only the colour changes, instantly.
+    // A drag that turns into a scroll cancels the press.
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTapDown: (_) => _press(true),
+        onTapUp: (_) => _press(false),
+        onTapCancel: () => _press(false),
+        onTap: open,
+        excludeFromSemantics: true, // the View booking button is the accessible way in
+        child: AnimatedScale(
+          scale: _pressed && !reduced ? .985 : 1,
+          duration: reduced ? Duration.zero : Motion.press,
+          curve: Motion.easeOut,
+          child: card,
+        ),
+      ),
     );
   }
 }
@@ -822,10 +885,82 @@ class BookingsScreen extends StatelessWidget {
   }
 }
 
+
+class BookingDetailScreen extends StatelessWidget {
+  const BookingDetailScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final data = state.data!;
+    final booking = bookingById(data, id);
+    if (booking == null) {
+      return const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        DesignBack('Services', '/services'),
+        H1('Booking unavailable'),
+        Muted('This booking is no longer saved.'),
+      ]);
+    }
+    final provider = providerById(data, booking['providerId'] as String?);
+    final pet = state.petById(booking['petId'] as String?);
+    final kind = kindOf(provider);
+    final start = bookingStart(booking);
+    final minutes = (booking['minutes'] as num?)?.toInt();
+    final time = formatTime(clockTime(start));
+    final status = bookingStatus(booking, state.today, state.now);
+    final service = provider == null ? null : servicesOf(provider)
+        .where((item) => item['id'] == booking['serviceId'] || item['name'] == booking['service'])
+        .firstOrNull;
+    final description = str(booking['notes']).isNotEmpty ? str(booking['notes']) : str(service?['notes']);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const DesignBack('Services', '/services'),
+      const DesignHeader('Booking details'),
+      Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(color: designForest, borderRadius: BorderRadius.circular(24)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          DecoratedBox(
+            decoration: BoxDecoration(color: designLime, borderRadius: BorderRadius.circular(30)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 20),
+              child: Text(switch (status) {
+                'completed' => 'Completed', 'canceled' => 'Canceled',
+                'past' => 'Needs an update', _ => 'Confirmed',
+              }, style: sansStyle(13, weight: FontWeight.w700, color: designForest)),
+            ),
+          ),
+          const Gap(18),
+          H1(str(booking['service']), size: 32, color: Colors.white),
+          const Gap(10),
+          Text(formatDate(booking['date'] as String), style: sansStyle(18, weight: FontWeight.w700, color: Colors.white)),
+          Text(minutes == null ? time : '$time – ${formatTime(clockTime(start.add(Duration(minutes: minutes))))}',
+            style: sansStyle(16, color: Colors.white)),
+        ]),
+      ),
+      const Gap(20),
+      DesignRow(kind.icon, _providerName(data, booking), tone: kind.tone,
+        detail: [kind.label, str(provider?['address'])].where((s) => s.isNotEmpty).join(' · '),
+        onTap: provider == null ? null : () => context.push('/provider/${Uri.encodeComponent(provider['id'] as String)}')),
+      if (pet != null) ...[
+        const Gap(10),
+        DesignRow('paw', str(pet['name']),
+          detail: [str(pet['breed']), ageText(pet['birthday'] as String?, state.today)].where((s) => s.isNotEmpty).join(' · '),
+          onTap: () => context.push('/pet/${Uri.encodeComponent(pet['id'] as String)}')),
+      ],
+      if (description.isNotEmpty) ...[const Gap(28), const H2('What’s included'), const Gap(10), Muted(description)],
+      const Gap(24),
+      BookingCard(booking: booking, actionsOnly: true),
+      const Gap(10),
+      Btn('Back to services', style: BtnStyle.primary, large: true, onPressed: () => context.go('/services')),
+    ]);
+  }
+}
+
 class BookingCard extends StatelessWidget {
-  const BookingCard({super.key, required this.booking, this.compact = false});
+  const BookingCard({super.key, required this.booking, this.compact = false, this.actionsOnly = false});
   final Json booking;
-  final bool compact;
+  final bool compact, actionsOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -853,7 +988,7 @@ class BookingCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: p.paper, border: Border.all(color: p.line), borderRadius: BorderRadius.circular(20)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (!actionsOnly) Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Tile(kind.icon, tone: kind.tone, size: 44),
             const Gap(12),
             Expanded(
@@ -875,6 +1010,7 @@ class BookingCard extends StatelessWidget {
           if (!compact || open || status == 'past') ...[
             const Gap(12),
             Wrap(spacing: 8, runSpacing: 8, children: [
+              if (!actionsOnly) Btn('View booking', small: true, onPressed: () => context.push('/booking/${Uri.encodeComponent(id)}')),
               if (open || status == 'past') Btn('Mark done', icon: 'check', small: true, onPressed: () => completeVisit(context, booking)),
               if (open) Btn('Reschedule', icon: 'move', small: true, onPressed: () => openEditor(context, RescheduleEditor(booking: booking))),
               if (open)

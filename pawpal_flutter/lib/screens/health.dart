@@ -11,6 +11,7 @@ import '../logic/format.dart';
 import '../logic/insights.dart';
 import '../logic/local.dart';
 import '../motion.dart';
+import '../pawpal_design.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -20,14 +21,18 @@ import '../widgets.dart';
 const _recordKinds = {'vet', 'vaccine', 'medication'};
 
 class RecordsScreen extends StatefulWidget {
-  const RecordsScreen({super.key});
+  const RecordsScreen({super.key, this.documents = false, this.petId});
+  final bool documents;
+  final String? petId;
   @override
   State<RecordsScreen> createState() => _RecordsScreenState();
 }
 
 class _RecordsScreenState extends State<RecordsScreen> {
   final _query = TextEditingController();
-  String _pet = 'all', _type = 'all', _period = 'all';
+  late String _pet = widget.petId ?? 'all';
+  late String _type = widget.documents ? 'docs' : 'all';
+  String _period = 'all';
 
   @override
   void dispose() {
@@ -154,14 +159,18 @@ class _RecordsScreenState extends State<RecordsScreen> {
 // ---------- weight history ----------
 
 class WeightHistoryScreen extends StatefulWidget {
-  const WeightHistoryScreen({super.key});
+  const WeightHistoryScreen({super.key, this.petId});
+  final String? petId;
   @override
   State<WeightHistoryScreen> createState() => _WeightHistoryScreenState();
 }
 
 class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
   String? _selected;
+  bool _allWeights = false;
+  late String? _petId = widget.petId;
   final _fix = TextEditingController();
+  final _sourceKey = GlobalKey();
   String? _message;
 
   @override
@@ -170,11 +179,20 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
     super.dispose();
   }
 
-  void _select(WeightPoint point) => setState(() {
-        _selected = point.id;
-        _fix.text = trimNumber(toUnit(point.kg, prefs.unit), 2);
-        _message = null;
+  void _select(WeightPoint point, {bool reveal = false}) {
+    setState(() {
+      _selected = point.id;
+      _fix.text = trimNumber(toUnit(point.kg, prefs.unit), 2);
+      _message = null;
+    });
+    if (reveal) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_sourceKey.currentContext case final target?) {
+          Scrollable.ensureVisible(target, alignment: .15);
+        }
       });
+    }
+  }
 
   void _correct(AppState state, Json entry) {
     final unit = prefs.unit;
@@ -195,66 +213,46 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final p = context.pal;
-    final pet = state.activePet!;
+    final pet = state.visiblePets.where((item) => item['id'] == _petId).firstOrNull ?? state.activePet!;
     final data = state.data!;
     final unit = prefs.unit;
     final series = weightSeries(data, pet['id'] as String);
     final entries = {for (final e in listOf(data, 'entries')) e['id']: e};
     final selected = entries[_selected];
-    final last30 = inRange(series, '30', state.today);
-    final change30 = last30.length >= 2 ? last30.last.kg - last30.first.kg : null;
     final pets = state.visiblePets;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const BackLink('Wellness', '/wellness'),
-      PageHead('Weight history', lede: 'Every weight you recorded for ${pet['name']}. Tap a point to see the entry and correct it.', actions: [
-        Btn('Log weight', icon: 'plus', style: BtnStyle.primary, onPressed: () => editEntry(context, kind: 'weight')),
-        Segmented<String>(label: 'Weight unit', options: const {'kg': 'kg', 'lb': 'lb'}, value: unit, onChanged: state.setUnit),
-      ]),
+      const DesignBack('Wellness', '/wellness'),
+      const DesignHeader('Weight history'),
       if (pets.length > 1) ...[
         PillRow(label: 'Pet', children: [
           for (final item in pets)
             FilterPill(item['name'] as String, selected: item['id'] == pet['id'], onTap: () {
-              setState(() => _selected = null);
-              state.activatePet(item['id'] as String);
+              setState(() {
+                _selected = null;
+                _petId = item['id'] as String;
+              });
             }),
         ]),
         const Gap(16),
       ],
       if (series.isEmpty)
-        EmptyState(pet: pet, title: 'No weights yet', body: 'Weigh ${pet['name']} and record it here. The trend appears from the second weight.', actionLabel: 'Log weight', onAction: () => editEntry(context, kind: 'weight'))
+        EmptyState(pet: pet, title: 'No weights yet', body: 'Weigh ${pet['name']} and record it here. The trend appears from the second weight.', actionLabel: 'Log weight', onAction: () => editEntry(context, kind: 'weight', petId: pet['id'] as String))
       else ...[
-        ToneCard(
-          tone: 'lilac',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Wrap(spacing: 16, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.end, children: [
-              CountUp(toUnit(series.last.kg, unit), style: serifStyle(40, color: p.lilacInk, height: 1), format: (v) => '${trimNumber(v, 1)} $unit'),
-              if (change30 != null)
-                Text('${formatWeightChange(change30)} in 30 days', style: sansStyle(16, weight: FontWeight.w600, color: p.lilacInk)),
-            ]),
-            const Gap(4),
-            Text('Latest, ${formatDate(series.last.date, 'long')}', style: sansStyle(14.4, color: p.lilacInk)),
-            const Gap(14),
-            if (series.length == 1)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 18),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${pet['name']}’s weight trend', style: serifStyle(20, color: p.lilacInk)),
-                  const Gap(4),
-                  Text('Add a second weight to see a trend. Days without a weight are never drawn as zero.', style: sansStyle(15.5, color: p.lilacInk)),
-                  const Gap(12),
-                  Btn('Log second weight', icon: 'plus', small: true, onPressed: () => editEntry(context, kind: 'weight')),
-                ]),
-              )
-            else
-              WeightChart(points: series, unit: unit, title: '${pet['name']}’s weight, all time', onSelect: _select),
-          ]),
+        DesignWeightCard(
+          points: _allWeights ? series : series.reversed.take(4).toList().reversed.toList(),
+          title: '${pet['name']}’s weight history',
+          range: series.length > 4
+              ? Btn(_allWeights ? 'All logs' : 'Last 4 logs', small: true, onPressed: () => setState(() => _allWeights = !_allWeights))
+              : StatusChip(plural(series.length, 'log')),
+          onSelect: _select,
         ),
         Grow(
           alignment: Alignment.topCenter,
           child: selected == null
               ? const SizedBox(width: double.infinity)
               : Padding(
+                  key: _sourceKey,
                   padding: const EdgeInsets.only(top: 18),
                   child: RuledPanel(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -281,31 +279,23 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
                 ),
         ),
         const Gap(26),
-        const SectionHead('All entries'),
-        for (final point in series.reversed)
-          Container(
-            decoration: BoxDecoration(border: Border(top: BorderSide(color: p.line))),
-            child: InkWell(
-              onTap: () => _select(point),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-                child: Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(formatDate(point.date, 'long'), style: sansStyle(15.5, weight: point.id == _selected ? FontWeight.w700 : FontWeight.w500)),
-                      if (truthy(entries[point.id]?['notes'])) Muted(entries[point.id]!['notes'] as String, size: 14),
-                    ]),
-                  ),
-                  Text(formatWeight(point.kg), style: sansStyle(16, weight: FontWeight.w700)),
-                  IconBtn('edit', quiet: true, label: 'Edit the weight from ${formatDate(point.date)}', onPressed: () {
-                    final entry = entries[point.id];
-                    if (entry != null) editEntry(context, entry: entry);
-                  }),
-                ]),
-              ),
-            ),
-          ),
+
+        const SectionHead('All measurements'),
+        for (final point in series.reversed) ...[
+          DesignRow('weight', formatDate(point.date),
+            detail: truthy(entries[point.id]?['notes']) ? str(entries[point.id]?['notes'])
+              : point.id == series.last.id ? 'Latest weight' : 'Weight log',
+            tone: point.id == series.last.id ? 'lime' : 'mint',
+            onTap: () => _select(point, reveal: true),
+            trailing: Text(formatWeight(point.kg), style: sansStyle(14, weight: FontWeight.w700))),
+          const Gap(7),
+        ],
       ],
+      const Gap(18),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        if (series.isNotEmpty) Btn('Log weight', icon: 'plus', style: BtnStyle.primary, onPressed: () => editEntry(context, kind: 'weight', petId: pet['id'] as String)),
+        Segmented<String>(label: 'Weight unit', options: const {'kg': 'kg', 'lb': 'lb'}, value: unit, onChanged: state.setUnit),
+      ]),
     ]);
   }
 }

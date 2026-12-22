@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../art.dart';
+import '../editors.dart';
+import '../pawpal_design.dart';
 import '../kit.dart';
 import '../logic/care.dart';
 import '../logic/format.dart';
@@ -65,14 +67,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: InkWell(
               onTap: tap,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
                 child: Row(children: [
-                  Tile(icon, tone: tone),
+                  AnimatedContainer(
+                    duration: reduced ? Duration.zero : Motion.content,
+                    curve: Motion.easeOut,
+                    width: 36, height: 36,
+                    decoration: BoxDecoration(
+                      color: open ? designLime : switch (tone) {
+                        'butter' => p.butter, 'lilac' => p.lilac, 'peach' => p.peach, _ => p.mint,
+                      },
+                      borderRadius: BorderRadius.circular(open ? 12 : 18),
+                    ),
+                    alignment: Alignment.center,
+                    child: DesignGlyph(icon, color: open ? designForest : p.ink),
+                  ),
                   const Gap(14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(title, style: sansStyle(16.5, weight: FontWeight.w700)),
-                      Muted(detail, size: 14.4),
+                      if (open || id == 'bookings' || id == 'saved' || id == 'inbox') Muted(detail, size: 13),
                     ]),
                   ),
                   AnimatedRotation(
@@ -116,7 +130,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         line(
           '${providerById(data, b['providerId'] as String?)?['name'] ?? b['providerName'] ?? 'Provider removed'}',
           '${b['service']}, ${formatDate(b['date'] as String, 'short')} at ${formatTime(b['time'] as String)}',
-          () => context.go('/bookings'),
+          () => context.push('/booking/${Uri.encodeComponent(b['id'] as String)}'),
           trailing: StatusChip(
             switch (bookingStatus(b, state.today, state.now)) { 'completed' => 'Completed', 'canceled' => 'Canceled', 'past' => 'Needs an update', _ => 'Upcoming' },
             tone: upcoming.contains(b) ? 'butter' : 'paper',
@@ -152,7 +166,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         height: 64,
         alignment: Alignment.center,
         decoration: BoxDecoration(color: p.butter, shape: BoxShape.circle),
-        child: name.isEmpty ? PawIcon('user', size: 28, color: p.butterInk) : Text(name.characters.first.toUpperCase(), style: serifStyle(28, color: p.butterInk)),
+        clipBehavior: Clip.antiAlias,
+        child: state.mode == 'demo' ? Image.asset('assets/images/pawpal-02-62d8c764660a2394.png', width: 64, height: 64, fit: BoxFit.cover, excludeFromSemantics: true)
+          : name.isEmpty ? PawIcon('user', size: 28, color: p.butterInk)
+          : Text(name.characters.first.toUpperCase(), style: designTitleStyle(28, color: p.butterInk)),
       ),
       const Gap(16),
       Expanded(
@@ -163,7 +180,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Btn('Save', style: BtnStyle.primary, onPressed: () => _saveName(state)),
               ])
             : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                H1(name.isEmpty ? 'Your profile' : name),
+                H2(name.isEmpty ? 'Your profile' : name, size: 22),
                 Muted(pets.isEmpty ? 'No pets yet' : 'Caring for ${listText([for (final pet in pets) pet['name'] as String])}', size: 15.5),
               ]),
       ),
@@ -174,18 +191,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
         })),
     ]);
 
+
+    final active = state.activePet;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Gap(8),
-      head,
-      const Gap(8),
-      const Muted('Your name is used in greetings only. It stays on this device.', size: 13.6),
-      const Gap(24),
-      tile('pets', 'paw', 'My pets', pets.isEmpty ? 'Add your first pet' : listText([for (final pet in pets) pet['name'] as String]), route: '/pets', tone: 'butter'),
-      tile('bookings', 'calendar', 'My bookings', '${upcoming.length} upcoming, ${past.length} past', body: bookingsBody, tone: 'butter'),
-      tile('saved', 'bookmark', 'Saved', '${plural(savedMoments.length, 'moment')}, ${plural(savedProviders.length, 'provider')}', body: savedBody, tone: 'lilac'),
+      DesignHeader('Profile', contextLabel: 'PawPal / Your account',
+        action: IconBtn('settings', label: 'Settings', glyph: const DesignGlyph('settings'), onPressed: () => context.go('/settings'))),
+      Material(
+        color: p.mint,
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(padding: const EdgeInsets.all(15), child: head),
+      ),
+      const Gap(22),
+      SectionHead('My pets', actions: [
+        Btn('Add pet', icon: 'plus', small: true, onPressed: () => editPet(context)),
+      ]),
+      if (active != null)
+        Material(
+          color: designForest,
+          borderRadius: BorderRadius.circular(21),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.push('/pet/${Uri.encodeComponent(active['id'] as String)}'),
+            child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Expanded(child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  H2(str(active['name']), color: Colors.white),
+                  const Gap(4),
+                  Text([str(active['breed']), ageText(active['birthday'] as String?, state.today)]
+                    .where((s) => s.isNotEmpty).join(' · '), style: sansStyle(14, color: Colors.white)),
+                  const Gap(6),
+                  Text('Pet profile  →', style: sansStyle(13.5, color: designLime, weight: FontWeight.w700)),
+                ]),
+              )),
+              SizedBox(width: screenWidth(context) <= 380 ? 88 : 114, height: 104,
+                child: Stack(children: [Positioned.fill(child: PetPortrait(pet: active, mood: 'happy'))])),
+            ])),
+          ),
+        ),
+      Align(alignment: Alignment.centerLeft, child: LinkBtn('Manage pets', onPressed: () => context.go('/pets'))),
+      const Gap(18),
+      const SectionHead('Care library'),
+      Material(
+        color: p.paper, borderRadius: BorderRadius.circular(22), clipBehavior: Clip.antiAlias,
+        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Column(children: [
+      tile('bookings', 'calendar', 'Bookings', '${upcoming.length} upcoming, ${past.length} past', body: bookingsBody, tone: 'butter'),
+      tile('saved', 'bookmark', 'Saved items', '${plural(savedMoments.length, 'moment')}, ${plural(savedProviders.length, 'provider')}', body: savedBody, tone: 'lilac'),
       tile('records', 'records', 'Health records', 'Visits, vaccinations, medications and documents', route: '/records', tone: 'lilac'),
       tile('weight', 'weight', 'Weight history', 'Every weight, with corrections', route: '/weight', tone: 'lilac'),
-      tile('insights', 'insights', 'Insights', 'How the routine went, counted from your records', route: '/insights'),
+      tile('insights', 'insights', 'Care insights', 'How the routine went, counted from your records', route: '/insights'),
+        ])),
+      ),
+      const Gap(20),
+      const SectionHead('More'),
+      DesignRow('search', 'Search PawPal', onTap: () => openPalette(context)),
       tile('expenses', 'expenses', 'Expenses', 'What you spent on care', route: '/expenses', tone: 'butter'),
       tile('calendar', 'calendar', 'Calendar', 'The month at a glance', route: '/calendar', tone: 'peach'),
       tile('inbox', 'bell', 'Inbox', state.unread > 0 ? plural(state.unread, 'unread item') : 'All caught up', route: '/inbox'),

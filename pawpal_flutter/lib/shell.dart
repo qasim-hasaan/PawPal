@@ -1,6 +1,4 @@
 // Routing and the app chrome: sidebar or bottom tabs, top bar, banners, toast and the search shortcut.
-import 'dart:ui' show ImageFilter;
-
 import 'package:animations/animations.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +9,8 @@ import 'art.dart';
 import 'editors.dart';
 import 'logic/care.dart';
 import 'motion.dart';
+import 'pawpal_design.dart';
+import 'screens/task.dart';
 import 'screens/calendar.dart';
 import 'screens/health.dart';
 import 'screens/moments.dart';
@@ -57,7 +57,7 @@ GoRouter buildRouter(AppState state) {
         path: path,
         pageBuilder: (_, route) => page(
           route,
-          _Scroll(child: needsPet ? Builder(builder: (context) => AppScope.of(context).activePet == null ? const PetsScreen() : build(route)) : build(route)),
+          _Scroll(detail: _designDetail(route.matchedLocation), child: needsPet ? Builder(builder: (context) => AppScope.of(context).activePet == null ? const PetsScreen() : build(route)) : build(route)),
         ),
       );
 
@@ -91,21 +91,27 @@ GoRouter buildRouter(AppState state) {
         builder: (_, route, child) => Shell(location: route.matchedLocation, child: child),
         routes: [
           screen('/today', (_) => const TodayScreen()),
+          screen('/task/:id/:day/:view', (route) => TaskDetailScreen(
+            id: route.pathParameters['id']!, day: route.pathParameters['day']!,
+            viewDay: route.pathParameters['view']!)),
           screen('/today/manage', (_) => const ManageTodayScreen()),
           screen('/calendar', (_) => const CalendarScreen()),
           screen('/wellness', (_) => const WellnessScreen()),
-          screen('/weight', (_) => const WeightHistoryScreen()),
-          screen('/records', (_) => const RecordsScreen()),
+          screen('/weight', (route) => WeightHistoryScreen(petId: route.uri.queryParameters['pet'])),
+          screen('/records', (route) => RecordsScreen(
+            key: ValueKey(route.uri.query), documents: route.uri.queryParameters['type'] == 'docs',
+            petId: route.uri.queryParameters['pet'])),
           screen('/summary', (_) => const SummaryScreen()),
           screen('/pets', (_) => const PetsScreen(), needsPet: false),
           screen('/pet/:id', (route) => PetProfileScreen(id: route.pathParameters['id']!), needsPet: false),
-          screen('/moments', (_) => const MomentsScreen()),
+          screen('/moments', (route) => MomentsScreen(key: ValueKey(route.uri.queryParameters['pet']), petId: route.uri.queryParameters['pet'])),
           screen('/moments/discover', (_) => const DiscoverScreen()),
           screen('/moments/tag/:tag', (route) => MomentsScreen(key: ValueKey(route.pathParameters['tag']), tag: route.pathParameters['tag'])),
           screen('/moment/:id', (route) => MomentScreen(id: route.pathParameters['id']!)),
           screen('/services', (_) => const ServicesScreen(), needsPet: false),
           screen('/provider/:id', (route) => ProviderScreen(id: route.pathParameters['id']!), needsPet: false),
           screen('/bookings', (_) => const BookingsScreen(), needsPet: false),
+          screen('/booking/:id', (route) => BookingDetailScreen(id: route.pathParameters['id']!), needsPet: false),
           screen('/profile', (_) => const ProfileScreen(), needsPet: false),
           screen('/insights', (_) => const InsightsScreen()),
           screen('/expenses', (_) => const ExpensesScreen()),
@@ -124,15 +130,16 @@ String pageOf(String location) {
 }
 
 class _Scroll extends StatelessWidget {
-  const _Scroll({required this.child});
+  const _Scroll({required this.child, required this.detail});
   final Widget child;
+  final bool detail;
   @override
   Widget build(BuildContext context) {
     final narrow = screenWidth(context) <= 899;
-    final side = narrow ? 16.0 : (screenWidth(context) * .034).clamp(20, 52).toDouble();
+    final side = narrow ? 20.0 : (screenWidth(context) * .034).clamp(20, 52).toDouble();
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(side, 0, side, narrow ? 112 + MediaQuery.paddingOf(context).bottom : 64), // clears the floating tab bar
-      child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1280 - 104), child: child)),
+      padding: EdgeInsets.fromLTRB(side, 0, side, narrow && !detail ? 94 + MediaQuery.paddingOf(context).bottom : 36), // clears the floating tab bar
+      child: Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: detail ? 740 : 1280 - 104), child: child)),
     );
   }
 }
@@ -165,6 +172,8 @@ const _tabs = [('today', 'Today', 'today'), ('wellness', 'Wellness', 'wellness')
 /// The sidebar item a page belongs to.
 String _sideOf(String page) => switch (page) {
       'pet' => 'pets',
+      'task' => 'today',
+      'booking' => 'bookings',
       'summary' || 'weight' => 'wellness',
       'moment' => 'moments',
       'provider' => 'services',
@@ -188,6 +197,9 @@ class Shell extends StatefulWidget {
   @override
   State<Shell> createState() => _ShellState();
 }
+
+bool _designDetail(String location) =>
+    const {'task', 'weight', 'moment', 'booking', 'pet'}.contains(pageOf(location));
 
 class _ShellState extends State<Shell> {
   static bool _paletteOpen = false;
@@ -226,7 +238,11 @@ class _ShellState extends State<Shell> {
     final page = pageOf(widget.location);
     final current = _sideOf(page);
     final narrow = screenWidth(context) <= 899;
-    final side = narrow ? 16.0 : (screenWidth(context) * .034).clamp(20, 52).toDouble();
+    final side = narrow ? 20.0 : (screenWidth(context) * .034).clamp(20, 52).toDouble();
+    final detail = _designDetail(widget.location);
+    final compact = narrow && (detail || isNarrow(context) && const {
+      '/today', '/wellness', '/moments', '/services', '/profile',
+    }.contains(widget.location));
     final workspace = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
         padding: EdgeInsets.fromLTRB(side, narrow ? 10 : 18, side, 0),
@@ -234,12 +250,23 @@ class _ShellState extends State<Shell> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1280 - 104),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _TopBar(current: current, narrow: narrow, onSearch: () {
+              if (!compact) _TopBar(current: current, narrow: narrow, onSearch: () {
                 _paletteOpen = true;
                 openPalette(context).whenComplete(() => _paletteOpen = false);
               }),
-              SizedBox(height: narrow ? 14 : 18),
-              if (state.mode == 'demo') ...[_DemoBanner(), const Gap(18)],
+              if (compact && widget.location == '/today') ...[
+                Row(children: [
+                  Container(width: 28, height: 28, alignment: Alignment.center,
+                    decoration: const BoxDecoration(color: designLime, shape: BoxShape.circle),
+                    child: const DesignGlyph('brand', color: designForest)),
+                  const Gap(7),
+                  Text('PawPal', style: sansStyle(18, weight: FontWeight.w800)),
+                  const Spacer(),
+                  IconBtn('bell', label: 'Inbox', glyph: const DesignGlyph('bell'), badge: state.unread, onPressed: () => context.go('/inbox')),
+                ]),
+                const Gap(5),
+              ] else SizedBox(height: compact ? 6 : narrow ? 14 : 18),
+              if (state.mode == 'demo' && !detail) ...[_DemoBanner(), const Gap(10)],
               const _OfflineBanner(),
               if (state.storageError != null) ...[
                 Semantics(
@@ -268,7 +295,10 @@ class _ShellState extends State<Shell> {
         color: p.ground,
         child: narrow
             // The tab bar floats over the page, so content scrolls on beneath its glass.
-            ? Stack(children: [Positioned.fill(child: workspace), Positioned(left: 0, right: 0, bottom: 0, child: _BottomNav(current: _tabOf(page)))])
+            ? SafeArea(bottom: false, child: Stack(children: [
+                Positioned.fill(child: workspace),
+                if (!detail) Positioned(left: 0, right: 0, bottom: 0, child: _BottomNav(current: _tabOf(page))),
+              ]))
             : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_Sidebar(current: current), Expanded(child: workspace)]),
       ),
     );
@@ -391,20 +421,11 @@ class _BottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final p = context.pal;
-    final (accent, accentInk) = Accent.of(context);
     final index = _tabs.indexWhere((tab) => tab.$1 == current);
-    // Frosted glass over the page. High contrast gets a solid bar; the glass stays opaque enough
-    // that labels keep their contrast even over a photo.
-    final glass = !MediaQuery.highContrastOf(context);
-    final radius = BorderRadius.circular(28);
-    Widget bar = Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: glass ? p.paper.withValues(alpha: p.dark ? .92 : .85) : p.paper,
-        borderRadius: radius,
-        border: Border.all(color: glass ? p.line.withValues(alpha: .8) : p.lineStrong),
-      ),
+    final radius = BorderRadius.circular(33);
+    final bar = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+      decoration: BoxDecoration(color: designForest, borderRadius: radius),
       child: Semantics(
         container: true,
         label: 'Main',
@@ -413,7 +434,7 @@ class _BottomNav extends StatelessWidget {
           return SizedBox(
             height: 56,
             child: Stack(children: [
-              if (index >= 0) _Pill(left: width * index + (width - 56) / 2, width: 56, color: accent, still: state.reducedMotion),
+              if (index >= 0) _Pill(left: width * index + 1, width: width - 2, color: designLime, still: state.reducedMotion),
               Row(children: [
                 for (final (id, label, icon) in _tabs)
                   Expanded(
@@ -423,13 +444,13 @@ class _BottomNav extends StatelessWidget {
                       onTap: () => context.go('/$id'),
                       builder: (_) => Column(mainAxisAlignment: MainAxisAlignment.start, children: [
                         SizedBox(
-                          height: 38,
+                          height: 33,
                           child: Center(
                             child: AnimatedScale(
                               scale: current == id ? 1.1 : 1,
                               duration: state.reducedMotion ? Duration.zero : Motion.content,
                               curve: Motion.spring,
-                              child: PawIcon(icon, color: current == id ? accentInk : p.ink, stroke: current == id ? 2.1 : 1.6),
+                              child: DesignGlyph(icon, selected: current == id, color: current == id ? designForest : Colors.white),
                             ),
                           ),
                         ),
@@ -437,7 +458,7 @@ class _BottomNav extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.fade,
                             softWrap: false,
-                            style: sansStyle(11.8, weight: current == id ? FontWeight.w700 : FontWeight.w500, color: p.ink)),
+                            style: sansStyle(10.5, weight: FontWeight.w600, color: current == id ? designForest : Colors.white)),
                       ]),
                     ),
                   ),
@@ -447,21 +468,12 @@ class _BottomNav extends StatelessWidget {
         }),
       ),
     );
-    if (glass) bar = BackdropFilter(filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: bar);
     return Padding(
-      padding: EdgeInsets.fromLTRB(12, 0, 12, 12 + MediaQuery.paddingOf(context).bottom),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: p.dark ? .45 : .14), blurRadius: 32, offset: const Offset(0, 12), spreadRadius: -10)],
-            ),
-            child: ClipRRect(borderRadius: radius, child: bar),
-          ),
-        ),
-      ),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 12 + MediaQuery.paddingOf(context).bottom),
+      child: Center(child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: ClipRRect(borderRadius: radius, child: bar),
+      )),
     );
   }
 }
@@ -511,8 +523,8 @@ class _PillState extends State<_Pill> with TickerProviderStateMixin {
         builder: (context, _) => Positioned(
           left: _start.value,
           width: (_end.value - _start.value).clamp(widget.width * .6, double.infinity),
-          top: 4,
-          height: 30,
+          top: 0,
+          height: 56,
           child: DecoratedBox(decoration: BoxDecoration(color: widget.color, borderRadius: BorderRadius.circular(99))),
         ),
       );
@@ -745,17 +757,15 @@ class _DemoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.pal;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(color: p.butter, borderRadius: BorderRadius.circular(16)),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsets.only(top: 2), child: PawIcon('paw', color: p.butterInk)),
-        const Gap(10),
-        Expanded(
-          child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, runSpacing: 4, children: [
-            Text('You are exploring Milo’s sample data. Your own pets are kept separately.', style: sansStyle(14.7, color: p.butterInk)),
-            LinkBtn('Leave the sample', onPressed: () => leaveSample(context)),
-          ]),
-        ),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(color: p.mint, borderRadius: BorderRadius.circular(16)),
+      child: Row(children: [
+        PawIcon('paw', color: p.mintInk),
+        const Gap(8),
+        Expanded(child: Text('You are exploring Milo’s sample data.',
+          style: sansStyle(13, weight: FontWeight.w600, color: p.mintInk))),
+        const Gap(6),
+        Flexible(child: TextButton(style: TextButton.styleFrom(minimumSize: const Size(44, 44), padding: const EdgeInsets.symmetric(horizontal: 4), foregroundColor: p.mintInk), onPressed: () => leaveSample(context), child: const Text('Leave the sample', textAlign: TextAlign.center))),
       ]),
     );
   }

@@ -38,29 +38,29 @@ class Palette extends ThemeExtension<Palette> {
 
   static const light = Palette(
     dark: false,
-    ground: Color(0xFFFFFAF2),
+    ground: Color(0xFFFAF9F3),
     paper: Color(0xFFFFFFFF),
-    sand: Color(0xFFF6EFE3),
-    ink: Color(0xFF161D1B),
-    ink2: Color(0xFF56635C),
-    line: Color(0xFFE7E0D3),
-    lineStrong: Color(0xFFCFC6B5),
-    pine: Color(0xFF153E35),
-    forest: Color(0xFF236451),
+    sand: Color(0xFFF0F1E9),
+    ink: Color(0xFF122F26),
+    ink2: Color(0xFF52665D),
+    line: Color(0xFFE6EAE2),
+    lineStrong: Color(0xFFA8B9AE),
+    pine: Color(0xFF113F31),
+    forest: Color(0xFF245844),
     onPine: Color(0xFFFFFFFF),
-    mint: Color(0xFFDDF3E6),
+    mint: Color(0xFFDFF1DA),
     peach: Color(0xFFFFD8BD),
     apricot: Color(0xFFFFC79F),
-    lilac: Color(0xFFEAE3FF),
-    butter: Color(0xFFFFF0BC),
-    mintInk: Color(0xFF0C372E),
+    lilac: Color(0xFFEDE4FF),
+    butter: Color(0xFFFFE18C),
+    mintInk: Color(0xFF113F31),
     peachInk: Color(0xFF6B3110),
     lilacInk: Color(0xFF332A5C),
     butterInk: Color(0xFF4F3D00),
     overdue: Color(0xFF9A4612),
     error: Color(0xFFA12D31),
     errorBg: Color(0xFFFFEDEB),
-    leash: Color(0xFF236451),
+    leash: Color(0xFF245844),
     leashAhead: Color(0xFFCDC4B2),
   );
 
@@ -185,6 +185,10 @@ TextStyle sansStyle(double size, {FontWeight weight = FontWeight.w400, Color? co
       fontVariations: [FontVariation('wght', weight.value.toDouble())],
       color: color,
     );
+
+TextStyle designTitleStyle(double size, {required Color color}) =>
+    sansStyle(size, weight: FontWeight.w700, color: color, height: 1.1)
+        .copyWith(letterSpacing: -size * .045);
 
 ThemeData buildTheme(Palette p) {
   final scheme = ColorScheme(
