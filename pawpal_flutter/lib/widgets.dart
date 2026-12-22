@@ -801,8 +801,111 @@ class TaskRow extends StatelessWidget {
         child: Center(child: LeashNode(key: nodeKey, status: status, pop: done && state.justDone == row.key)),
       ),
       SizedBox(width: narrow ? 8 : 11),
-      Expanded(child: done || skipped ? CustomPaint(painter: DashedBorder(color: p.line, radius: 18, width: 1), child: body) : body),
+      Expanded(
+        child: SwipeToToggle(
+          enabled: canToggle && !skipped,
+          done: done,
+          onToggle: () => state.toggleTask(row.id, row.originalDay),
+          child: done || skipped ? CustomPaint(painter: DashedBorder(color: p.line, radius: 18, width: 1), child: body) : body,
+        ),
+      ),
     ]);
+  }
+}
+
+/// Swipe a task to the right to tick it, or untick it when done. Let go early and it springs back.
+/// The check button stays for keyboards and screen readers; this is a shortcut for touch.
+class SwipeToToggle extends StatefulWidget {
+  const SwipeToToggle({super.key, required this.child, required this.done, required this.onToggle, this.enabled = true});
+  final Widget child;
+  final bool done, enabled;
+  final VoidCallback onToggle;
+  @override
+  State<SwipeToToggle> createState() => _SwipeToToggleState();
+}
+
+class _SwipeToToggleState extends State<SwipeToToggle> with SingleTickerProviderStateMixin {
+  late final _x = AnimationController.unbounded(vsync: this);
+  double _width = 1;
+  bool _armed = false;
+
+  double get _threshold => _width * .4;
+
+  void _update(DragUpdateDetails details) {
+    _x.stop();
+    // Past the threshold the row resists, so the finger feels the commit point.
+    final delta = details.primaryDelta! * (_x.value > _threshold ? .35 : 1);
+    _x.value = (_x.value + delta).clamp(0, _width * .75);
+    final armed = _x.value >= _threshold;
+    if (armed != _armed) {
+      setState(() => _armed = armed);
+      if (armed) HapticFeedback.selectionClick();
+    }
+  }
+
+  void _end(DragEndDetails details) {
+    final speed = details.primaryVelocity ?? 0;
+    if (_armed || speed > 900 && _x.value > 24) widget.onToggle();
+    setState(() => _armed = false);
+    if (AppScope.maybeReduced(context)) {
+      _x.value = 0;
+    } else {
+      _x.animateWith(SpringSimulation(Springs.expressiveDefaultSpatial, _x.value, 0, speed.clamp(-2000, 0).toDouble()));
+    }
+  }
+
+  @override
+  void dispose() {
+    _x.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.child;
+    final p = context.pal;
+    final (bg, fg) = widget.done ? (p.sand, p.ink) : (p.leash, p.onPine);
+    return LayoutBuilder(builder: (context, box) {
+      _width = box.maxWidth;
+      return GestureDetector(
+        onHorizontalDragUpdate: _update,
+        onHorizontalDragEnd: _end,
+        onHorizontalDragCancel: () => _end(DragEndDetails()),
+        child: AnimatedBuilder(
+          animation: _x,
+          builder: (context, child) {
+            final x = math.max(_x.value, 0.0);
+            return Stack(children: [
+              if (x > 0)
+                Positioned.fill(
+                  child: ExcludeSemantics(
+                    child: Opacity(
+                      opacity: (x / _threshold).clamp(.25, 1),
+                      child: Container(
+                        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(18)),
+                        padding: const EdgeInsets.only(left: 18),
+                        alignment: Alignment.centerLeft,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          AnimatedScale(
+                            scale: _armed ? 1.25 : 1,
+                            duration: Motion.press,
+                            curve: Motion.spring,
+                            child: PawIcon(widget.done ? 'restore' : 'check', size: 22, stroke: 2.6, color: fg),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(widget.done ? 'Not done' : 'Done', style: sansStyle(15, weight: FontWeight.w700, color: fg)),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+              Transform.translate(offset: Offset(x, 0), child: child),
+            ]);
+          },
+          child: widget.child,
+        ),
+      );
+    });
   }
 }
 

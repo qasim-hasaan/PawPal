@@ -12,6 +12,7 @@ import 'package:pawpal/logic/care.dart';
 import 'package:pawpal/logic/storage.dart';
 import 'package:pawpal/main.dart';
 import 'package:pawpal/motion.dart';
+import 'package:pawpal/widgets.dart';
 import 'package:pawpal/state.dart';
 
 final clock = DateTime(2026, 5, 14, 9, 30);
@@ -137,6 +138,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Inbox'), findsWidgets);
     handle.dispose();
+    await finish(tester, state);
+  });
+
+  testWidgets('swiping a task right ticks it, and a short swipe springs back', (tester) async {
+    final store = MemoryStore()..setItem(Keys.mode, 'demo');
+    final state = await start(tester, store: store);
+    final row = careForDay(state.data!, state.activePet!['id'] as String, state.today).firstWhere((row) => !row.done && !row.skipped);
+    final task = find.byWidgetPredicate((w) => w is TaskRow && w.row.key == row.key);
+
+    await tester.ensureVisible(task);
+    await tester.pumpAndSettle();
+    await tester.drag(task, const Offset(40, 0));
+    await tester.pumpAndSettle();
+    expect(state.outcome(row.id, state.today)?['done'], isNull, reason: 'a short swipe changes nothing');
+
+    await tester.drag(task, const Offset(400, 0));
+    await tester.pumpAndSettle();
+    expect(state.outcome(row.id, state.today)?['done'], isNotNull);
+    expect(find.text('Undo'), findsOneWidget);
     await finish(tester, state);
   });
 
