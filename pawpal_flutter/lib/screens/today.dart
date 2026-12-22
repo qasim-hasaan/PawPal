@@ -31,7 +31,11 @@ class TodayScreen extends StatelessWidget {
     final name = str(state.settings['name']);
     final width = screenWidth(context);
 
-    final hero = _Hero(pet: pet, rows: rows, pending: pending);
+    final hero = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _Hero(pet: pet, rows: rows, pending: pending),
+      SizedBox(height: width > 640 ? 22 : 12),
+      _StatTiles(petId: petId),
+    ]);
     final upNext = _UpNext(pet: pet, next: next);
     final timeline = _TimelinePanel(pet: pet, rows: rows);
     final quick = const _QuickActions();
@@ -214,6 +218,88 @@ class _Hero extends StatelessWidget {
             ]);
           }),
         ),
+      ),
+    );
+  }
+}
+
+/// Three bento tiles under the hero: the care streak, this week's progress and this month's journal.
+class _StatTiles extends StatelessWidget {
+  const _StatTiles({required this.petId});
+  final String petId;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final data = state.data!;
+    final today = state.today;
+    final tight = screenWidth(context) <= 640;
+    final streak = consistency(data, petId, today);
+    final week = careStats(data, petId, weekStart(today, (state.settings['weekStart'] as num).toInt()), today, today);
+    final percent = week.rate == null ? null : (week.rate! * 100).round();
+    final logged = listOf(data, 'entries').where((e) => e['petId'] == petId && !before(e['date'] as String, monthStart(today))).length;
+    return Grid(columns: 3, gap: tight ? 8 : 16, children: [
+      _Stat(
+        tone: 'butter',
+        icon: 'sparkle',
+        value: streak,
+        label: streak == 1 ? 'day in a row' : 'days in a row',
+        spoken: '$streak ${streak == 1 ? 'day' : 'days'} in a row with all care done',
+      ),
+      _Stat(
+        tone: 'mint',
+        icon: 'check',
+        value: percent,
+        suffix: '%',
+        label: 'done this week',
+        spoken: percent == null ? 'Nothing due yet this week' : '$percent percent of this week’s care done',
+        ring: week.rate,
+      ),
+      _Stat(
+        tone: 'lilac',
+        icon: 'note',
+        value: logged,
+        label: logged == 1 ? 'entry this month' : 'entries this month',
+        spoken: '$logged journal ${logged == 1 ? 'entry' : 'entries'} this month',
+      ),
+    ]);
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.tone, required this.icon, required this.value, required this.label, required this.spoken, this.suffix = '', this.ring});
+  final String tone, icon, label, spoken, suffix;
+  final int? value;
+  final double? ring;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, ink) = context.pal.tone(tone);
+    final tight = screenWidth(context) <= 640;
+    final number = serifStyle(tight ? 26 : 36, color: ink, height: 1);
+    return Semantics(
+      container: true,
+      label: spoken,
+      excludeSemantics: true,
+      child: Container(
+        constraints: BoxConstraints(minHeight: tight ? 96 : 118),
+        padding: EdgeInsets.all(tight ? 12 : 18),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(tight ? 20 : 24)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: value == null
+                  ? Text('–', style: number)
+                  : CountUp(value!, style: number, format: (v) => '${v.round()}$suffix'),
+            ),
+            if (ring != null && !tight)
+              Ring(value: ring!, label: '', size: 34, track: ink.withValues(alpha: .14))
+            else
+              PawIcon(icon, size: tight ? 18 : 22, color: ink.withValues(alpha: .8)),
+          ]),
+          SizedBox(height: tight ? 6 : 10),
+          Text(label, style: sansStyle(tight ? 12.8 : 14.4, weight: FontWeight.w600, color: ink, height: 1.25)),
+        ]),
       ),
     );
   }

@@ -401,6 +401,22 @@ void main() {
       expect(bookingStatus({'date': '2026-12-20', 'time': '10:00', 'status': 'completed'}, day, now), 'completed');
     });
 
+    test('the care streak counts finished days, waits for today and skips empty days', () {
+      expect(consistency(withPet(), 'p', day), 0);
+      final data = withPet();
+      rem(data).add(reminder({'date': addDays(day, -5)}));
+      for (var i = 1; i <= 4; i++) {
+        setOutcome(data, 'r', addDays(day, -i), {'done': true});
+      }
+      expect(consistency(data, 'p', day), 4, reason: 'today unfinished does not break it');
+      setOutcome(data, 'r', day, {'done': true});
+      expect(consistency(data, 'p', day), 5);
+      setOutcome(data, 'r', addDays(day, -1), {'done': false});
+      expect(consistency(data, 'p', day), 1);
+      setOutcome(data, 'r', day, {'done': false});
+      expect(consistency(data, 'p', day), 0);
+    });
+
     test('the weekly summary counts done walks and unlinked exercise once each', () {
       final data = withPet();
       rem(data).add(reminder({'date': addDays(day, -5)}));
