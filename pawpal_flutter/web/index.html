@@ -3,7 +3,7 @@
 <head>
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="PawPal plans meals, walks and medicine, keeps a health journal and remembers the good days. Everything stays on this device.">
   <meta name="theme-color" content="#fffaf2">
   <meta name="mobile-web-app-capable" content="yes">
@@ -15,11 +15,43 @@
   <title>PawPal</title>
   <style>
     html, body { margin: 0; background: #fffaf2; }
-    @media (prefers-color-scheme: dark) { html, body { background: #1b1d1a; } }
+    /* Loading screen: the app icon breathing while paw prints walk across, until Flutter's first frame. */
+    #splash { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; background: #fffaf2; transition: opacity .4s ease; }
+    #splash.gone { opacity: 0; pointer-events: none; }
+    #splash img { width: 96px; height: 96px; border-radius: 26px; box-shadow: 0 22px 44px -20px rgba(21, 62, 53, .5); animation: breathe 2.4s ease-in-out infinite; }
+    #splash .trail { display: flex; gap: 12px; height: 40px; align-items: center; }
+    #splash svg { width: 26px; height: 26px; fill: #236451; opacity: 0; animation: step 2s ease-out infinite; }
+    #splash svg:nth-child(odd) { transform: translateY(-8px) rotate(72deg); }
+    #splash svg:nth-child(even) { transform: translateY(8px) rotate(108deg); }
+    #splash svg:nth-child(2) { animation-delay: .25s; }
+    #splash svg:nth-child(3) { animation-delay: .5s; }
+    #splash svg:nth-child(4) { animation-delay: .75s; }
+    #splash svg:nth-child(5) { animation-delay: 1s; }
+    #splash .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    @keyframes breathe { 50% { scale: 1.05; } }
+    @keyframes step { 0% { opacity: 0; scale: .5; } 18% { opacity: 1; scale: 1.1; } 28% { scale: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+    @media (prefers-color-scheme: dark) {
+      html, body, #splash { background: #1b1d1a; }
+      #splash svg { fill: #86c9aa; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #splash img, #splash svg { animation: none; opacity: 1; }
+    }
   </style>
 </head>
 <body>
   <noscript><p>PawPal needs JavaScript to run your care planner.</p></noscript>
+  <div id="splash" role="status">
+    <img src="icons/Icon-192.png" alt="">
+    <div class="trail" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><ellipse cx="6.6" cy="10.4" rx="1.9" ry="2.3"/><ellipse cx="10" cy="6.6" rx="1.9" ry="2.4"/><ellipse cx="14" cy="6.6" rx="1.9" ry="2.4"/><ellipse cx="17.4" cy="10.4" rx="1.9" ry="2.3"/><path d="M8.3 17.4c0-2.7 1.7-5 3.7-5s3.7 2.3 3.7 5c0 1.7-1.6 2.6-3.7 2.6s-3.7-.9-3.7-2.6z"/></svg>
+      <svg viewBox="0 0 24 24"><ellipse cx="6.6" cy="10.4" rx="1.9" ry="2.3"/><ellipse cx="10" cy="6.6" rx="1.9" ry="2.4"/><ellipse cx="14" cy="6.6" rx="1.9" ry="2.4"/><ellipse cx="17.4" cy="10.4" rx="1.9" ry="2.3"/><path d="M8.3 17.4c0-2.7 1.7-5 3.7-5s3.7 2.3 3.7 5c0 1.7-1.6 2.6-3.7 2.6s-3.7-.9-3.7-2.6z"/></svg>
+      <svg viewBox="0 0 24 24"><ellipse cx="6.6" cy="10.4" rx="1.9" ry="2.3"/><ellipse cx="10" cy="6.6" rx="1.9" ry="2.4"/><ellipse cx="14" cy="6.6" rx="1.9" ry="2.4"/><ellipse cx="17.4" cy="10.4" rx="1.9" ry="2.3"/><path d="M8.3 17.4c0-2.7 1.7-5 3.7-5s3.7 2.3 3.7 5c0 1.7-1.6 2.6-3.7 2.6s-3.7-.9-3.7-2.6z"/></svg>
+      <svg viewBox="0 0 24 24"><ellipse cx="6.6" cy="10.4" rx="1.9" ry="2.3"/><ellipse cx="10" cy="6.6" rx="1.9" ry="2.4"/><ellipse cx="14" cy="6.6" rx="1.9" ry="2.4"/><ellipse cx="17.4" cy="10.4" rx="1.9" ry="2.3"/><path d="M8.3 17.4c0-2.7 1.7-5 3.7-5s3.7 2.3 3.7 5c0 1.7-1.6 2.6-3.7 2.6s-3.7-.9-3.7-2.6z"/></svg>
+      <svg viewBox="0 0 24 24"><ellipse cx="6.6" cy="10.4" rx="1.9" ry="2.3"/><ellipse cx="10" cy="6.6" rx="1.9" ry="2.4"/><ellipse cx="14" cy="6.6" rx="1.9" ry="2.4"/><ellipse cx="17.4" cy="10.4" rx="1.9" ry="2.3"/><path d="M8.3 17.4c0-2.7 1.7-5 3.7-5s3.7 2.3 3.7 5c0 1.7-1.6 2.6-3.7 2.6s-3.7-.9-3.7-2.6z"/></svg>
+    </div>
+    <span class="sr">Loading PawPal</span>
+  </div>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

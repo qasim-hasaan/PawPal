@@ -259,14 +259,14 @@ pawpal_flutter/lib/art.dart        icons, animated companion, PawPath, photos
 pawpal_flutter/lib/widgets.dart    shared widgets, timeline, charts, form fields
 pawpal_flutter/lib/editors.dart    every dialog and the search palette
 pawpal_flutter/lib/kit.dart        filter pills, search box, chips, save toggle
-pawpal_flutter/lib/motion.dart     shimmer, drawn check, pop, count-up, paw trail
+pawpal_flutter/lib/motion.dart     shimmer, drawn check, pop, count-up, paw trail, hearts
 pawpal_flutter/lib/screens/        the screens (incl. services, moments, profile,
                                    health), onboarding and recovery
 pawpal_flutter/lib/logic/          ports of care, format, storage, backup, insights;
                                    local.dart for providers, bookings, tags, alerts
 pawpal_flutter/lib/browser/        localStorage, IndexedDB, files, crop, print
 pawpal_flutter/web/                index.html, manifest, sw.js, bootstrap
-pawpal_flutter/test/               44 tests (33 logic, 11 widget)
+pawpal_flutter/test/               47 tests (34 logic, 13 widget)
 
 Build: flutter build web --no-web-resources-cdn  (output in build/web,
 which git ignores). Details: pawpal_flutter/README.md.

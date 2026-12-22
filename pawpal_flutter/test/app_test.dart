@@ -164,7 +164,7 @@ void main() {
     final handle = tester.ensureSemantics();
     final store = MemoryStore()..setItem(Keys.mode, 'demo');
     final state = await start(tester, store: store);
-    expect(find.semantics.byLabel(RegExp(r'in a row with all care done$')), findsOne);
+    expect(find.semantics.byLabel(RegExp(r'in a row with all care done$|start one$')), findsOne);
     expect(find.semantics.byLabel(RegExp(r'journal entr(y|ies) this month$')), findsOne);
 
     tester.semantics.tap(find.semantics.byLabel('Give Milo a pat'));

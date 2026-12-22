@@ -288,8 +288,8 @@ class _StatTiles extends StatelessWidget {
         tone: 'butter',
         icon: 'sparkle',
         value: streak,
-        label: streak == 1 ? 'day in a row' : 'days in a row',
-        spoken: '$streak ${streak == 1 ? 'day' : 'days'} in a row with all care done',
+        label: streak == 0 ? 'Finish today to start a streak' : streak == 1 ? 'day in a row' : 'days in a row',
+        spoken: streak == 0 ? 'No streak yet: finish today’s care to start one' : '$streak ${streak == 1 ? 'day' : 'days'} in a row with all care done',
       ),
       _Stat(
         tone: 'mint',

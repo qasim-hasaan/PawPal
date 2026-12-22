@@ -9,7 +9,7 @@ You need the Flutter SDK (3.50 or later; this project was built with 3.50.4 and 
 ```sh
 flutter pub get
 flutter run -d chrome                     # development
-flutter test                              # 44 tests: 33 logic, 11 widget
+flutter test                              # 47 tests: 34 logic, 13 widget
 flutter build web --no-web-resources-cdn  # release build in build/web
 ```
 
@@ -19,14 +19,14 @@ flutter build web --no-web-resources-cdn  # release build in build/web
 
 ```text
 lib/main.dart              app start, theme, toast layer
-lib/shell.dart             routes (go_router), sidebar, bottom tabs, top bar, banners, Ctrl/Cmd+K
+lib/shell.dart             routes (go_router) with Material page transitions, sidebar, floating glass tab bar, top bar, banners, Ctrl/Cmd+K
 lib/state.dart             AppState: loading, saving with validation, undo, multi-tab sync, every action
 lib/theme.dart             colours, type and motion tokens from styles.css; light and dark
 lib/art.dart               icons, the animated pet companion, PawPath line, photos
 lib/widgets.dart           shared widgets: buttons, leash timeline, charts, form fields
 lib/editors.dart           dialogs: pet, reminder, task, journal (with documents), expense, moment, restore, search
 lib/kit.dart               small shared pieces: filter pills, search box, status chips, back link, save toggle
-lib/motion.dart            shimmer, drawn check, pop, count-up, paw trail, staggered rise, grow; all still when motion is reduced
+lib/motion.dart            shimmer, drawn check, pop, count-up, paw trail, hearts, staggered rise, grow; all still when motion is reduced
 lib/copy.dart              labels and lists shared by screens
 lib/screens/               one file per screen group, plus onboarding and recovery
 lib/logic/                 ports of care, format, storage, backup and insights, plus local.dart (providers,
@@ -38,6 +38,24 @@ web/flutter_bootstrap.js   starts the app and registers sw.js
 assets/                    Fraunces and DM Sans (OFL), the two photos, the app icon
 test/                      logic_test.dart and app_test.dart
 ```
+
+## Motion
+
+Motion that answers a touch runs on Material 3 Expressive springs (`Springs` in `material_ui`), so it keeps the finger's speed and settles with a small bounce:
+
+- **Press:** buttons squash slightly on a spring and bounce back.
+- **Tab bar:** a floating frosted-glass bar. Its pill stretches as it moves, because its two ends ride different springs. In high-contrast mode the bar is solid.
+- **Swipe to complete:** swipe a task right to tick it, or untick it. Let go early and it springs back. The check button stays for keyboards and screen readers.
+- **Page transitions:** they come from Google's `animations` package (BSD-3, github.com/flutter/packages). Pages reached from the tabs or sidebar fade through, and detail pages slide in on a shared horizontal axis.
+- **Today:**
+  - the hero takes on the pet's colouring and blends across when you switch pets;
+  - tapping the pet gives it a pat, with a hop and floating hearts;
+  - the done count counts up;
+  - three tiles show the care streak, this week's progress and this month's journal entries. The streak is a plain count of days with all care done.
+- **Theme:** switching between light and dark fades instead of jumping.
+- **Loading screen:** `web/index.html` shows the app icon and walking paw prints while the app downloads. `flutter_bootstrap.js` fades it out after the first frame, and also if start-up fails.
+
+When reduced motion is on, the transitions, springs and drawing are all off. The loading screen respects `prefers-reduced-motion`.
 
 ## Data
 

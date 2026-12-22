@@ -1,4 +1,8 @@
 // Routing and the app chrome: sidebar or bottom tabs, top bar, banners, toast and the search shortcut.
+import 'dart:ui' show ImageFilter;
+
+import 'package:animations/animations.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,21 +26,30 @@ import 'state.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
+/// Pages reached from the sidebar or tabs. Moving between them fades through; anything deeper slides in.
+const _roots = {
+  '/today', '/calendar', '/wellness', '/records', '/pets', '/moments', '/services', '/bookings',
+  '/profile', '/insights', '/expenses', '/inbox', '/settings',
+};
+
 GoRouter buildRouter(AppState state) {
+  // Material motion patterns from Google's animations package: fade through between peers, shared axis into detail.
   Page<void> page(GoRouterState route, Widget child) => state.reducedMotion
       ? NoTransitionPage(key: route.pageKey, child: child)
       : CustomTransitionPage(
           key: route.pageKey,
           child: child,
-          transitionDuration: Motion.page,
+          transitionDuration: const Duration(milliseconds: 360),
           reverseTransitionDuration: Duration.zero,
-          transitionsBuilder: (_, animation, _, child) {
-            final t = CurvedAnimation(parent: animation, curve: Motion.easeOut);
-            return FadeTransition(
-              opacity: t,
-              child: AnimatedBuilder(animation: t, builder: (_, child) => Transform.translate(offset: Offset(0, 10 * (1 - t.value)), child: child), child: child),
-            );
-          },
+          transitionsBuilder: (_, animation, secondary, child) => _roots.contains(route.matchedLocation)
+              ? FadeThroughTransition(animation: animation, secondaryAnimation: secondary, fillColor: Colors.transparent, child: child)
+              : SharedAxisTransition(
+                  animation: animation,
+                  secondaryAnimation: secondary,
+                  transitionType: SharedAxisTransitionType.horizontal,
+                  fillColor: Colors.transparent,
+                  child: child,
+                ),
         );
 
   // Pages about one pet show the pet list until there is a pet, as in the web app.
@@ -118,7 +131,7 @@ class _Scroll extends StatelessWidget {
     final narrow = screenWidth(context) <= 899;
     final side = narrow ? 16.0 : (screenWidth(context) * .034).clamp(20, 52).toDouble();
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(side, 0, side, narrow ? 96 : 64),
+      padding: EdgeInsets.fromLTRB(side, 0, side, narrow ? 112 + MediaQuery.paddingOf(context).bottom : 64), // clears the floating tab bar
       child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1280 - 104), child: child)),
     );
   }
@@ -254,7 +267,8 @@ class _ShellState extends State<Shell> {
       child: Material(
         color: p.ground,
         child: narrow
-            ? Column(children: [Expanded(child: workspace), _BottomNav(current: _tabOf(page))])
+            // The tab bar floats over the page, so content scrolls on beneath its glass.
+            ? Stack(children: [Positioned.fill(child: workspace), Positioned(left: 0, right: 0, bottom: 0, child: _BottomNav(current: _tabOf(page)))])
             : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_Sidebar(current: current), Expanded(child: workspace)]),
       ),
     );
@@ -380,9 +394,17 @@ class _BottomNav extends StatelessWidget {
     final p = context.pal;
     final (accent, accentInk) = Accent.of(context);
     final index = _tabs.indexWhere((tab) => tab.$1 == current);
-    return Container(
-      padding: EdgeInsets.fromLTRB(6, 6, 6, 6 + MediaQuery.paddingOf(context).bottom),
-      decoration: BoxDecoration(color: p.ground.withValues(alpha: .96), border: Border(top: BorderSide(color: p.line))),
+    // Frosted glass over the page. High contrast gets a solid bar; the glass stays opaque enough
+    // that labels keep their contrast even over a photo.
+    final glass = !MediaQuery.highContrastOf(context);
+    final radius = BorderRadius.circular(28);
+    Widget bar = Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: glass ? p.paper.withValues(alpha: p.dark ? .92 : .85) : p.paper,
+        borderRadius: radius,
+        border: Border.all(color: glass ? p.line.withValues(alpha: .8) : p.lineStrong),
+      ),
       child: Semantics(
         container: true,
         label: 'Main',
@@ -391,17 +413,7 @@ class _BottomNav extends StatelessWidget {
           return SizedBox(
             height: 56,
             child: Stack(children: [
-              // One pill slides between tabs, so the eye follows the move.
-              if (index >= 0)
-                AnimatedPositioned(
-                  duration: state.reducedMotion ? Duration.zero : Motion.sheet,
-                  curve: Motion.easeOut,
-                  left: width * index + (width - 52) / 2,
-                  top: 4,
-                  width: 52,
-                  height: 30,
-                  child: DecoratedBox(decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(99))),
-                ),
+              if (index >= 0) _Pill(left: width * index + (width - 56) / 2, width: 56, color: accent, still: state.reducedMotion),
               Row(children: [
                 for (final (id, label, icon) in _tabs)
                   Expanded(
@@ -414,13 +426,18 @@ class _BottomNav extends StatelessWidget {
                           height: 38,
                           child: Center(
                             child: AnimatedScale(
-                              scale: current == id ? 1.08 : 1,
+                              scale: current == id ? 1.1 : 1,
                               duration: state.reducedMotion ? Duration.zero : Motion.content,
-                              child: PawIcon(icon, color: current == id ? accentInk : p.ink2, stroke: current == id ? 2.1 : 1.75),
+                              curve: Motion.spring,
+                              child: PawIcon(icon, color: current == id ? accentInk : p.ink, stroke: current == id ? 2.1 : 1.6),
                             ),
                           ),
                         ),
-                        Text(label, maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: sansStyle(11.8, weight: FontWeight.w600, color: current == id ? p.ink : p.ink2)),
+                        Text(label,
+                            maxLines: 1,
+                            overflow: TextOverflow.fade,
+                            softWrap: false,
+                            style: sansStyle(11.8, weight: current == id ? FontWeight.w700 : FontWeight.w500, color: p.ink)),
                       ]),
                     ),
                   ),
@@ -430,7 +447,75 @@ class _BottomNav extends StatelessWidget {
         }),
       ),
     );
+    if (glass) bar = BackdropFilter(filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: bar);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, 0, 12, 12 + MediaQuery.paddingOf(context).bottom),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: p.dark ? .45 : .14), blurRadius: 32, offset: const Offset(0, 12), spreadRadius: -10)],
+            ),
+            child: ClipRRect(borderRadius: radius, child: bar),
+          ),
+        ),
+      ),
+    );
   }
+}
+
+/// The tab bar's highlight. Its two ends ride separate springs: the leading end darts ahead and the
+/// trailing end catches up, so the pill stretches as it travels and settles with a small bounce.
+class _Pill extends StatefulWidget {
+  const _Pill({required this.left, required this.width, required this.color, required this.still});
+  final double left, width;
+  final Color color;
+  final bool still;
+  @override
+  State<_Pill> createState() => _PillState();
+}
+
+class _PillState extends State<_Pill> with TickerProviderStateMixin {
+  late final _start = AnimationController.unbounded(vsync: this, value: widget.left);
+  late final _end = AnimationController.unbounded(vsync: this, value: widget.left + widget.width);
+
+  @override
+  void didUpdateWidget(_Pill old) {
+    super.didUpdateWidget(old);
+    final left = widget.left, right = widget.left + widget.width;
+    if (left == old.left && widget.width == old.width) return;
+    if (widget.still || widget.width != old.width) {
+      _start.value = left;
+      _end.value = right;
+      return;
+    }
+    final forward = left > old.left;
+    void go(AnimationController c, double to, bool leading) =>
+        c.animateWith(SpringSimulation(leading ? Springs.expressiveFastSpatial : Springs.expressiveSlowSpatial, c.value, to, c.velocity));
+    go(_start, left, !forward);
+    go(_end, right, forward);
+  }
+
+  @override
+  void dispose() {
+    _start.dispose();
+    _end.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: Listenable.merge([_start, _end]),
+        builder: (context, _) => Positioned(
+          left: _start.value,
+          width: (_end.value - _start.value).clamp(widget.width * .6, double.infinity),
+          top: 4,
+          height: 30,
+          child: DecoratedBox(decoration: BoxDecoration(color: widget.color, borderRadius: BorderRadius.circular(99))),
+        ),
+      );
 }
 
 class _OfflineBanner extends StatelessWidget {
@@ -691,7 +776,7 @@ class ToastLayer extends StatelessWidget {
       Positioned(
         left: 16,
         right: 16,
-        bottom: (narrow && state.data != null && !state.needsOnboarding ? 84 : 24) + MediaQuery.paddingOf(context).bottom,
+        bottom: (narrow && state.data != null && !state.needsOnboarding ? 92 : 24) + MediaQuery.paddingOf(context).bottom,
         child: Center(
           child: Semantics(
             liveRegion: true,

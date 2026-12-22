@@ -839,7 +839,6 @@ class _SwipeToToggleState extends State<SwipeToToggle> with SingleTickerProvider
     final armed = _x.value >= _threshold;
     if (armed != _armed) {
       setState(() => _armed = armed);
-      if (armed) HapticFeedback.selectionClick();
     }
   }
 

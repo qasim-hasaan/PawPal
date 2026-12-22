@@ -108,3 +108,20 @@ Left out on purpose:
 - [ ] Community replies, follows, polls, contests and guides (e3–e5): they need other people and a server; Moments is a private journal instead
 - [ ] Provider search by location and map view (f2): no location access or map service; providers are the ones you add
 - [ ] Alerts when every PawPal tab is closed: needs a push server
+
+## Flutter: motion and app feel
+
+Design and plan: `docs/superpowers/specs/2026-12-22-motion-and-app-feel-design.md` and `docs/superpowers/plans/2026-12-22-motion-and-app-feel.md`. Everything is still when reduced motion is on.
+
+- [x] Spring physics from material_ui's Material 3 Expressive tokens: buttons squash and bounce back, keeping the finger's speed
+- [x] Page transitions from Google's `animations` package: fade through between tab pages, shared horizontal axis into detail pages
+- [x] Floating frosted-glass tab bar whose pill stretches between tabs (its two ends ride different springs); solid in high-contrast mode; labels keep contrast over photos
+- [x] Swipe a task right to tick or untick it, with resistance past the commit point and a spring return
+- [x] Today: the hero takes on the pet's colouring and blends on pet switch; tap the pet for a hop and floating hearts; the done count counts up
+- [x] Today: three bento tiles: care streak (a plain count, encouraging copy at zero), percent done this week with a ring, journal entries this month
+- [x] Light and dark themes fade into each other
+- [x] Loading screen while the app downloads: app icon and walking paw prints in CSS, removed after the first frame or if start-up fails
+- [x] Tests: 47 passing (34 logic, 13 widget; new: streak rule, swipe to complete, patting and tile labels)
+- [x] Release build checked in headless Chrome at 1440 and 390 px, light and dark, including a held swipe and a tab change; only `localhost` requests, no console errors
+
+Left out: haptic ticks (Chrome blocks `navigator.vibrate` until the first tap and logs an error), Lottie or Rive animation files (licences could not be confirmed), and a container transform from cards into pages (it does not fit go_router's page model).
