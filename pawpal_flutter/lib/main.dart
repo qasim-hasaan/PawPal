@@ -40,7 +40,7 @@ class _PawPalAppState extends State<PawPalApp> {
               theme: buildTheme(Palette.light),
               darkTheme: buildTheme(Palette.darkPalette),
               themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-              themeAnimationDuration: widget.state.reducedMotion ? Duration.zero : const Duration(milliseconds: 200),
+              themeAnimationDuration: widget.state.reducedMotion ? Duration.zero : const Duration(milliseconds: 320),
               routerConfig: router,
               // The text size setting multiplies the system's own text size.
               builder: (context, child) {

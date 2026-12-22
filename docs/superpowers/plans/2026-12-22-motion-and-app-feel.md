@@ -32,9 +32,8 @@
 
 **Files:** Modify `lib/theme.dart`, `lib/widgets.dart` (PressScale), `lib/main.dart`.
 
-**Interfaces — Produces:** `class Springs { static const snappy, bouncy, gentle; }` (SpringDescription) in theme.dart; `Palette.lerp` interpolates every colour.
+**Interfaces — Produces:** springs come from material_ui's `Springs.expressive{Fast,Default,Slow}Spatial` (Material 3 Expressive tokens; found during Task 1, replaces a home-made class); `Palette.lerp` interpolates every colour.
 
-- [ ] Add `Springs` (snappy: mass 1, stiffness 520, damping 30; bouncy: 1/380/16; gentle: 1/180/22).
 - [ ] `Palette.lerp` uses `Color.lerp` for each field (dark flag switches at .5); `themeAnimationDuration` 320 ms.
 - [ ] `PressScale`: unbounded controller; down → spring to .94 (snappy), up/cancel → spring to 1 (bouncy) with current velocity; no scaling when reduced.
 - [ ] `flutter analyze` clean, `flutter test` green. Commit.

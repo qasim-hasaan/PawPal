@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -138,14 +139,27 @@ class PressScale extends StatefulWidget {
   State<PressScale> createState() => _PressScaleState();
 }
 
-class _PressScaleState extends State<PressScale> {
-  bool _down = false;
+class _PressScaleState extends State<PressScale> with SingleTickerProviderStateMixin {
+  // Squashes on a spring while pressed and bounces back on release, keeping its speed.
+  late final _c = AnimationController.unbounded(vsync: this, value: 1);
+
+  void _to(double target, SpringDescription spring) {
+    if (AppScope.maybeReduced(context)) return;
+    _c.animateWith(SpringSimulation(spring, _c.value, target, _c.velocity));
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Listener(
-        onPointerDown: (_) => setState(() => _down = true),
-        onPointerUp: (_) => setState(() => _down = false),
-        onPointerCancel: (_) => setState(() => _down = false),
-        child: AnimatedScale(scale: _down ? .96 : 1, duration: Motion.press, curve: Motion.easeOut, child: widget.child),
+        onPointerDown: (_) => _to(.94, Springs.expressiveFastSpatial),
+        onPointerUp: (_) => _to(1, Springs.expressiveFastSpatial),
+        onPointerCancel: (_) => _to(1, Springs.expressiveFastSpatial),
+        child: ScaleTransition(scale: _c, child: widget.child),
       );
 }
 

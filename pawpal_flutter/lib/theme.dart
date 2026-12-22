@@ -104,8 +104,39 @@ class Palette extends ThemeExtension<Palette> {
   @override
   Palette copyWith() => this;
 
+  // Every colour blends, so switching light and dark fades instead of jumping.
   @override
-  Palette lerp(Palette? other, double t) => t < .5 || other == null ? this : other;
+  Palette lerp(Palette? other, double t) {
+    if (other == null) return this;
+    Color c(Color a, Color b) => Color.lerp(a, b, t)!;
+    return Palette(
+      dark: t < .5 ? dark : other.dark,
+      ground: c(ground, other.ground),
+      paper: c(paper, other.paper),
+      sand: c(sand, other.sand),
+      ink: c(ink, other.ink),
+      ink2: c(ink2, other.ink2),
+      line: c(line, other.line),
+      lineStrong: c(lineStrong, other.lineStrong),
+      pine: c(pine, other.pine),
+      forest: c(forest, other.forest),
+      onPine: c(onPine, other.onPine),
+      mint: c(mint, other.mint),
+      peach: c(peach, other.peach),
+      apricot: c(apricot, other.apricot),
+      lilac: c(lilac, other.lilac),
+      butter: c(butter, other.butter),
+      mintInk: c(mintInk, other.mintInk),
+      peachInk: c(peachInk, other.peachInk),
+      lilacInk: c(lilacInk, other.lilacInk),
+      butterInk: c(butterInk, other.butterInk),
+      overdue: c(overdue, other.overdue),
+      error: c(error, other.error),
+      errorBg: c(errorBg, other.errorBg),
+      leash: c(leash, other.leash),
+      leashAhead: c(leashAhead, other.leashAhead),
+    );
+  }
 }
 
 /// Section accent colours, by page.
@@ -129,6 +160,8 @@ class Motion {
   static const easeIn = Cubic(.3, 0, 1, 1);
   static const spring = Cubic(.34, 1.56, .64, 1);
 }
+// Motion that answers a touch uses material_ui's Material 3 Expressive springs (Springs.expressive*),
+// which keep the finger's speed and settle with a small overshoot.
 
 const serif = 'Fraunces';
 const sans = 'DMSans';
