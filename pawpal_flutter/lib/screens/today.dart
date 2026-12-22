@@ -112,6 +112,7 @@ class _Hero extends StatelessWidget {
         .join(', ');
     final nameSize = width <= 380 ? 36.8 : (25.6 + .04 * width).clamp(43.2, 73.6).toDouble();
     final ink = p.mintInk;
+    final tint = petTint(p, pet);
     final copy = Padding(
       padding: EdgeInsets.all(narrow ? 18 : (width * .032).clamp(22, 40).toDouble()),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -132,10 +133,13 @@ class _Hero extends StatelessWidget {
             child: ExcludeSemantics(
               child: due.isEmpty
                   ? Text('Nothing planned today', style: sansStyle(16, color: ink))
-                  : Text.rich(TextSpan(children: [
-                      TextSpan(text: '$done of ${due.length} ', style: serifStyle(21.6, color: ink)),
-                      TextSpan(text: '${due.length == 1 ? 'task' : 'tasks'} done today', style: sansStyle(16, color: ink)),
-                    ])),
+                  : Wrap(crossAxisAlignment: WrapCrossAlignment.end, children: [
+                      CountUp(done, style: serifStyle(21.6, color: ink), format: (v) => '${v.round()} of ${due.length} '),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 1),
+                        child: Text('${due.length == 1 ? 'task' : 'tasks'} done today', style: sansStyle(16, color: ink)),
+                      ),
+                    ]),
             ),
           ),
         ]),
@@ -184,14 +188,11 @@ class _Hero extends StatelessWidget {
           bottom: 0,
           width: w,
           height: w * 1.25,
-          child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(999)),
-            child: PetPortrait(
-              pet: pet,
-              mood: pending.isNotEmpty ? 'idle' : 'happy',
-              background: Color.lerp(p.mint, p.ground, .6),
-              celebrate: state.justDone != null,
-            ),
+          child: _PatPortrait(
+            pet: pet,
+            mood: pending.isNotEmpty ? 'idle' : 'happy',
+            background: Color.lerp(tint, p.ground, .6)!,
+            celebrate: state.justDone != null,
           ),
         ),
       ]);
@@ -202,8 +203,12 @@ class _Hero extends StatelessWidget {
       explicitChildNodes: true,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(narrow ? 24 : 30),
-        child: ColoredBox(
-          color: p.mint,
+        // The hero takes on the pet's colouring, and blends across when you switch pets.
+        child: TweenAnimationBuilder<Color?>(
+          tween: ColorTween(end: tint),
+          duration: state.reducedMotion ? Duration.zero : const Duration(milliseconds: 600),
+          curve: Motion.easeOut,
+          builder: (context, color, child) => ColoredBox(color: color!, child: child),
           child: LayoutBuilder(builder: (context, box) {
             final artWidth = box.maxWidth * (narrow ? .4 : 100 / 215);
             return Stack(children: [
@@ -221,6 +226,46 @@ class _Hero extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The hero portrait. Tapping it gives the pet a pat: a hop and a few floating hearts.
+class _PatPortrait extends StatefulWidget {
+  const _PatPortrait({required this.pet, required this.mood, required this.background, required this.celebrate});
+  final Json pet;
+  final String mood;
+  final Color background;
+  final bool celebrate;
+  @override
+  State<_PatPortrait> createState() => _PatPortraitState();
+}
+
+class _PatPortraitState extends State<_PatPortrait> {
+  int _pats = 0;
+
+  void _pat() => setState(() => _pats++);
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Give ${widget.pet['name']} a pat',
+        excludeSemantics: true,
+        onTap: _pat,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: _pat,
+            child: PressScale(
+              child: Stack(fit: StackFit.expand, children: [
+                ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(999)),
+                  child: PetPortrait(pet: widget.pet, mood: widget.mood, background: widget.background, celebrate: widget.celebrate, poke: _pats),
+                ),
+                Hearts(trigger: _pats, size: 26),
+              ]),
+            ),
+          ),
+        ),
+      );
 }
 
 /// Three bento tiles under the hero: the care streak, this week's progress and this month's journal.

@@ -264,6 +264,91 @@ class _PawTrailState extends State<PawTrail> with SingleTickerProviderStateMixin
   }
 }
 
+/// Three hearts that float up and fade each time [trigger] changes: patting the pet.
+/// With reduced motion they simply show for a moment, without moving.
+class Hearts extends StatefulWidget {
+  const Hearts({super.key, required this.trigger, this.size = 22});
+  final int trigger;
+  final double size;
+  @override
+  State<Hearts> createState() => _HeartsState();
+}
+
+class _HeartsState extends State<Hearts> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
+
+  @override
+  void didUpdateWidget(Hearts old) {
+    super.didUpdateWidget(old);
+    if (widget.trigger != old.trigger) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = _still(context);
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) {
+            if (!_c.isAnimating) return const SizedBox.expand();
+            return LayoutBuilder(builder: (context, box) {
+              return Stack(children: [
+                for (final (i, x) in const [.3, .5, .7].indexed)
+                  () {
+                    final t = still ? .4 : ((_c.value - i * .12) / .7).clamp(0.0, 1.0);
+                    final opacity = still ? 1.0 : (t < .2 ? t / .2 : 1 - (t - .2) / .8);
+                    return Positioned(
+                      left: box.maxWidth * x - widget.size / 2 + (still ? 0 : math.sin(t * math.pi * 2 + i) * 6),
+                      top: box.maxHeight * (.42 - .32 * t),
+                      child: Opacity(
+                        opacity: opacity.clamp(0, 1),
+                        child: Transform.scale(
+                          scale: still ? 1 : .6 + .5 * Curves.easeOutBack.transform(math.min(t * 2, 1)),
+                          child: CustomPaint(size: Size.square(widget.size * (i == 1 ? 1.25 : 1)), painter: _HeartPainter(const Color(0xFFE0607A))),
+                        ),
+                      ),
+                    );
+                  }(),
+              ]);
+            });
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _HeartPainter extends CustomPainter {
+  _HeartPainter(this.color);
+  final Color color;
+  static final _path = _parse();
+
+  // The heart icon's outline, built once in a 24 by 24 box.
+  static Path _parse() => Path()
+    ..moveTo(12, 20.5)
+    ..cubicTo(12, 20.5, 4.5, 16.1, 4.5, 10.3)
+    ..cubicTo(4.5, 6.4, 9.4, 4.6, 12, 7.6)
+    ..cubicTo(14.6, 4.6, 19.5, 6.4, 19.5, 10.3)
+    ..cubicTo(19.5, 16.1, 12, 20.5, 12, 20.5)
+    ..close();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24);
+    canvas.drawPath(_path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_HeartPainter old) => old.color != color;
+}
+
 /// Fades a list item in, rising a few pixels, once when it first shows. Items after the sixth arrive together.
 class Rise extends StatelessWidget {
   const Rise({super.key, required this.index, required this.child});

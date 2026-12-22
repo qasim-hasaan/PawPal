@@ -213,14 +213,19 @@ _Layers _layers(String species, String mood, Color fur, Color light, Palette p) 
 
 String _wrap(String body) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">$body</svg>';
 
-/// The companion illustration. mood: idle, happy, sleep or curious. [celebrate] plays a short hop.
+/// A soft background for the active pet: the page's mint, warmed by the pet's own fur colour.
+Color petTint(Palette p, Json? pet) => Color.lerp(p.mint, _fur(pet).$1, p.dark ? .14 : .2)!;
+
+/// The companion illustration. mood: idle, happy, sleep or curious. [celebrate] plays a short hop,
+/// and so does every change of [poke] (a pat).
 class Companion extends StatefulWidget {
-  const Companion({super.key, this.pet, this.mood = 'idle', this.label, this.size = 120, this.celebrate = false});
+  const Companion({super.key, this.pet, this.mood = 'idle', this.label, this.size = 120, this.celebrate = false, this.poke = 0});
   final Json? pet;
   final String mood;
   final String? label;
   final double size;
   final bool celebrate;
+  final int poke;
 
   @override
   State<Companion> createState() => _CompanionState();
@@ -248,7 +253,7 @@ class _CompanionState extends State<Companion> with SingleTickerProviderStateMix
   @override
   void didUpdateWidget(Companion old) {
     super.didUpdateWidget(old);
-    if (widget.celebrate && !old.celebrate || widget.mood == 'happy' && old.mood != 'happy') _hopFrom = _elapsed;
+    if (widget.celebrate && !old.celebrate || widget.mood == 'happy' && old.mood != 'happy' || widget.poke != old.poke) _hopFrom = _elapsed;
   }
 
   @override
@@ -332,11 +337,12 @@ class _CompanionState extends State<Companion> with SingleTickerProviderStateMix
 
 /// A pet's picture: the stored photo over the illustration, which stays visible until the photo loads.
 class PetPortrait extends StatelessWidget {
-  const PetPortrait({super.key, required this.pet, this.mood = 'idle', this.background, this.celebrate = false, this.illustrationInset = const EdgeInsets.fromLTRB(.06, .08, .06, 0)});
+  const PetPortrait({super.key, required this.pet, this.mood = 'idle', this.background, this.celebrate = false, this.poke = 0, this.illustrationInset = const EdgeInsets.fromLTRB(.06, .08, .06, 0)});
   final Json? pet;
   final String mood;
   final Color? background;
   final bool celebrate;
+  final int poke;
 
   /// Fractions of the frame around the illustration.
   final EdgeInsets illustrationInset;
@@ -359,7 +365,7 @@ class PetPortrait extends StatelessWidget {
             top: box.maxHeight * i.top,
             width: w,
             height: h,
-            child: FittedBox(child: Companion(pet: pet, mood: mood, celebrate: celebrate)),
+            child: FittedBox(child: Companion(pet: pet, mood: mood, celebrate: celebrate, poke: poke)),
           ),
           if (photoId != null) StoredPhoto(id: photoId),
         ]);

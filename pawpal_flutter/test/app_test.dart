@@ -11,6 +11,7 @@ import 'package:pawpal/logic/backup.dart';
 import 'package:pawpal/logic/care.dart';
 import 'package:pawpal/logic/storage.dart';
 import 'package:pawpal/main.dart';
+import 'package:pawpal/motion.dart';
 import 'package:pawpal/state.dart';
 
 final clock = DateTime(2026, 5, 14, 9, 30);
@@ -135,6 +136,22 @@ void main() {
     tester.semantics.tap(find.semantics.byLabel(RegExp(r'^Inbox')));
     await tester.pumpAndSettle();
     expect(find.text('Inbox'), findsWidgets);
+    handle.dispose();
+    await finish(tester, state);
+  });
+
+  testWidgets('patting the pet on Today shows hearts and the stat tiles read out', (tester) async {
+    final handle = tester.ensureSemantics();
+    final store = MemoryStore()..setItem(Keys.mode, 'demo');
+    final state = await start(tester, store: store);
+    expect(find.semantics.byLabel(RegExp(r'in a row with all care done$')), findsOne);
+    expect(find.semantics.byLabel(RegExp(r'journal entr(y|ies) this month$')), findsOne);
+
+    tester.semantics.tap(find.semantics.byLabel('Give Milo a pat'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.widget<Hearts>(find.byType(Hearts)).trigger, 1);
+    expect(tester.takeException(), isNull);
+    await tester.pumpAndSettle();
     handle.dispose();
     await finish(tester, state);
   });
