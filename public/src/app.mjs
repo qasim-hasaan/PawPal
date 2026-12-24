@@ -36,6 +36,7 @@ let data = null
 let loadError = ''
 let today = dateKey()
 let lastPage = ''
+let beforeInbox = '#today' // where the bell returns to when pressed again
 let opener = null
 let openerKey = null
 let onSubmit = null
@@ -174,7 +175,7 @@ function renderChrome(page, pet) {
   topbar.innerHTML = `${pet ? `<label class="pet-picker">${avatar(pet)}<span class="sr-only">Active pet</span>
       <select id="active-pet">${options(Object.fromEntries(pets.map((item) => [item.id, item.name])), pet.id)}</select>${icon('down', 'picker-chevron')}</label>` : ''}
     <button class="search-button" type="button" data-action="search-open" aria-keyshortcuts="Control+K Meta+K">${icon('search')}<span>Search</span><kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>
-    <a class="icon-button bell${current === 'inbox' ? ' current' : ''}" href="#inbox" aria-label="Inbox${unread ? `, ${unread} unread` : ''}" ${current === 'inbox' ? 'aria-current="page"' : ''}>${icon('bell')}${unread ? `<span class="badge" aria-hidden="true">${unread > 9 ? '9+' : unread}</span>` : ''}</a>
+    <a class="icon-button bell${current === 'inbox' ? ' current' : ''}" href="${current === 'inbox' ? escape(beforeInbox) : '#inbox'}" aria-label="${current === 'inbox' ? 'Close inbox' : 'Inbox'}${unread ? `, ${unread} unread` : ''}" ${current === 'inbox' ? 'aria-current="page"' : ''}>${icon('bell')}${unread ? `<span class="badge" aria-hidden="true">${unread > 9 ? '9+' : unread}</span>` : ''}</a>
     <a class="icon-button settings-link${current === 'settings' ? ' current' : ''}" href="#settings" aria-label="Settings" ${current === 'settings' ? 'aria-current="page"' : ''}>${icon('settings')}</a>
     <button class="icon-button more-button" type="button" data-action="more-open" aria-label="More pages">${icon('more')}</button>`
   banner.hidden = mode !== 'demo'
@@ -225,6 +226,7 @@ function render() {
   if (page === 'calendar' && isDateKey(arg)) { ui.calendar.day = arg; history.replaceState(null, '', '#calendar') }
   const pet = activePet()
   document.body.dataset.page = page
+  if (page !== 'inbox') beforeInbox = location.hash || '#today'
   if (page !== 'welcome') renderChrome(page, pet)
   const scroll = window.scrollY
   const keep = focusKey(document.activeElement)

@@ -11,7 +11,7 @@ This repository holds two versions of the app. They read the same data and the s
 | Built with | Vanilla JavaScript modules, no framework, no build step, no dependencies | Flutter 3.50 for the web |
 | Screens | Today, Calendar, Wellness, Pets, Memories, Insights, Expenses, Inbox, Settings, Search | Everything in the web app, plus Services and bookings, Moments, Profile, Records with documents, Weight history, Manage today, a weekly summary and alerts while the app is open |
 | Motion | CSS transitions, the PawPath line drawing in | Spring physics (Material 3 Expressive), page transitions, a floating glass tab bar, swipe to complete, a living pet companion |
-| Tests | 27 unit tests (`node:test`) | 50 tests (34 logic, 16 widget) |
+| Tests | 27 unit tests (`node:test`) | 51 tests (34 logic, 17 widget) |
 | First load | Small: static files and two self-hosted fonts | About 3.6 MB compressed (CanvasKit plus the app) |
 
 The web app is the reference version. The Flutter app adds the screens from the design that the web app does not have.
@@ -42,7 +42,7 @@ Needs the Flutter SDK 3.50 or later.
 cd pawpal_flutter
 flutter pub get
 flutter run -d chrome                     # development
-flutter test                              # 50 tests
+flutter test                              # 51 tests
 flutter build web --no-web-resources-cdn  # release build in build/web
 ```
 
@@ -61,10 +61,10 @@ PawPal opens with a short setup: your name, your pet, a few details and a starti
 - **Pets:** profiles with optional details: birthday, adoption day, microchip, vet, allergies and medical notes. Photos are cropped and compressed on the device. You can archive and restore a pet.
 - **Memories and Moments:** saved moments, plus birthdays and adoption anniversaries worked out from each profile. The Flutter app adds tags, drafts and sharing.
 - **Insights and Expenses:** weekly completion, monthly totals, and spending by month and category in your currency.
-- **Inbox:** overdue tasks, today's tasks, appointments, vaccinations due and milestones.
+- **Inbox:** overdue tasks, today's tasks, appointments, vaccinations due and milestones. Press the bell again to go back to the page you were on.
 - **Services and bookings** (Flutter): your own list of vets, groomers and sitters. Book a visit, reschedule it, mark it complete, or download it as a calendar file (`.ics`).
 - **Search:** Ctrl+K (⌘K on a Mac) searches pets, reminders, the journal, memories and expenses.
-- **Settings:** theme (match device, light or dark), motion (match device, reduced or full), date and time formats, units, currency, first day of the week, backup and restore, and deleting all data.
+- **Settings:** theme (light by default, dark or match device), motion (match device, reduced or full), date and time formats, units, currency, first day of the week, backup and restore, and deleting all data.
 - **Print:** Wellness → Print summary gives a one-page record to take to the vet.
 
 Notes such as "The last weight entry was 2 days ago" are counted from your own records. They are plain rules, not AI, and PawPal gives no medical advice.

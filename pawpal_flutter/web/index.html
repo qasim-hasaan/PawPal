@@ -30,10 +30,6 @@
     #splash .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     @keyframes breathe { 50% { scale: 1.05; } }
     @keyframes step { 0% { opacity: 0; scale: .5; } 18% { opacity: 1; scale: 1.1; } 28% { scale: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
-    @media (prefers-color-scheme: dark) {
-      html, body, #splash { background: #1b1d1a; }
-      #splash svg { fill: #86c9aa; }
-    }
     @media (prefers-reduced-motion: reduce) {
       #splash img, #splash svg { animation: none; opacity: 1; }
     }

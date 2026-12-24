@@ -142,6 +142,32 @@ void main() {
     await finish(tester, state);
   });
 
+  testWidgets('pressing the bell again returns to the page it was opened from', (tester) async {
+    for (final size in const [Size(1280, 900), Size(390, 844)]) {
+      final state = await start(tester, store: MemoryStore()..setItem(Keys.mode, 'demo'), size: size);
+      final router = GoRouter.of(tester.element(find.byType(IconBtn).first));
+      String at() => router.routerDelegate.currentConfiguration.last.matchedLocation;
+      Finder bell(String label) => find.byWidgetPredicate((w) => w is IconBtn && w.label == label);
+      for (final page in ['/today', '/calendar']) {
+        router.go(page);
+        await tester.pumpAndSettle();
+        await tester.tap(bell('Inbox'));
+        await tester.pumpAndSettle();
+        expect(at(), '/inbox');
+        await tester.tap(bell('Close inbox'));
+        await tester.pumpAndSettle();
+        expect(at(), page);
+      }
+      // Opened directly, there is no page to return to.
+      router.go('/inbox');
+      await tester.pumpAndSettle();
+      await tester.tap(bell('Close inbox'));
+      await tester.pumpAndSettle();
+      expect(at(), '/today');
+      await finish(tester, state);
+    }
+  });
+
   testWidgets('swiping a task right ticks it, and a short swipe springs back', (tester) async {
     final store = MemoryStore()..setItem(Keys.mode, 'demo');
     final state = await start(tester, store: store);
@@ -266,12 +292,15 @@ void main() {
     await tester.pump(const Duration(seconds: 9));
     await tester.pumpAndSettle();
     final before = store.getItem(Keys.demo);
+    final tabBar = find.byWidgetPredicate((w) => '${w.runtimeType}' == '_BottomNav');
+    expect(tabBar, findsOneWidget);
 
     final taskTitle = find.text(task.reminder['title'] as String).first;
     await tester.ensureVisible(taskTitle);
     await tester.tap(taskTitle);
     await tester.pumpAndSettle();
     expect(find.text('Task actions'), findsOneWidget);
+    expect(tabBar, findsNothing);
     await tester.ensureVisible(find.text('Task actions'));
     await tester.tap(find.text('Task actions'));
     await tester.pumpAndSettle();
@@ -282,6 +311,7 @@ void main() {
     await tester.tap(find.text('Today').first);
     await tester.pumpAndSettle();
     expect(find.text('Today’s plan'), findsOneWidget);
+    expect(tabBar, findsOneWidget);
 
     await tester.tap(find.text('Wellness').last);
     await tester.pumpAndSettle();
@@ -289,12 +319,14 @@ void main() {
     await tester.tap(find.byTooltip('Weight history'));
     await tester.pumpAndSettle();
     expect(find.text('All measurements'), findsOneWidget);
+    expect(tabBar, findsNothing);
 
     router.go('/moments');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lakeside').first);
     await tester.pumpAndSettle();
     expect(find.text('The water was calm.'), findsOneWidget);
+    expect(tabBar, findsNothing);
     expect(find.text('Share'), findsOneWidget);
 
     router.go('/services');
@@ -304,6 +336,7 @@ void main() {
     await tester.tap(view);
     await tester.pumpAndSettle();
     expect(find.text('Booking details'), findsOneWidget);
+    expect(tabBar, findsNothing);
     expect(find.text('Test grooming visit'), findsOneWidget);
     expect(GoRouterState.of(tester.element(find.text('Booking details'))).pathParameters['id'], booking);
     expect(find.text('Reschedule'), findsOneWidget);
@@ -313,6 +346,7 @@ void main() {
     await tester.tap(find.text('Pet profile  →'));
     await tester.pumpAndSettle();
     expect(find.text('Milo’s profile'), findsOneWidget);
+    expect(tabBar, findsNothing);
     expect(find.text('Next appointment'), findsOneWidget);
     expect(store.getItem(Keys.demo), before);
     expect(tester.takeException(), isNull);

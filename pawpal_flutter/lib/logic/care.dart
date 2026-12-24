@@ -301,7 +301,7 @@ void removePet(Json data, String id) {
 
 Json defaultSettings() => {
       'name': '',
-      'theme': 'system',
+      'theme': 'light',
       'dateFormat': 'mdy',
       'clock': '12',
       'unit': 'kg',

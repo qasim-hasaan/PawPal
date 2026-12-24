@@ -188,7 +188,7 @@ export function removePet(data, id) {
 
 export function defaultSettings() {
   return {
-    name: '', theme: 'system', dateFormat: 'mdy', clock: '12', unit: 'kg', currency: 'USD', weekStart: 1,
+    name: '', theme: 'light', dateFormat: 'mdy', clock: '12', unit: 'kg', currency: 'USD', weekStart: 1,
     motion: 'system', collapseDone: false, onboarded: false,
     notify: { overdue: true, upcoming: true, vaccines: true, milestones: true },
   }

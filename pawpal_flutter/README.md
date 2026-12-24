@@ -9,7 +9,7 @@ You need the Flutter SDK (3.50 or later; this project was built with 3.50.4 and 
 ```sh
 flutter pub get
 flutter run -d chrome                     # development
-flutter test                              # 50 tests: 34 logic, 16 widget
+flutter test                              # 51 tests: 34 logic, 17 widget
 flutter build web --no-web-resources-cdn  # release build in build/web
 ```
 

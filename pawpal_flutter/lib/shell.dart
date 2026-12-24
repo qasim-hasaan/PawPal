@@ -88,7 +88,8 @@ GoRouter buildRouter(AppState state) {
         },
       ),
       ShellRoute(
-        builder: (_, route, child) => Shell(location: route.matchedLocation, child: child),
+        // Not matchedLocation: for a pushed page that stays on the page underneath.
+        builder: (_, route, child) => Shell(location: route.uri.path, child: child),
         routes: [
           screen('/today', (_) => const TodayScreen()),
           screen('/task/:id/:day/:view', (route) => TaskDetailScreen(
@@ -262,7 +263,7 @@ class _ShellState extends State<Shell> {
                   const Gap(7),
                   Text('PawPal', style: sansStyle(18, weight: FontWeight.w800)),
                   const Spacer(),
-                  IconBtn('bell', label: 'Inbox', glyph: const DesignGlyph('bell'), badge: state.unread, onPressed: () => context.go('/inbox')),
+                  IconBtn('bell', label: 'Inbox', glyph: const DesignGlyph('bell'), badge: state.unread, onPressed: () => context.push('/inbox')),
                 ]),
                 const Gap(5),
               ] else SizedBox(height: compact ? 6 : narrow ? 14 : 18),
@@ -701,7 +702,9 @@ class _TopBar extends StatelessWidget {
           ? IconBtn('search', label: 'Search', onPressed: onSearch)
           : _SearchButton(onPressed: onSearch, shortcut: state.browser.isMac ? 'Cmd K' : 'Ctrl K'),
       const Gap(8),
-      IconBtn('bell', label: 'Inbox', badge: state.unread, current: current == 'inbox', onPressed: () => context.go('/inbox')),
+      // The bell toggles: a second press returns to the page it was opened from, or Today if there is none.
+      IconBtn('bell', label: current == 'inbox' ? 'Close inbox' : 'Inbox', badge: state.unread, current: current == 'inbox',
+          onPressed: () => current != 'inbox' ? context.push('/inbox') : context.canPop() ? context.pop() : context.go('/today')),
       if (!narrow) ...[const Gap(8), IconBtn('settings', label: 'Settings', current: current == 'settings', onPressed: () => context.go('/settings'))],
     ]);
     return ConstrainedBox(
