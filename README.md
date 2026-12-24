@@ -11,7 +11,7 @@ This repository holds two versions of the app. They read the same data and the s
 | Built with | Vanilla JavaScript modules, no framework, no build step, no dependencies | Flutter 3.50 for the web |
 | Screens | Today, Calendar, Wellness, Pets, Memories, Insights, Expenses, Inbox, Settings, Search | Everything in the web app, plus Services and bookings, Moments, Profile, Records with documents, Weight history, Manage today, a weekly summary and alerts while the app is open |
 | Motion | CSS transitions, the PawPath line drawing in | Spring physics (Material 3 Expressive), page transitions, a floating glass tab bar, swipe to complete, a living pet companion |
-| Tests | 27 unit tests (`node:test`) | 47 tests (34 logic, 13 widget) |
+| Tests | 27 unit tests (`node:test`) | 50 tests (34 logic, 16 widget) |
 | First load | Small: static files and two self-hosted fonts | About 3.6 MB compressed (CanvasKit plus the app) |
 
 The web app is the reference version. The Flutter app adds the screens from the design that the web app does not have.
@@ -42,7 +42,7 @@ Needs the Flutter SDK 3.50 or later.
 cd pawpal_flutter
 flutter pub get
 flutter run -d chrome                     # development
-flutter test                              # 47 tests
+flutter test                              # 50 tests
 flutter build web --no-web-resources-cdn  # release build in build/web
 ```
 

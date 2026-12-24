@@ -9,7 +9,7 @@ You need the Flutter SDK (3.50 or later; this project was built with 3.50.4 and 
 ```sh
 flutter pub get
 flutter run -d chrome                     # development
-flutter test                              # 47 tests: 34 logic, 13 widget
+flutter test                              # 50 tests: 34 logic, 16 widget
 flutter build web --no-web-resources-cdn  # release build in build/web
 ```
 
@@ -36,7 +36,7 @@ lib/browser/               localStorage, IndexedDB, file picker, crop, download,
 web/sw.js                  offline cache (network first, cache as fallback)
 web/flutter_bootstrap.js   starts the app and registers sw.js
 assets/                    Fraunces and DM Sans (OFL), the two photos, the app icon
-test/                      logic_test.dart and app_test.dart
+test/                      logic, app, compact layout and chart scrub tests
 ```
 
 ## Motion
